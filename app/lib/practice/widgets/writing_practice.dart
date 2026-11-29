@@ -77,10 +77,15 @@ class _WritingPracticeState extends ConsumerState<WritingPractice> {
   final _fieldFocus = FocusNode();
   final _canvasFocus = FocusNode(debugLabel: 'writingCanvas');
 
-  /// モデルのダウンロード（言語ごと）。
-  WritingLanguage? _downloadLanguage;
-  var _downloading = false;
-  TypleError? _downloadError;
+  /// モデルをダウンロードしている言語と、入れられなかった言語（言語ごとに持つ）。
+  final _downloading = <WritingLanguage>{};
+  final _failures = <WritingLanguage, TypleError>{};
+
+  /// 親に最後に知らせた「画面に書くが使えない」。
+  var _reportedUnavailable = false;
+
+  /// 画面に書く欄が出ていて Return で判定できるか（build で決める）。
+  var _canvasShown = false;
 
   ProviderSubscription<PracticeState>? _subscription;
 
@@ -98,6 +103,10 @@ class _WritingPracticeState extends ConsumerState<WritingPractice> {
           (previous.session.startedAt != null &&
               next.session.startedAt == null)) {
         _clear();
+      }
+      // 言語が替わったら、その言語のモデルの状態を親に知らせ直す。
+      if (previous.language != next.language) {
+        _report(_unavailable(next.language));
       }
     });
   }
@@ -299,45 +308,57 @@ class _WritingPracticeState extends ConsumerState<WritingPractice> {
 
   // モデル。
 
-  bool _downloadFor(WritingLanguage language) => _downloadLanguage == language;
+  WritingLanguage get _language => ref.read(practiceProvider).language;
+
+  bool _unavailable(WritingLanguage language) =>
+      widget.method == WritingMethod.canvas && _failures.containsKey(language);
+
+  void _report(bool unavailable) {
+    if (unavailable == _reportedUnavailable) {
+      return;
+    }
+    _reportedUnavailable = unavailable;
+    widget.onCanvasUnavailable(unavailable);
+  }
 
   /// モデルを入れる。入れられなければ OS の手書き入力に替え、再試行で入れられたら画面に書くに戻す。
+  /// 結果が届いたときに別の言語を練習していれば、その言語の画面には触らない（状態だけ残す）。
   Future<void> _download(WritingLanguage language) async {
-    final failedBefore = _downloadFor(language) && _downloadError != null;
-    setState(() {
-      if (!failedBefore) {
-        _downloadError = null;
-      }
-      _downloadLanguage = language;
-      _downloading = true;
-    });
+    if (_downloading.contains(language)) {
+      return;
+    }
+    setState(() => _downloading.add(language));
+    TypleError? error;
     try {
       await ref.read(handwritingRecognizerProvider).prepareModel(language);
-      if (!mounted || !_downloadFor(language)) {
-        return;
-      }
-      setState(() {
-        _downloading = false;
-        _downloadError = null;
-      });
-      ref.invalidate(writingModelProvider(language));
-      if (failedBefore) {
-        _clear();
-        widget.onCanvasUnavailable(false);
-      }
     } on TypleError catch (e) {
-      if (!mounted || !_downloadFor(language)) {
-        return;
-      }
-      setState(() {
-        _downloading = false;
-        _downloadError = e;
-      });
-      if (!failedBefore) {
-        _clear();
-        widget.onCanvasUnavailable(true);
-      }
+      error = e;
     }
+    if (!mounted) {
+      return;
+    }
+    final current = _language == language;
+    final wasUnavailable = current && _unavailable(language);
+    setState(() {
+      _downloading.remove(language);
+      if (error == null) {
+        _failures.remove(language);
+      } else {
+        _failures[language] = error;
+      }
+    });
+    if (error == null) {
+      ref.invalidate(writingModelProvider(language));
+    }
+    if (!current) {
+      return;
+    }
+    final unavailable = _unavailable(language);
+    if (unavailable != wasUnavailable) {
+      // 書き方が替わるので、書いたものを消す。
+      _clear();
+    }
+    _report(unavailable);
   }
 
   @override
@@ -349,15 +370,13 @@ class _WritingPracticeState extends ConsumerState<WritingPractice> {
     final word = words[state.session.index.clamp(0, words.length - 1)];
     final language = state.language;
 
-    final failed =
-        widget.method == WritingMethod.canvas &&
-        _downloadFor(language) &&
-        _downloadError != null;
+    final failed = _unavailable(language);
     final method = failed ? WritingMethod.system : widget.method;
     final model = widget.method == WritingMethod.canvas && !failed
         ? ref.watch(writingModelProvider(language))
         : null;
     final canvasReady = model?.value == true;
+    _canvasShown = method == WritingMethod.canvas && canvasReady;
 
     final Widget input;
     if (method == WritingMethod.system) {
@@ -477,7 +496,8 @@ class _WritingPracticeState extends ConsumerState<WritingPractice> {
       // 欄全体を 1 つの読み上げにまとめない。
       includeSemantics: false,
       onKeyEvent: (node, event) {
-        if (event is KeyUpEvent) {
+        // 欄が出ていて、ボタンなどほかの子に焦点がないときだけ。焦点のあるボタンの Enter はそのボタンのもの。
+        if (event is KeyUpEvent || !_canvasShown || !node.hasPrimaryFocus) {
           return KeyEventResult.ignored;
         }
         final key = event.logicalKey;
@@ -591,7 +611,7 @@ class _WritingPracticeState extends ConsumerState<WritingPractice> {
     TypleColors c,
     WritingLanguage language,
   ) {
-    final downloading = _downloadFor(language) && _downloading;
+    final downloading = _downloading.contains(language);
     return ConstrainedBox(
       constraints: const BoxConstraints(
         maxWidth: 720,
@@ -651,7 +671,7 @@ class _WritingPracticeState extends ConsumerState<WritingPractice> {
   }
 
   Widget _failure(AppLocalizations l, TypleColors c, WritingLanguage language) {
-    final error = _downloadError;
+    final error = _failures[language];
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 440),
       child: Callout(
@@ -678,7 +698,7 @@ class _WritingPracticeState extends ConsumerState<WritingPractice> {
                 ),
               ],
               const SizedBox(height: 10),
-              if (_downloading)
+              if (_downloading.contains(language))
                 const SizedBox(width: 240, child: LinearProgressIndicator())
               else
                 TypleButton(

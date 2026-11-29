@@ -446,6 +446,119 @@ void main() {
     });
   });
 
+  group('モデルの状態は言語ごと', () {
+    Future<void> switchTo(WidgetTester tester, WritingLanguage language) async {
+      ctl().select('a', mode: PracticeMode.writing, language: language);
+      await tester.pump();
+      await tester.pump();
+    }
+
+    testWidgets('失敗した言語から替えるとキャンバスに戻り、親に知らせ直す', (tester) async {
+      await pumpWriting(tester, ready: false);
+      await tester.tap(find.byKey(const Key('writingModelDownload')));
+      await tester.pump();
+      recognizer.preparing.single.completeError(
+        const TypleError('writingModelUnavailable'),
+      );
+      await tester.pump();
+      expect(unavailable, [true]);
+      recognizer.ready = true;
+      await switchTo(tester, WritingLanguage.ko);
+      expect(find.byType(WritingCanvas), findsOneWidget);
+      expect(find.byType(WritingField), findsNothing);
+      expect(unavailable, [true, false]);
+      // 戻れば、その言語の失敗のまま。
+      await switchTo(tester, WritingLanguage.en);
+      expect(find.byType(WritingField), findsOneWidget);
+      expect(unavailable, [true, false, true]);
+    });
+
+    testWidgets('ダウンロード中に替えると、古い言語の失敗は今の言語に響かない', (tester) async {
+      await pumpWriting(tester, ready: false);
+      await tester.tap(find.byKey(const Key('writingModelDownload')));
+      await tester.pump();
+      recognizer.ready = true;
+      await switchTo(tester, WritingLanguage.ko);
+      expect(find.byType(WritingCanvas), findsOneWidget);
+      await draw(tester);
+      recognizer.preparing.single.completeError(
+        const TypleError('writingModelUnavailable'),
+      );
+      await tester.pump();
+      expect(canvasStrokes(tester), hasLength(1));
+      expect(find.byType(WritingField), findsNothing);
+      expect(unavailable, isEmpty);
+      // 失敗した言語に戻ると、OS の手書き入力と理由が出る。
+      await switchTo(tester, WritingLanguage.en);
+      expect(find.byType(WritingField), findsOneWidget);
+      expect(find.byKey(const Key('writingModelRetry')), findsOneWidget);
+      expect(unavailable, [true]);
+    });
+  });
+
+  group('Return と焦点のあるボタン', () {
+    Future<void> focusButton(WidgetTester tester, String text) async {
+      Focus.of(tester.element(find.text(text))).requestFocus();
+      await tester.pump();
+    }
+
+    testWidgets('焦点のある「モデルをダウンロード」の Enter はダウンロード', (tester) async {
+      await pumpWriting(tester, ready: false);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      expect(state().writingFeedback, isNull);
+      await focusButton(tester, 'モデルをダウンロード');
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      expect(recognizer.preparing, hasLength(1));
+      expect(state().writingFeedback, isNull);
+      expect(find.text('読み取れませんでした'), findsNothing);
+      // ダウンロード中の Return でも判定しない。
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      expect(state().writingFeedback, isNull);
+    });
+
+    testWidgets('焦点のある「モデルをダウンロード」の Space もダウンロード', (tester) async {
+      await pumpWriting(tester, ready: false);
+      await focusButton(tester, 'モデルをダウンロード');
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await tester.pump();
+      expect(recognizer.preparing, hasLength(1));
+      expect(state().writingFeedback, isNull);
+    });
+
+    testWidgets('読み込み中の Return は判定しない', (tester) async {
+      final c = Completer<bool>();
+      await pumpWriting(tester, readyCompleter: c);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      expect(state().writingFeedback, isNull);
+      c.complete(true);
+      await tester.pump();
+    });
+
+    testWidgets('キャンバスで焦点のある「1画戻す」の Enter・Space はそのボタン', (tester) async {
+      await pumpWriting(tester);
+      await draw(tester);
+      await draw(tester, dx: 30);
+      await focusButton(tester, '1画戻す');
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      expect(canvasStrokes(tester), hasLength(1));
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await tester.pump();
+      expect(canvasStrokes(tester), isEmpty);
+      expect(recognizer.recognized, isEmpty);
+      expect(state().writingFeedback, isNull);
+      // 欄に書けば、また Return で判定できる。
+      await draw(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      expect(recognizer.recognized, hasLength(1));
+    });
+  });
+
   group('OS の手書き入力', () {
     Future<void> system(WidgetTester tester) async {
       await pumpWriting(tester, method: WritingMethod.system);
