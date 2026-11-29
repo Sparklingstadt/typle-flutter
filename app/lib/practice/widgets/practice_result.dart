@@ -27,6 +27,7 @@ class PracticeResult extends StatelessWidget {
     required this.onRetry,
     required this.onChooseList,
     required this.onViewRecords,
+    this.mode = PracticeMode.normal,
   });
 
   final WordList list;
@@ -40,6 +41,9 @@ class PracticeResult extends StatelessWidget {
   final VoidCallback onChooseList;
   final VoidCallback onViewRecords;
 
+  /// その回の練習のモード。比べるのは同じモードの記録だけ。
+  final PracticeMode mode;
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -50,8 +54,9 @@ class PracticeResult extends StatelessWidget {
       list.records,
       wordCount: list.words.length,
       saved: saveState == SaveState.saved,
-      mode: PracticeMode.normal,
+      mode: mode,
     );
+    final writing = mode == PracticeMode.writing;
     final kind = compared.kind;
     final isBest = kind is BestRun;
     final faster = kind is BestRun && kind.difference < 0;
@@ -89,6 +94,21 @@ class PracticeResult extends StatelessWidget {
                       color: c.foreground,
                     ),
                   ),
+                  if (writing)
+                    Pill(
+                      key: const Key('result-mode-writing'),
+                      fill: c.muted,
+                      children: [
+                        Text(
+                          l.practiceModeWriting,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: c.mutedForeground,
+                          ),
+                        ),
+                      ],
+                    ),
                   if (isBest)
                     Pill(
                       fill: c.amberSoft,
@@ -114,7 +134,10 @@ class PracticeResult extends StatelessWidget {
               LayoutBuilder(
                 builder: (context, constraints) {
                   const gap = 12.0;
-                  final columns = constraints.maxWidth >= 560 ? 4 : 2;
+                  // Handwriting は語ごとに判定するので、1 分あたりの打鍵数の欄がない。
+                  final columns = constraints.maxWidth >= 560
+                      ? (writing ? 3 : 4)
+                      : 2;
                   final width =
                       (constraints.maxWidth - gap * (columns - 1)) / columns;
                   Widget tile(
@@ -154,18 +177,21 @@ class PracticeResult extends StatelessWidget {
                         l.practiceResultAccuracy,
                         formatNumber(result.accuracy, digits: 2),
                         '%',
-                        l.practiceResultMistakes(result.mistakes),
+                        writing
+                            ? l.practiceResultWritingMistakes(result.mistakes)
+                            : l.practiceResultMistakes(result.mistakes),
                         key: const Key('result-accuracy'),
                       ),
-                      tile(
-                        l.practiceResultSpeed,
-                        speed == null ? '—' : '$speed',
-                        l.practiceResultSpeedUnit,
-                        l.practiceResultCorrect(
-                          session.attempts - session.mistakes,
+                      if (!writing)
+                        tile(
+                          l.practiceResultSpeed,
+                          speed == null ? '—' : '$speed',
+                          l.practiceResultSpeedUnit,
+                          l.practiceResultCorrect(
+                            session.attempts - session.mistakes,
+                          ),
+                          key: const Key('result-speed'),
                         ),
-                        key: const Key('result-speed'),
-                      ),
                       tile(
                         l.practiceResultWords,
                         '${list.words.length}',

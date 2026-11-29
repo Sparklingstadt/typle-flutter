@@ -12,17 +12,21 @@ class ListOptionRow extends StatelessWidget {
     required this.list,
     required this.selected,
     required this.onTap,
+    this.mode = PracticeMode.normal,
   });
 
   final WordList list;
   final bool selected;
   final VoidCallback onTap;
 
+  /// このリストを練習するときのモード。ベストはそのモードのもの。
+  final PracticeMode mode;
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final c = TypleColors.of(context);
-    final best = listBest(list);
+    final best = listBest(list, mode);
     return Semantics(
       selected: selected,
       button: true,
@@ -83,11 +87,13 @@ Future<void> showListPicker(
   required List<WordList> lists,
   required String? selectedId,
   required void Function(String id) onSelect,
+  bool writing = false,
 }) => showDialog<void>(
   context: context,
   builder: (context) => ListPickerSheet(
     lists: lists,
     selectedId: selectedId,
+    writing: writing,
     onSelect: (id) {
       Navigator.of(context).pop();
       onSelect(id);
@@ -101,11 +107,15 @@ class ListPickerSheet extends StatefulWidget {
     required this.lists,
     required this.selectedId,
     required this.onSelect,
+    this.writing = false,
   });
 
   final List<WordList> lists;
   final String? selectedId;
   final void Function(String id) onSelect;
+
+  /// Handwriting を選んでいるか。印のあるリストは Handwriting のベストを見せる。
+  final bool writing;
 
   @override
   State<ListPickerSheet> createState() => _ListPickerSheetState();
@@ -189,6 +199,7 @@ class _ListPickerSheetState extends State<ListPickerSheet> {
                         key: ValueKey('option-${list.id}'),
                         list: list,
                         selected: list.id == widget.selectedId,
+                        mode: practiceMode(list, writing: widget.writing),
                         onTap: () => widget.onSelect(list.id),
                       ),
                     if (filtered.isEmpty)

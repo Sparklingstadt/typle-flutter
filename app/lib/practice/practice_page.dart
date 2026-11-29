@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:typle_core/typle_core.dart';
 
 import '../design/typle_colors.dart';
+import '../design/widgets/confirm.dart';
 import '../design/widgets/typle_button.dart';
 import '../l10n/app_localizations.dart';
 import '../state/providers.dart';
@@ -16,6 +18,7 @@ import 'widgets/practice_header.dart';
 import 'widgets/practice_result.dart';
 import 'widgets/typing_practice.dart';
 import 'widgets/upcoming_words.dart';
+import 'widgets/writing_practice.dart';
 
 /// 練習の画面：練習のカードと、その横（狭いときは下）にリストとベスト記録。
 class PracticePage extends ConsumerStatefulWidget {
@@ -34,10 +37,25 @@ class _PracticePageState extends ConsumerState<PracticePage> {
   /// ダイアログが前にあって、カードがフォーカスを手放している。
   bool _paused = false;
 
+  /// 手書きのモデルを入れられず、練習の欄が OS の手書き入力に替えている（端末の選びは変えない）。
+  bool _canvasUnavailable = false;
+
+  /// アプリが前でなくなったら Handwriting の時計を止める。
+  late final AppLifecycleListener _lifecycle;
+
   @override
   void initState() {
     super.initState();
     _focusNode.addListener(_focusChanged);
+    _lifecycle = AppLifecycleListener(
+      onStateChange: (value) {
+        if (value == AppLifecycleState.inactive ||
+            value == AppLifecycleState.hidden ||
+            value == AppLifecycleState.paused) {
+          _pauseWriting();
+        }
+      },
+    );
     _requestFocus();
     // 画面が作られる前に出された依頼（ホームなど、別の画面からの「練習する」）も受ける。
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -48,11 +66,14 @@ class _PracticePageState extends ConsumerState<PracticePage> {
       if (id != null) {
         _handleRequest(id);
       }
+      // 前に選んだ方法で、今のリストを始める。
+      _syncMode();
     });
   }
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _focusNode.removeListener(_focusChanged);
     _focusNode.dispose();
     super.dispose();
@@ -75,6 +96,132 @@ class _PracticePageState extends ConsumerState<PracticePage> {
     });
   }
 
+  List<WordList> get _lists =>
+      ref.read(workspaceProvider).value?.lists ?? const [];
+
+  bool get _writing => ref.read(settingsProvider).writing;
+
+  /// リストを練習するモード：印があって Handwriting を選んでいれば writing。
+  PracticeMode _modeFor(WordList? list, {bool? writing}) =>
+      practiceMode(list, writing: writing ?? _writing);
+
+  /// リストを選んで、そのリストのモードと言語で始める。
+  void _select(String? id) {
+    final list = _lists.where((l) => l.id == id).firstOrNull;
+    ref
+        .read(practiceProvider.notifier)
+        .select(id, mode: _modeFor(list), language: list?.writing?.language);
+  }
+
+  /// 同じリストで、今のモードで最初から。前の回のあいだに付け外した印は、次の回から効く。
+  void _restartRun({bool? writing}) {
+    final list = _current(_lists);
+    ref
+        .read(practiceProvider.notifier)
+        .restart(
+          mode: _modeFor(list, writing: writing),
+          language: list?.writing?.language,
+        );
+  }
+
+  /// リストと選びが決めるモードで始める。練習中・結果を見せているあいだは、その回のモードのまま。
+  void _syncMode() {
+    final state = ref.read(practiceProvider);
+    if (state.running || state.finished) {
+      return;
+    }
+    final list = _current(_lists);
+    final mode = _modeFor(list);
+    if (mode != state.mode ||
+        (mode == PracticeMode.writing &&
+            list?.writing?.language != state.language)) {
+      _restartRun();
+    }
+  }
+
+  /// Handwriting の練習中だけ時計を止める（タイピングにはまだ一時停止がない）。
+  void _pauseWriting() {
+    final state = ref.read(practiceProvider);
+    if (state.mode != PracticeMode.writing || !state.running) {
+      return;
+    }
+    ref
+        .read(practiceProvider.notifier)
+        .pause(
+          now: ref.read(clockProvider)().millisecondsSinceEpoch.toDouble(),
+        );
+  }
+
+  void _setCanvasUnavailable(bool value) {
+    if (!mounted || value == _canvasUnavailable) {
+      return;
+    }
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _setCanvasUnavailable(value),
+      );
+      return;
+    }
+    setState(() => _canvasUnavailable = value);
+  }
+
+  /// 練習中に方法・書き方を変えるときの確認。変えてよければ true。
+  Future<bool> _confirmModeSwitch() async {
+    final state = ref.read(practiceProvider);
+    final current = _current(_lists);
+    if (!state.running || current == null) {
+      return true;
+    }
+    final l = AppLocalizations.of(context);
+    setState(() => _paused = true);
+    final confirmed = await confirmDestructive(
+      context,
+      title: l.practiceSwitchTitle,
+      message: l.practiceModeSwitchDescription(
+        current.name,
+        state.session.index,
+        current.words.length,
+      ),
+      confirmLabel: l.practiceModeSwitchConfirm,
+      cancelLabel: l.practiceSwitchContinue,
+    );
+    if (!mounted) {
+      return false;
+    }
+    setState(() => _paused = false);
+    if (!confirmed) {
+      _requestFocus();
+    }
+    return confirmed;
+  }
+
+  Future<void> _requestWriting(bool writing) async {
+    if (writing == _writing || !await _confirmModeSwitch() || !mounted) {
+      return;
+    }
+    _restartRun(writing: writing);
+    await ref.read(settingsProvider.notifier).setWriting(writing);
+  }
+
+  Future<void> _requestMethod(WritingMethod method) async {
+    final settings = ref.read(settingsProvider);
+    final effective = _canvasUnavailable
+        ? WritingMethod.system
+        : settings.writingMethod;
+    if (method == effective) {
+      return;
+    }
+    final running = ref.read(practiceProvider).running;
+    if (!await _confirmModeSwitch() || !mounted) {
+      return;
+    }
+    if (running) {
+      _restartRun();
+    }
+    await ref.read(settingsProvider.notifier).setWritingMethod(method);
+  }
+
   WordList? _current(List<WordList> lists) {
     final id = ref.read(practiceProvider).listId;
     for (final list in lists) {
@@ -91,7 +238,7 @@ class _PracticePageState extends ConsumerState<PracticePage> {
     final lists = ref.read(workspaceProvider).value?.lists ?? const [];
     final state = ref.read(practiceProvider);
     if (state.running && _current(lists)?.id == id) {
-      ref.read(practiceProvider.notifier).select(id);
+      _select(id);
       return;
     }
     _requestSwitch(lists, id);
@@ -106,11 +253,11 @@ class _PracticePageState extends ConsumerState<PracticePage> {
     }
     final list = lists.where((l) => l.id == id).firstOrNull;
     if (list == null) {
-      ref.read(practiceProvider.notifier).select(lists.firstOrNull?.id);
+      _select(lists.firstOrNull?.id);
     } else if (state.running &&
         state.wordCount != null &&
         state.wordCount != list.words.length) {
-      ref.read(practiceProvider.notifier).restart();
+      _restartRun();
     }
   }
 
@@ -120,7 +267,7 @@ class _PracticePageState extends ConsumerState<PracticePage> {
     final state = ref.read(practiceProvider);
     final current = _current(lists);
     if (!state.running) {
-      ref.read(practiceProvider.notifier).select(id);
+      _select(id);
       return;
     }
     if (current == null || id == current.id) {
@@ -163,7 +310,7 @@ class _PracticePageState extends ConsumerState<PracticePage> {
     }
     setState(() => _paused = false);
     if (confirmed == true) {
-      ref.read(practiceProvider.notifier).select(id);
+      _select(id);
     } else {
       _requestFocus();
     }
@@ -177,6 +324,7 @@ class _PracticePageState extends ConsumerState<PracticePage> {
       context,
       lists: lists,
       selectedId: current?.id,
+      writing: _writing,
       onSelect: (id) => chosen = id,
     );
     if (!mounted) {
@@ -206,6 +354,8 @@ class _PracticePageState extends ConsumerState<PracticePage> {
       final lists = next.value?.lists;
       if (lists != null) {
         _reconcile(lists);
+        // 印が付いた・外れた、言語が変わったリストは、その方法で始める。
+        _syncMode();
       }
     });
     final lists = ref.watch(workspaceProvider).value?.lists ?? const [];
@@ -289,6 +439,13 @@ class _PracticePageState extends ConsumerState<PracticePage> {
     final liveStats = ref.watch(
       settingsProvider.select((s) => s.liveStatsVisible),
     );
+    final writing = ref.watch(settingsProvider.select((s) => s.writing));
+    final method = ref.watch(settingsProvider.select((s) => s.writingMethod));
+    final writingShown = !state.finished && state.mode == PracticeMode.writing;
+    // 練習の欄がないあいだに消えた状態は、欄を作り直すと戻る。
+    if (!writingShown) {
+      _canvasUnavailable = false;
+    }
     return PracticeCard(
       child: Column(
         children: [
@@ -297,10 +454,18 @@ class _PracticePageState extends ConsumerState<PracticePage> {
             device: state.running ? state.device : chosen,
             locked: state.running,
             onOpenPicker: () => _openPicker(lists),
-            onRestart: controller.restart,
+            onRestart: _restartRun,
             onToggleLiveStats: state.finished ? null : _requestFocus,
           ),
           Divider(color: c.border),
+          PracticeModeBar(
+            list: list,
+            writing: writing,
+            method: method,
+            canvasUnavailable: _canvasUnavailable,
+            onRequestWriting: _requestWriting,
+            onRequestMethod: _requestMethod,
+          ),
           PracticeProgressBar(
             index: state.session.index,
             total: list.words.length,
@@ -311,30 +476,47 @@ class _PracticePageState extends ConsumerState<PracticePage> {
               list: list,
               session: state.session,
               device: state.device,
+              mode: state.mode,
               record: state.record,
               saveState: state.saveState,
               saveError: state.saveError,
-              onRestart: controller.restart,
+              onRestart: _restartRun,
               onRetry: controller.retrySave,
               onChooseList: () => _openPicker(lists),
               onViewRecords: () => context.go('/records'),
             )
           else ...[
-            TypingPractice(
-              list: list,
-              state: state,
-              focusNode: _focusNode,
-              showResume: _focusedOnce && !_focusNode.hasFocus && !_paused,
-              onResume: _focusNode.requestFocus,
-              onCommit: (value) =>
-                  controller.enter(value, list: list, now: _now()),
-              onEscape: controller.restart,
-              onComposingChange: controller.setComposing,
-            ),
+            if (writingShown)
+              WritingPractice(
+                list: list,
+                method: method,
+                onRestart: _restartRun,
+                onFocusChange: (focused) {
+                  if (!focused) {
+                    _pauseWriting();
+                  }
+                },
+                onCanvasUnavailable: _setCanvasUnavailable,
+              )
+            else
+              TypingPractice(
+                list: list,
+                state: state,
+                focusNode: _focusNode,
+                showResume: _focusedOnce && !_focusNode.hasFocus && !_paused,
+                onResume: _focusNode.requestFocus,
+                onCommit: (value) =>
+                    controller.enter(value, list: list, now: _now()),
+                onEscape: _restartRun,
+                onComposingChange: controller.setComposing,
+              ),
             if (liveStats)
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
-                child: LiveStats(session: state.session),
+                child: LiveStats(
+                  session: state.session,
+                  showsSpeed: !writingShown,
+                ),
               ),
             Divider(color: c.border),
             UpcomingWords(
@@ -355,6 +537,8 @@ class _PracticePageState extends ConsumerState<PracticePage> {
         highlightId: state.saveState == SaveState.saved
             ? state.record?.id
             : null,
+        mode: state.mode,
+        writing: ref.watch(settingsProvider.select((s) => s.writing)),
         onSelect: (id) => _requestSwitch(lists, id),
         onShowAllLists: () => _openPicker(lists),
       );

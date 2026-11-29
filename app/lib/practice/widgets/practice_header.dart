@@ -4,6 +4,7 @@ import 'package:typle_core/typle_core.dart';
 
 import '../../design/typle_colors.dart';
 import '../../design/widgets/badge.dart';
+import '../../design/widgets/segmented.dart';
 import '../../design/widgets/typle_button.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/providers.dart';
@@ -147,6 +148,72 @@ class PracticeHeader extends ConsumerWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// 手書きの印のあるリストの、タイピングか Handwriting か、どう書くか（Swift 版の `PracticeModeBar`）。
+/// 印のないリストでは何も出さない。切り替えは親に頼む（練習中は確認を挟む）。
+class PracticeModeBar extends StatelessWidget {
+  const PracticeModeBar({
+    super.key,
+    required this.list,
+    required this.writing,
+    required this.method,
+    required this.canvasUnavailable,
+    required this.onRequestWriting,
+    required this.onRequestMethod,
+  });
+
+  final WordList list;
+  final bool writing;
+  final WritingMethod method;
+
+  /// モデルを入れられず、OS の手書き入力に替えている。書き方は OS の手書き入力だけにする
+  /// （理由の文は練習の欄が出す）。
+  final bool canvasUnavailable;
+  final ValueChanged<bool> onRequestWriting;
+  final ValueChanged<WritingMethod> onRequestMethod;
+
+  @override
+  Widget build(BuildContext context) {
+    if (list.writing == null) {
+      return const SizedBox.shrink();
+    }
+    final l = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Wrap(
+          spacing: 12,
+          runSpacing: 8,
+          children: [
+            Segmented<bool>(
+              values: const [false, true],
+              selected: writing,
+              onChanged: onRequestWriting,
+              label: (w) => w ? l.practiceModeWriting : l.practiceModeTyping,
+              semanticLabel: l.practiceModeLabel,
+              keyOf: (w) => Key(w ? 'mode-writing' : 'mode-typing'),
+            ),
+            if (writing)
+              Segmented<WritingMethod>(
+                values: canvasUnavailable
+                    ? const [WritingMethod.system]
+                    : WritingMethod.values,
+                selected: canvasUnavailable ? WritingMethod.system : method,
+                onChanged: onRequestMethod,
+                label: (m) => switch (m) {
+                  WritingMethod.canvas => l.practiceWritingCanvas,
+                  WritingMethod.system => l.practiceWritingSystem,
+                },
+                semanticLabel: l.practiceWritingMethodLabel,
+                keyOf: (m) => Key('method-${m.name}'),
+              ),
+          ],
+        ),
       ),
     );
   }

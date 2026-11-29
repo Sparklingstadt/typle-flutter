@@ -8,9 +8,17 @@ import '../../l10n/app_localizations.dart';
 
 /// 練習中の経過時間・速さ・正確率・ミス。時計は練習中だけ、1 秒に 5 回動かす。
 class LiveStats extends StatefulWidget {
-  const LiveStats({super.key, required this.session, this.clock = _wallClock});
+  const LiveStats({
+    super.key,
+    required this.session,
+    this.showsSpeed = true,
+    this.clock = _wallClock,
+  });
 
   final TypingSession session;
+
+  /// Handwriting は語ごとに判定するので、1 分あたりの打鍵数を出さない（Swift 版の `showsSpeed`）。
+  final bool showsSpeed;
 
   /// 今の時刻（ミリ秒）。テストで差し替える。
   final double Function() clock;
@@ -73,7 +81,9 @@ class _LiveStatsState extends State<LiveStats> {
     final session = widget.session;
     final now = widget.clock();
     final elapsed = _running ? elapsedTime(session, now) : 0.0;
-    final speed = _running ? typingSpeed(session, now) : null;
+    final speed = _running && widget.showsSpeed
+        ? typingSpeed(session, now)
+        : null;
     return Semantics(
       container: true,
       label: l.practiceStatsLabel,
@@ -92,13 +102,14 @@ class _LiveStatsState extends State<LiveStats> {
               l.practiceStatsElapsed,
               _clock(elapsed),
             ),
-            _stat(
-              c,
-              Icons.speed,
-              l.practiceStatsSpeed,
-              speed == null ? '—' : '$speed',
-              unit: l.practiceStatsSpeedUnit,
-            ),
+            if (widget.showsSpeed)
+              _stat(
+                c,
+                Icons.speed,
+                l.practiceStatsSpeed,
+                speed == null ? '—' : '$speed',
+                unit: l.practiceStatsSpeedUnit,
+              ),
             _stat(
               c,
               Icons.gps_fixed,
