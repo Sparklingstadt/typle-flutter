@@ -85,7 +85,7 @@ class TrendChart extends StatelessWidget {
                           minX: 0,
                           maxX: points.length > 1 ? lastIndex.toDouble() : 1,
                           minY: low,
-                          maxY: high > low ? high : low + 1,
+                          maxY: low + _span(low, high),
                           borderData: FlBorderData(show: false),
                           lineTouchData: const LineTouchData(enabled: false),
                           clipData: const FlClipData.none(),
@@ -113,7 +113,7 @@ class TrendChart extends StatelessWidget {
                                 dotData: FlDotData(
                                   show: true,
                                   checkToShowDot: (spot, _) =>
-                                      identical(spot, spots.last),
+                                      spot.x == spots.last.x,
                                   getDotPainter: (spot, percent, bar, index) =>
                                       FlDotCirclePainter(
                                         radius: 5,
@@ -152,10 +152,12 @@ class TrendChart extends StatelessWidget {
   }
 
   static double _y(double value, double low, double high) =>
-      1 - (value - low) / (high - low > 0 ? high - low : 1e-6);
+      1 - (value - low) / _span(low, high);
+
+  static double _span(double low, double high) => high > low ? high - low : 1;
 
   static String _shortDate(String? value) {
-    final date = value == null ? null : DateTime.tryParse(value);
+    final date = value == null ? null : parseDate(value)?.toLocal();
     return date == null ? '' : '${date.month}/${date.day}';
   }
 }

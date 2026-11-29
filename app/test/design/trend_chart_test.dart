@@ -54,4 +54,17 @@ void main() {
     expect(find.text('11/1'), findsOneWidget);
     expect(find.text('11/5'), findsOneWidget);
   });
+
+  testWidgets('...Z の時刻は端末のタイムゾーンの日、スラッシュ形式も読む', (tester) async {
+    await tester.pumpWidget(
+      _app(const [
+        TrendPoint(date: '2026-11-29T20:00:00.000Z', value: 1),
+        TrendPoint(date: '2026/11/3', value: 2),
+      ]),
+    );
+    await tester.pumpAndSettle();
+    final local = DateTime.parse('2026-11-29T20:00:00.000Z').toLocal();
+    expect(find.text('${local.month}/${local.day}'), findsOneWidget);
+    expect(find.text('11/3'), findsOneWidget);
+  });
 }
