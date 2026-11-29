@@ -1,0 +1,205 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:typle/app/default_device_name.dart';
+import 'package:typle/app/router.dart';
+import 'package:typle/app/typle_app.dart';
+import 'package:typle/practice/practice_controller.dart';
+import 'package:typle/practice/widgets/live_stats.dart';
+import 'package:typle/state/providers.dart';
+import 'package:typle/storage/memory_workspace_repository.dart';
+import 'package:typle/storage/settings_store.dart';
+import 'package:typle_core/typle_core.dart';
+
+WordList list(String id, List<String> inputs) => WordList(
+  id: id,
+  name: 'List $id',
+  words: [for (final i in inputs) Word(display: i, input: i, annotation: '')],
+  createdAt: '2026-01-01T00:00:00.000Z',
+);
+
+late ProviderContainer container;
+late GoRouter router;
+
+Future<void> pumpPractice(
+  WidgetTester tester, {
+  required double width,
+  double height = 900,
+  List<WordList>? lists,
+}) async {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = Size(width, height);
+  addTearDown(tester.view.reset);
+  SharedPreferences.setMockInitialValues({'typle-r:language': 'ja'});
+  final store = SettingsStore(await SharedPreferences.getInstance());
+  container = ProviderContainer(
+    overrides: [
+      workspaceRepositoryProvider.overrideWithValue(
+        MemoryWorkspaceRepository(
+          document: WorkspaceDocument(
+            lists:
+                lists ??
+                [
+                  list('a', ['one', 'two', 'six']),
+                  list('b', ['x', 'y']),
+                ],
+            devices: const [],
+          ),
+        ),
+      ),
+      settingsStoreProvider.overrideWithValue(store),
+      defaultDeviceNameProvider.overrideWith(localizedDefaultDeviceName),
+    ],
+  );
+  addTearDown(container.dispose);
+  router = createRouter();
+  addTearDown(router.dispose);
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: TypleApp(router: router),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+/// 1 文字ずつ打つ（欄は判定のたびに判定済みの入力に戻るので、その続きに足す）。
+Future<void> typeWord(WidgetTester tester, String word) async {
+  var typed = container.read(practiceProvider).session.input;
+  for (final ch in word.split('')) {
+    typed += ch;
+    await tester.enterText(find.byType(TextField), typed);
+    await tester.pump();
+    final fields = find.byType(TextField);
+    if (fields.evaluate().isEmpty) {
+      return;
+    }
+    typed = tester.widget<TextField>(fields).controller!.text;
+  }
+}
+
+Future<void> unmount(WidgetTester tester) async {
+  await tester.pumpWidget(const SizedBox());
+}
+
+void main() {
+  testWidgets('1 単語ずつ打つと進み、終わると結果が出る', (tester) async {
+    await pumpPractice(tester, width: 1400);
+    expect(find.byKey(const Key('page-practice')), findsOneWidget);
+    expect(find.text('1 / 3 語'), findsOneWidget);
+
+    await typeWord(tester, 'one');
+    expect(find.text('2 / 3 語'), findsOneWidget);
+    await typeWord(tester, 'two');
+    expect(find.text('3 / 3 語'), findsOneWidget);
+    await typeWord(tester, 'six');
+    await tester.pumpAndSettle();
+
+    expect(find.text('おつかれさまでした！'), findsOneWidget);
+    expect(find.byKey(const Key('result-time')), findsOneWidget);
+    expect(find.text('所要時間'), findsOneWidget);
+    expect(find.text('正確率'), findsWidgets);
+    expect(find.text('ミス 0 文字'), findsOneWidget);
+    expect(find.byKey(const Key('result-speed')), findsOneWidget);
+    expect(find.text('このリストの最初の記録'), findsOneWidget);
+    expect(find.textContaining('練習記録を保存しました'), findsOneWidget);
+    expect(find.byKey(const Key('best-0')), findsOneWidget);
+    expect(find.text('NEW'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('Esc でやり直す', (tester) async {
+    await pumpPractice(tester, width: 1400);
+    await typeWord(tester, 'on');
+    expect(container.read(practiceProvider).session.index, 0);
+    expect(container.read(practiceProvider).session.startedAt, isNotNull);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    expect(container.read(practiceProvider).session.startedAt, isNull);
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      '',
+    );
+    await unmount(tester);
+  });
+
+  testWidgets('練習中にリストを切り替えると確認が出て、キャンセルなら続く', (tester) async {
+    await pumpPractice(tester, width: 1400);
+    await typeWord(tester, 'one');
+    await tester.tap(find.byKey(const Key('open-picker')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('option-b')));
+    await tester.pumpAndSettle();
+    expect(find.text('練習を中断しますか？'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('switch-continue')));
+    await tester.pumpAndSettle();
+    expect(find.text('練習を中断しますか？'), findsNothing);
+    var s = container.read(practiceProvider);
+    expect(s.session.index, 1);
+    expect(s.listId == null || s.listId == 'a', isTrue);
+
+    await tester.tap(find.byKey(const ValueKey('aside-b')));
+    await tester.pumpAndSettle();
+    expect(find.text('練習を中断しますか？'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('switch-confirm')));
+    await tester.pumpAndSettle();
+    s = container.read(practiceProvider);
+    expect(s.listId, 'b');
+    expect(s.session.startedAt, isNull);
+    expect(find.text('1 / 2 語'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('練習していないときは確認なしで切り替わる', (tester) async {
+    await pumpPractice(tester, width: 1400);
+    await tester.tap(find.byKey(const ValueKey('aside-b')));
+    await tester.pumpAndSettle();
+    expect(container.read(practiceProvider).listId, 'b');
+    expect(find.text('1 / 2 語'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('ライブ指標は設定で隠せる', (tester) async {
+    await pumpPractice(tester, width: 1400);
+    expect(find.byType(LiveStats), findsOneWidget);
+    await tester.tap(find.byKey(const Key('toggle-live-stats')));
+    await tester.pumpAndSettle();
+    expect(find.byType(LiveStats), findsNothing);
+    expect(container.read(settingsProvider).liveStatsVisible, isFalse);
+    await unmount(tester);
+  });
+
+  testWidgets('375×812 で結果とベスト5件が縦に並び、はみ出さない', (tester) async {
+    await pumpPractice(tester, width: 375, height: 812);
+    for (final w in ['one', 'two', 'six']) {
+      await typeWord(tester, w);
+    }
+    await tester.pumpAndSettle();
+    expect(find.text('おつかれさまでした！'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    final result = tester.getTopLeft(find.byKey(const Key('result-time')));
+    final best = tester.getTopLeft(find.byKey(const Key('best-0')));
+    expect(best.dy, greaterThan(result.dy));
+    // 結果の下にベストが来る（横には並ばない）。
+    expect(
+      tester.getTopLeft(find.text('ベスト記録')).dy,
+      greaterThan(
+        tester.getBottomLeft(find.byKey(const Key('result-again'))).dy,
+      ),
+    );
+    await unmount(tester);
+  });
+
+  testWidgets('リストがなければ作成へ案内する', (tester) async {
+    await pumpPractice(tester, width: 1400, lists: const []);
+    expect(find.byKey(const Key('page-practice')), findsOneWidget);
+    expect(find.byKey(const Key('empty-create')), findsOneWidget);
+    await unmount(tester);
+  });
+}

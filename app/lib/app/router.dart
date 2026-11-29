@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../design/widgets/page_layout.dart';
 import '../l10n/app_localizations.dart';
+import '../practice/practice_page.dart';
 import '../shell/shell_scaffold.dart';
 
 /// 画面の道筋。枝の並びは [ShellScaffold] と `nav_list.dart` の `NavDestination.branch` に合わせる。
@@ -14,7 +15,14 @@ GoRouter createRouter() {
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => ShellScaffold(shell: shell),
         branches: [
-          _branch('/practice', 'practice', (l) => l.navGroupsPractice),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/practice',
+                builder: (context, state) => const PracticePage(),
+              ),
+            ],
+          ),
           StatefulShellBranch(
             routes: [
               GoRoute(
