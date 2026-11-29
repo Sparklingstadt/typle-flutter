@@ -174,7 +174,13 @@ class PracticeController extends Notifier<PracticeState> {
     if (state.record != null) {
       return state.session.input;
     }
-    final next = typeInput(state.session, list.words, value, now);
+    final next = typeInput(
+      state.session,
+      list.words,
+      value,
+      now,
+      options: ref.read(typingOptionsProvider),
+    );
     _apply(next, list);
     return next.input;
   }
@@ -212,7 +218,7 @@ class PracticeController extends Notifier<PracticeState> {
       candidates: candidates,
       now: now,
       language: state.language,
-      options: const TypingOptions(),
+      options: ref.read(typingOptionsProvider),
       explicit: explicit,
     );
     // 止めていた回を、書き終えた時刻の黙った読み取りで進めても、止まっていた時間は数えない。

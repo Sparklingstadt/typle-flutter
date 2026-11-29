@@ -2767,27 +2767,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsPacksOpen => '関心から公式パックを追加';
 
   @override
-  String get settingsRomajiHeading => '日本語のローマ字入力';
-
-  @override
-  String get settingsRomajiDescription =>
-      'かなを入力する単語は、日本語入力をオフにしてローマ字で入力できます。し → shi・si、しゃ → sha・sya のように、よく使うつづりはどれも正解になります。日本語入力で確定したかなも正解になります。練習中は入力欄の下にローマ字の例が出ます。';
-
-  @override
-  String get settingsRomajiKana => 'かな';
-
-  @override
-  String get settingsRomajiKeys => '入力するキー';
-
-  @override
-  String get settingsRomajiSyllabicN =>
-      'ん：次が子音（な行・や行を除く）のときは n 1つでも入力できます（かんじ → kanji）。';
-
-  @override
-  String get settingsRomajiSmallTsu =>
-      'っ：次のかなの子音を重ねても入力できます（きって → kitte、まっちゃ → maccha）。';
-
-  @override
   String get wordListsRowOfficial => '公式';
 
   @override

@@ -13,7 +13,8 @@ enum NavDestination {
   records('records', 3, Icons.history),
   rankings('rankings', 4, Icons.emoji_events_outlined),
   devices('devices', 5, Icons.computer_outlined),
-  general('general', 6, Icons.settings_outlined);
+  general('general', 6, Icons.settings_outlined),
+  input('input', 7, Icons.keyboard_alt_outlined);
 
   const NavDestination(this.id, this.branch, this.icon);
 
@@ -29,6 +30,7 @@ enum NavDestination {
     rankings => l.navLinksRankings,
     devices => l.navLinksDevices,
     general => l.navLinksGeneral,
+    input => l.navLinksInput,
   };
 }
 
@@ -100,6 +102,7 @@ class NavList extends ConsumerWidget {
         group(l.navGroupsWordLists, [NavDestination.lists]),
         group(l.navGroupsSettings, [
           NavDestination.general,
+          NavDestination.input,
           NavDestination.devices,
         ]),
         const SizedBox(height: 24),

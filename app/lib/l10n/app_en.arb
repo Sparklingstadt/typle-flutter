@@ -762,12 +762,6 @@
   "settingsPacksHeading": "Official packs",
   "settingsPacksDescription": "Choose interests to add the lists of entry official packs to your word lists (the getting-started tour).",
   "settingsPacksOpen": "Add official packs by interest",
-  "settingsRomajiHeading": "Japanese romaji input",
-  "settingsRomajiDescription": "Words to be typed in kana can be typed in romaji with the Japanese input method turned off. Every common spelling counts, such as shi or si for し and sha or sya for しゃ. Kana committed through the Japanese input method count too. During practice an example in romaji appears under the field.",
-  "settingsRomajiKana": "Kana",
-  "settingsRomajiKeys": "Keys to type",
-  "settingsRomajiSyllabicN": "ん: a single n is enough before a consonant other than n and y (かんじ → kanji).",
-  "settingsRomajiSmallTsu": "っ: you can also double the consonant of the next kana (きって → kitte, まっちゃ → maccha).",
   "wordListsRowOfficial": "Official",
   "wordListsRowPracticeThis": "Practice this list",
   "errorsSaveFailed": "Failed to save. Please try again."

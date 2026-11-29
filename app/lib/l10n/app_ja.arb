@@ -2355,12 +2355,6 @@
   "settingsPacksHeading": "公式パック",
   "settingsPacksDescription": "関心を選んで、入門の公式パックのリストを単語リストに追加します（はじめにのツアー）。",
   "settingsPacksOpen": "関心から公式パックを追加",
-  "settingsRomajiHeading": "日本語のローマ字入力",
-  "settingsRomajiDescription": "かなを入力する単語は、日本語入力をオフにしてローマ字で入力できます。し → shi・si、しゃ → sha・sya のように、よく使うつづりはどれも正解になります。日本語入力で確定したかなも正解になります。練習中は入力欄の下にローマ字の例が出ます。",
-  "settingsRomajiKana": "かな",
-  "settingsRomajiKeys": "入力するキー",
-  "settingsRomajiSyllabicN": "ん：次が子音（な行・や行を除く）のときは n 1つでも入力できます（かんじ → kanji）。",
-  "settingsRomajiSmallTsu": "っ：次のかなの子音を重ねても入力できます（きって → kitte、まっちゃ → maccha）。",
   "wordListsRowOfficial": "公式",
   "wordListsRowPracticeThis": "このリストを練習",
   "errorsSaveFailed": "保存に失敗しました。もう一度お試しください。"

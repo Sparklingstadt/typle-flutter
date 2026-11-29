@@ -188,8 +188,11 @@ class _Body extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final workspace = ref.watch(workspaceProvider);
-    final inGeneral = shell.currentIndex == NavDestination.general.branch;
-    if (inGeneral || workspace.hasValue) {
+    // 一般と入力は、保存先を変えたり設定を見たりできるように、読めなくても開く。
+    final inSettings =
+        shell.currentIndex == NavDestination.general.branch ||
+        shell.currentIndex == NavDestination.input.branch;
+    if (inSettings || workspace.hasValue) {
       return shell;
     }
     final c = TypleColors.of(context);

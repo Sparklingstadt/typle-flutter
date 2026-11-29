@@ -3272,27 +3272,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsPacksOpen => 'Add official packs by interest';
 
   @override
-  String get settingsRomajiHeading => 'Japanese romaji input';
-
-  @override
-  String get settingsRomajiDescription =>
-      'Words to be typed in kana can be typed in romaji with the Japanese input method turned off. Every common spelling counts, such as shi or si for し and sha or sya for しゃ. Kana committed through the Japanese input method count too. During practice an example in romaji appears under the field.';
-
-  @override
-  String get settingsRomajiKana => 'Kana';
-
-  @override
-  String get settingsRomajiKeys => 'Keys to type';
-
-  @override
-  String get settingsRomajiSyllabicN =>
-      'ん: a single n is enough before a consonant other than n and y (かんじ → kanji).';
-
-  @override
-  String get settingsRomajiSmallTsu =>
-      'っ: you can also double the consonant of the next kana (きって → kitte, まっちゃ → maccha).';
-
-  @override
   String get wordListsRowOfficial => 'Official';
 
   @override

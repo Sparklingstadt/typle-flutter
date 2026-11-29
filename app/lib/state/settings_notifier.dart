@@ -11,6 +11,13 @@ class Settings {
   final bool writing;
   final WritingMethod writingMethod;
 
+  /// 入力の設定。練習のキーの判定（`typingOptionsProvider`）に効く。
+  final bool simpleSpecialInput;
+  final bool ignoreCase;
+
+  /// 思い出して打つ。
+  final bool recall;
+
   /// 選んだ端末の id。null はまだ選んでいない、"" は未選択。
   final String? deviceId;
 
@@ -21,6 +28,9 @@ class Settings {
     this.welcomeDismissed = false,
     this.writing = false,
     this.writingMethod = WritingMethod.canvas,
+    this.simpleSpecialInput = false,
+    this.ignoreCase = false,
+    this.recall = false,
     this.deviceId,
   });
 }
@@ -38,6 +48,9 @@ class SettingsNotifier extends Notifier<Settings> {
       welcomeDismissed: store.welcomeDismissed,
       writing: store.writing,
       writingMethod: store.writingMethod,
+      simpleSpecialInput: store.simpleSpecialInput,
+      ignoreCase: store.ignoreCase,
+      recall: store.recall,
       deviceId: store.deviceId,
     );
   }
@@ -67,6 +80,21 @@ class SettingsNotifier extends Notifier<Settings> {
     state = _copy(writingMethod: value);
   }
 
+  Future<void> setSimpleSpecialInput(bool value) async {
+    await _store.setSimpleSpecialInput(value);
+    state = _copy(simpleSpecialInput: value);
+  }
+
+  Future<void> setIgnoreCase(bool value) async {
+    await _store.setIgnoreCase(value);
+    state = _copy(ignoreCase: value);
+  }
+
+  Future<void> setRecall(bool value) async {
+    await _store.setRecall(value);
+    state = _copy(recall: value);
+  }
+
   Future<void> dismissWelcome() async {
     await _store.dismissWelcome();
     state = _copy(welcomeDismissed: true);
@@ -81,6 +109,9 @@ class SettingsNotifier extends Notifier<Settings> {
       welcomeDismissed: state.welcomeDismissed,
       writing: state.writing,
       writingMethod: state.writingMethod,
+      simpleSpecialInput: state.simpleSpecialInput,
+      ignoreCase: state.ignoreCase,
+      recall: state.recall,
       deviceId: id,
     );
   }
@@ -92,6 +123,9 @@ class SettingsNotifier extends Notifier<Settings> {
     bool? welcomeDismissed,
     bool? writing,
     WritingMethod? writingMethod,
+    bool? simpleSpecialInput,
+    bool? ignoreCase,
+    bool? recall,
   }) => Settings(
     language: language ?? state.language,
     appearance: appearance ?? state.appearance,
@@ -99,6 +133,9 @@ class SettingsNotifier extends Notifier<Settings> {
     welcomeDismissed: welcomeDismissed ?? state.welcomeDismissed,
     writing: writing ?? state.writing,
     writingMethod: writingMethod ?? state.writingMethod,
+    simpleSpecialInput: simpleSpecialInput ?? state.simpleSpecialInput,
+    ignoreCase: ignoreCase ?? state.ignoreCase,
+    recall: recall ?? state.recall,
     deviceId: state.deviceId,
   );
 }

@@ -4670,42 +4670,6 @@ abstract class AppLocalizations {
   /// **'関心から公式パックを追加'**
   String get settingsPacksOpen;
 
-  /// No description provided for @settingsRomajiHeading.
-  ///
-  /// In ja, this message translates to:
-  /// **'日本語のローマ字入力'**
-  String get settingsRomajiHeading;
-
-  /// No description provided for @settingsRomajiDescription.
-  ///
-  /// In ja, this message translates to:
-  /// **'かなを入力する単語は、日本語入力をオフにしてローマ字で入力できます。し → shi・si、しゃ → sha・sya のように、よく使うつづりはどれも正解になります。日本語入力で確定したかなも正解になります。練習中は入力欄の下にローマ字の例が出ます。'**
-  String get settingsRomajiDescription;
-
-  /// No description provided for @settingsRomajiKana.
-  ///
-  /// In ja, this message translates to:
-  /// **'かな'**
-  String get settingsRomajiKana;
-
-  /// No description provided for @settingsRomajiKeys.
-  ///
-  /// In ja, this message translates to:
-  /// **'入力するキー'**
-  String get settingsRomajiKeys;
-
-  /// No description provided for @settingsRomajiSyllabicN.
-  ///
-  /// In ja, this message translates to:
-  /// **'ん：次が子音（な行・や行を除く）のときは n 1つでも入力できます（かんじ → kanji）。'**
-  String get settingsRomajiSyllabicN;
-
-  /// No description provided for @settingsRomajiSmallTsu.
-  ///
-  /// In ja, this message translates to:
-  /// **'っ：次のかなの子音を重ねても入力できます（きって → kitte、まっちゃ → maccha）。'**
-  String get settingsRomajiSmallTsu;
-
   /// No description provided for @wordListsRowOfficial.
   ///
   /// In ja, this message translates to:

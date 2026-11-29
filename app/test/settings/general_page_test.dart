@@ -69,24 +69,10 @@ void main() {
     expect(container.read(settingsProvider).appearance, Appearance.system);
   });
 
-  testWidgets('ローマ字の対応表が出る', (tester) async {
+  testWidgets('ローマ字の対応表は入力の画面へ移った', (tester) async {
     await _open(tester);
-    for (final kana in [
-      ...romajiExamples,
-      romajiSyllabicN.kana,
-      romajiSmallTsu.kana,
-    ]) {
-      expect(find.byKey(Key('romaji-$kana')), findsOneWidget, reason: kana);
-    }
-    expect(
-      find.descendant(
-        of: find.byKey(const Key('romaji-し')),
-        matching: find.text(romajiSpellings('し').join(' · ')),
-      ),
-      findsOneWidget,
-    );
-    expect(find.textContaining('かんじ → kanji'), findsOneWidget);
-    expect(find.textContaining('maccha'), findsOneWidget);
+    expect(find.byKey(const Key('romaji-し')), findsNothing);
+    expect(find.text('日本語のローマ字入力'), findsNothing);
   });
 
   testWidgets('関心から公式パックを追加：/welcome が開き、保存後なので既存のリストを残して後ろに足す', (

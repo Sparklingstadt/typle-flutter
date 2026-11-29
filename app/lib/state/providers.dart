@@ -37,6 +37,16 @@ final settingsProvider = NotifierProvider<SettingsNotifier, Settings>(
   SettingsNotifier.new,
 );
 
+/// 入力の設定が練習のキーの判定に出す `TypingOptions`。練習は打つたびに読むので、切り替えは次の 1 キーから効く。
+final typingOptionsProvider = Provider<core.TypingOptions>(
+  (ref) => core.TypingOptions(
+    ignoreAccents: ref.watch(
+      settingsProvider.select((s) => s.simpleSpecialInput),
+    ),
+    ignoreCase: ref.watch(settingsProvider.select((s) => s.ignoreCase)),
+  ),
+);
+
 /// 練習に使う端末。未選択（""）なら null。
 final chosenDeviceProvider = Provider<PracticeDevice?>((ref) {
   final devices = ref.watch(workspaceProvider).value?.devices ?? const [];

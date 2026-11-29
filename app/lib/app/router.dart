@@ -10,6 +10,7 @@ import '../practice/practice_page.dart';
 import '../records/rankings_page.dart';
 import '../records/records_page.dart';
 import '../settings/general_page.dart';
+import '../settings/input_page.dart';
 import '../shell/shell_scaffold.dart';
 import '../welcome/welcome_page.dart';
 
@@ -110,6 +111,14 @@ GoRouter createRouter({
               GoRoute(
                 path: '/general',
                 builder: (context, state) => const GeneralPage(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/input',
+                builder: (context, state) => const InputPage(),
               ),
             ],
           ),
