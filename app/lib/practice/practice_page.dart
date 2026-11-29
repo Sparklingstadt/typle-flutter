@@ -274,7 +274,7 @@ class _PracticePageState extends ConsumerState<PracticePage> {
     }
   }
 
-  double _now() => DateTime.now().millisecondsSinceEpoch.toDouble();
+  double _now() => ref.read(clockProvider)().millisecondsSinceEpoch.toDouble();
 
   Future<void> _requestSwitch(List<WordList> lists, String id) async {
     final state = ref.read(practiceProvider);

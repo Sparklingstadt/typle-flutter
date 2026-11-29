@@ -205,8 +205,9 @@ class PracticeController extends Notifier<PracticeState> {
       return;
     }
     final index = state.session.index;
-    final next = judgeWriting(
-      state.session,
+    final before = state.session;
+    var next = judgeWriting(
+      before,
       words: list.words,
       candidates: candidates,
       now: now,
@@ -214,6 +215,11 @@ class PracticeController extends Notifier<PracticeState> {
       options: const TypingOptions(),
       explicit: explicit,
     );
+    // 止めていた回を、書き終えた時刻の黙った読み取りで進めても、止まっていた時間は数えない。
+    final pausedAt = before.pausedAt;
+    if (!explicit && pausedAt != null && next.pausedAt == null) {
+      next = pauseSession(next, pausedAt);
+    }
     WritingFeedback? feedback;
     var clear = false;
     if (next.index != index || next.finishedAt != null) {

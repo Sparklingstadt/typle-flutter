@@ -59,4 +59,4 @@ jobs:
           profile: pixel_6
           disable-animations: true
           working-directory: app
-          script: flutter test integration_test/welcome_tour_test.dart
+          script: flutter test integration_test/welcome_tour_test.dart --no-dds

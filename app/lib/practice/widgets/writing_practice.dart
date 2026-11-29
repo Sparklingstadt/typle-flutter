@@ -350,6 +350,8 @@ class _WritingPracticeState extends ConsumerState<WritingPractice> {
       await ref.read(handwritingRecognizerProvider).prepareModel(language);
     } on TypleError catch (e) {
       error = e;
+    } on Object {
+      error = const TypleError('writingModelUnavailable');
     }
     if (!mounted) {
       return;
@@ -534,6 +536,8 @@ class _WritingPracticeState extends ConsumerState<WritingPractice> {
       mainAxisSize: MainAxisSize.min,
       children: [Icon(icon, size: 16), const SizedBox(width: 6), Text(text)],
     );
+    // 欄がまだ出ていない（モデルの案内のあいだ）は、判定も飛ばすも効かせない（Return と同じ）。
+    final blocked = method == WritingMethod.canvas && !_canvasShown;
     return Wrap(
       alignment: WrapAlignment.center,
       spacing: 8,
@@ -558,7 +562,7 @@ class _WritingPracticeState extends ConsumerState<WritingPractice> {
         ],
         TypleButton(
           key: const Key('writingCheck'),
-          onPressed: () => _check(method),
+          onPressed: blocked ? null : () => _check(method),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -571,7 +575,7 @@ class _WritingPracticeState extends ConsumerState<WritingPractice> {
         TypleButton(
           key: const Key('writingSkip'),
           variant: TypleButtonVariant.ghost,
-          onPressed: _skip,
+          onPressed: blocked ? null : _skip,
           child: label(Icons.fast_forward_outlined, l.practiceWritingSkip),
         ),
       ],

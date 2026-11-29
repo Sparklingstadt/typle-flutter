@@ -19,7 +19,7 @@ pub workspace でまとめており、バージョンは各 `pubspec.yaml` の `
 - **Handwriting**：練習で「Handwriting」を選ぶと、書いて練習できます。書き方は 2 つです。
   - 画面に書く：指やペンで練習欄に書き、手を止めて 0.8 秒たつと ML Kit（Digital Ink Recognition）が黙って読み取り、合えば次へ進みます。
   - OS の手書き入力：練習欄の `TextField` にそのまま書きます（iPad のスクリブル、Android の手書きキーボードやペン入力）。
-  - モデルのダウンロード：「画面に書く」は言語ごとのモデルを最初に一度ダウンロードします（数 MB）。ダウンロードできない、またはその言語を読めないときは「OS の手書き入力」だけになります。
+  - モデルのダウンロード：「画面に書く」は言語ごとのモデルを最初に一度ダウンロードします（1 言語で数十 MB）。ダウンロードできない、またはその言語を読めないときは「OS の手書き入力」だけになります。
   - 対応言語：en・ja・zh-Hans（`zh-Hani-CN`）・zh-Hant（`zh-Hani-TW`）・ko・fr・de・es・ru・cs。対応表は `mlKitLanguageTag`（`app/lib/platform/handwriting_recognizer.dart`）です。
 - 練習（タイピング）・単語リスト・練習記録・ベスト記録・端末・一般（表示言語・外観・ローマ字の対応表）。
 
@@ -68,6 +68,8 @@ cd packages/typle_core && TYPLE_R=../../../typle-r dart test   # typle-r と突�
 cd app && flutter test integration_test/welcome_tour_test.dart -d <デバイスID>   # iPad シミュレーターでも Android エミュレーターでも同じ
 flutter devices                                                                  # デバイス ID の一覧
 ```
+
+CI の Android エミュレーターでは、DDS が不安定になるのを避けて `--no-dds` を付けて流します。
 
 ## CI
 

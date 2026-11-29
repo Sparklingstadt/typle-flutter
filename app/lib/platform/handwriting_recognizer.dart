@@ -73,7 +73,7 @@ class MlKitHandwritingRecognizer implements HandwritingRecognizer {
   Future<bool> isModelReady(WritingLanguage language) async {
     try {
       return await _manager.isModelDownloaded(mlKitLanguageTag(language));
-    } on Exception {
+    } on Object {
       return false;
     }
   }
@@ -90,7 +90,7 @@ class MlKitHandwritingRecognizer implements HandwritingRecognizer {
       }
     } on TypleError {
       rethrow;
-    } on Exception {
+    } on Object {
       throw const TypleError('writingModelUnavailable');
     }
   }
@@ -120,7 +120,7 @@ class MlKitHandwritingRecognizer implements HandwritingRecognizer {
       return writingCandidates([
         [for (final c in candidates) c.text],
       ]);
-    } on Exception {
+    } on Object {
       return [];
     }
   }
@@ -131,7 +131,7 @@ class MlKitHandwritingRecognizer implements HandwritingRecognizer {
     for (final r in recognizers) {
       try {
         await r.close();
-      } on Exception {
+      } on Object {
         // 閉じられなくても続ける。
       }
     }

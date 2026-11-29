@@ -1,5 +1,4 @@
-import 'dart:ui';
-
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:typle/platform/handwriting_recognizer.dart';
@@ -69,5 +68,53 @@ void main() {
       ),
       ['あ'],
     );
+  });
+
+  group('ML Kit の口は Error でも落ちない（プラグインが null を返したとき）', () {
+    const channel = MethodChannel('google_mlkit_digital_ink_recognizer');
+
+    setUp(() {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (call) async => null);
+    });
+    tearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null);
+    });
+
+    test('recognize は null の結果（NoSuchMethodError）でも [] を返す', () async {
+      final recognizer = MlKitHandwritingRecognizer();
+      expect(
+        await recognizer.recognize(
+          const [
+            InkStroke([InkPoint(1, 2, 0)]),
+          ],
+          language: WritingLanguage.en,
+          area: const Size(100, 50),
+        ),
+        isEmpty,
+      );
+    });
+
+    test('isModelReady は null の結果（TypeError）でも false', () async {
+      expect(
+        await MlKitHandwritingRecognizer().isModelReady(WritingLanguage.en),
+        isFalse,
+      );
+    });
+
+    test('prepareModel は Error でも writingModelUnavailable にする', () async {
+      await expectLater(
+        MlKitHandwritingRecognizer().prepareModel(WritingLanguage.en),
+        throwsA(
+          isA<TypleError>().having(
+            (e) => e.key,
+            'key',
+            'writingModelUnavailable',
+          ),
+        ),
+      );
+    });
   });
 }

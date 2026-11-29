@@ -217,6 +217,20 @@ void main() {
       await tester.runAsync(() => Future<void>.delayed(Duration.zero));
     });
 
+    testWidgets('止めたあとに届いた黙った読み取りは、止まっていた時間を数えない', (tester) async {
+      await pumpWriting(tester, words: plain(['one', 'one']));
+      nowMs = 2000;
+      await draw(tester);
+      nowMs = 3000;
+      ctl().pause(now: 3000);
+      nowMs = 90000;
+      await tester.pump(const Duration(milliseconds: 800));
+      await answer(tester, ['one']);
+      expect(state().session.index, 1);
+      expect(state().session.pausedAt, 3000);
+      expect(elapsedTime(state().session, 90000), 1000);
+    });
+
     testWidgets('0.8 秒より前に書き足すと待ちはやり直し', (tester) async {
       await pumpWriting(tester);
       await draw(tester);
@@ -415,6 +429,41 @@ void main() {
       expect(find.byType(LinearProgressIndicator), findsNothing);
       expect(find.byType(WritingCanvas), findsOneWidget);
       expect(unavailable, isEmpty);
+    });
+
+    testWidgets('案内が出ているあいだは判定も飛ばすも押せず、時計も動かない', (tester) async {
+      await pumpWriting(tester, ready: false);
+      expect(find.byType(WritingCanvas), findsNothing);
+      expect(button(tester, 'writingCheck').onPressed, isNull);
+      expect(button(tester, 'writingSkip').onPressed, isNull);
+      await tester.tap(
+        find.byKey(const Key('writingSkip')),
+        warnIfMissed: false,
+      );
+      await tester.pump();
+      expect(state().session.mistakes, 0);
+      expect(state().started, isFalse);
+      recognizer.ready = true;
+      await tester.tap(find.byKey(const Key('writingModelDownload')));
+      await tester.pump();
+      recognizer.preparing.single.complete();
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(WritingCanvas), findsOneWidget);
+      expect(button(tester, 'writingCheck').onPressed, isNotNull);
+      expect(button(tester, 'writingSkip').onPressed, isNotNull);
+    });
+
+    testWidgets('ダウンロードが Error で終わっても進み表示が消え、理由と再試行が出る', (tester) async {
+      await pumpWriting(tester, ready: false);
+      await tester.tap(find.byKey(const Key('writingModelDownload')));
+      await tester.pump();
+      recognizer.preparing.single.completeError(StateError('boom'));
+      await tester.pump();
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+      expect(find.byType(WritingField), findsOneWidget);
+      expect(find.byKey(const Key('writingModelRetry')), findsOneWidget);
+      expect(unavailable, [true]);
     });
 
     testWidgets('入れられなければ理由と OS の手書き入力、再試行で戻る', (tester) async {

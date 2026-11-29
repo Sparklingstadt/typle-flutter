@@ -170,4 +170,37 @@ void main() {
     expect(state().restartCount, count + 1);
     expect(state().session, const TypingSession());
   });
+
+  test('止めたあとに届いた黙った読み取りで進んでも、止まっていた時間は数えない', () async {
+    await start(words: ['one', 'two']);
+    ctl.beginWriting(now: 1000);
+    ctl.pause(now: 5000);
+    // 書き終えた時刻（1500）で黙って合った。
+    ctl.judgeWritten(['one'], list: l, explicit: false, now: 1500);
+    expect(state().session.index, 1);
+    expect(state().session.pausedAt, 5000);
+    expect(elapsedTime(state().session, 9000), 4000);
+    // 戻って書き始めると、止まっていた 4000 を除いて続く。
+    ctl.beginWriting(now: 9000);
+    expect(state().session.pausedAt, isNull);
+    expect(elapsedTime(state().session, 9500), 4500);
+  });
+
+  test('止めたあとの黙った読み取りで終わっても、経過時間に止まっていた時間が入らない', () async {
+    await start(words: ['one']);
+    ctl.beginWriting(now: 1000);
+    ctl.pause(now: 5000);
+    ctl.judgeWritten(['one'], list: l, explicit: false, now: 1500);
+    expect(state().finished, isTrue);
+    expect(elapsedTime(state().session, 9000), 500);
+  });
+
+  test('止めたあとでも、判定（explicit）を押した時刻から続く', () async {
+    await start(words: ['one', 'two']);
+    ctl.beginWriting(now: 1000);
+    ctl.pause(now: 5000);
+    ctl.judgeWritten(['one'], list: l, explicit: true, now: 9000);
+    expect(state().session.pausedAt, isNull);
+    expect(elapsedTime(state().session, 9000), 4000);
+  });
 }
