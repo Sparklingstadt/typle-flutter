@@ -108,10 +108,9 @@ DashboardSummary summarize(List<WordList> lists, {DateTime? now, DayCalendar? ca
   final week = between(weekStart, cal.addDays(weekStart, 7).subtract(const Duration(milliseconds: 1)));
   // 先週の同じ時点と比べる。月曜に一週間まるごとと比べないため。
   final today = cal.startOfDay(current);
-  final sinceToday = current.difference(today);
   final previousWeek = between(
     cal.addDays(weekStart, -7),
-    cal.addDays(today, -7).add(sinceToday),
+    cal.addDaysKeepingTime(current, -7),
   );
   final days = {for (final r in records) cal.startOfDay(_instant(timeOf(r.date))).millisecondsSinceEpoch};
   final practicedToday = days.contains(today.millisecondsSinceEpoch);

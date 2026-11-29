@@ -4,14 +4,14 @@ import 'package:typle_core/typle_core.dart';
 
 bool _ready = false;
 
-/// Asia/Tokyo で日を区切る DayCalendar（テスト用。Task 7 でも使う）。
-class TokyoCalendar implements DayCalendar {
-  TokyoCalendar() {
+/// 名前つきのゾーンで日を区切る DayCalendar（テスト用）。
+class ZoneCalendar implements DayCalendar {
+  ZoneCalendar(String zone) {
     if (!_ready) {
       initializeTimeZones();
       _ready = true;
     }
-    _location = tz.getLocation('Asia/Tokyo');
+    _location = tz.getLocation(zone);
   }
 
   late final tz.Location _location;
@@ -34,6 +34,12 @@ class TokyoCalendar implements DayCalendar {
   }
 
   @override
+  DateTime addDaysKeepingTime(DateTime instant, int days) {
+    final t = _at(instant);
+    return tz.TZDateTime(_location, t.year, t.month, t.day + days, t.hour, t.minute, t.second, t.millisecond).toUtc();
+  }
+
+  @override
   int daysBetween(DateTime from, DateTime to) {
     final a = _at(from), b = _at(to);
     return DateTime.utc(b.year, b.month, b.day).difference(DateTime.utc(a.year, a.month, a.day)).inDays;
@@ -43,4 +49,5 @@ class TokyoCalendar implements DayCalendar {
   int year(DateTime instant) => _at(instant).year;
 }
 
-final DayCalendar tokyoCalendar = TokyoCalendar();
+final DayCalendar tokyoCalendar = ZoneCalendar('Asia/Tokyo');
+final DayCalendar newYorkCalendar = ZoneCalendar('America/New_York');

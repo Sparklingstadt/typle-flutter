@@ -67,6 +67,13 @@ void main() {
     expect(tokyoCalendar.year(DateTime.utc(2026, 12, 31, 15)), 2027);
   });
 
+  test('addDaysKeepingTime は夏時間をまたいでも暦の時刻を保つ', () {
+    // 2026-03-08 に夏時間が始まる。3/12 12:00 EDT の 7 日前は 3/5 12:00 EST で、経過では 168 時間でなく 169 時間前。
+    final now = DateTime.utc(2026, 3, 12, 16);
+    expect(newYorkCalendar.addDaysKeepingTime(now, -7), DateTime.utc(2026, 3, 5, 17));
+    expect(tokyoCalendar.addDaysKeepingTime(DateTime.utc(2026, 10, 10, 16), 1), DateTime.utc(2026, 10, 11, 16));
+  });
+
   test('LocalDayCalendar は端末のローカル時刻', () {
     const cal = LocalDayCalendar();
     final noon = DateTime(2026, 10, 10, 12).toUtc();

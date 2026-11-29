@@ -200,4 +200,14 @@ void main() {
     expect(dayKind(parseDate('2026-09-19T01:00:00Z')!, now: now, calendar: tokyoCalendar), DayKind.thisYear);
     expect(dayKind(parseDate('2025-12-31T01:00:00Z')!, now: now, calendar: tokyoCalendar), DayKind.otherYear);
   });
+
+  test('先週の同じ時点は夏時間をまたいでも暦の時刻で測る', () {
+    // 2026-03-08 に夏時間が始まる。now は 3/12 12:00 EDT（16:00Z）、先週の同じ時点は 3/5 12:00 EST（17:00Z）。
+    final nyNow = DateTime.utc(2026, 3, 12, 16);
+    int previous(String date) =>
+        summarize([list('a', [record(date)])], now: nyNow, calendar: newYorkCalendar).previousWeekCount;
+    expect(previous('2026-03-05T16:30:00Z'), 1); // 11:30 EST：経過で測ると外れる
+    expect(previous('2026-03-05T17:00:00Z'), 1); // ちょうど境目は含む
+    expect(previous('2026-03-05T17:00:01Z'), 0);
+  });
 }

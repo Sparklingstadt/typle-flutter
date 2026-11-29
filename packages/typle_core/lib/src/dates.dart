@@ -78,6 +78,10 @@ abstract class DayCalendar {
   /// [dayStart]（日の始まり）から [days] 日あとの日の始まり。
   DateTime addDays(DateTime dayStart, int days);
 
+  /// [instant] と同じ暦の時刻（時分秒）で [days] 日あとの時刻（Swift の `date(byAdding: .day)`）。
+  /// 夏時間をまたぐと経過時間は 24 時間ずつにならない。
+  DateTime addDaysKeepingTime(DateTime instant, int days);
+
   /// [from] の日から [to] の日までの日数（暦の日で数える。同じ日なら 0）。
   int daysBetween(DateTime from, DateTime to);
 
@@ -101,6 +105,12 @@ class LocalDayCalendar implements DayCalendar {
   DateTime addDays(DateTime dayStart, int days) {
     final l = dayStart.toLocal();
     return DateTime(l.year, l.month, l.day + days).toUtc();
+  }
+
+  @override
+  DateTime addDaysKeepingTime(DateTime instant, int days) {
+    final l = instant.toLocal();
+    return DateTime(l.year, l.month, l.day + days, l.hour, l.minute, l.second, l.millisecond).toUtc();
   }
 
   @override
