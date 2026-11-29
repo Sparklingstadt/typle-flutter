@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:typle/app/default_device_name.dart';
 import 'package:typle/app/router.dart';
 import 'package:typle/app/typle_app.dart';
+import 'package:typle/app/welcome_gate.dart';
 import 'package:typle/platform/links.dart';
 import 'package:typle/state/providers.dart';
 import 'package:typle/storage/memory_workspace_repository.dart';
@@ -34,6 +35,7 @@ Future<void> pumpApp(
   required double width,
   Map<String, Object> prefs = const {},
   WorkspaceRepository? repo,
+  int revision = 1,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = Size(width, 900);
@@ -44,7 +46,7 @@ Future<void> pumpApp(
   container = ProviderContainer(
     overrides: [
       workspaceRepositoryProvider.overrideWithValue(
-        repo ?? MemoryWorkspaceRepository(),
+        repo ?? MemoryWorkspaceRepository(revision: revision),
       ),
       settingsStoreProvider.overrideWithValue(store),
       defaultDeviceNameProvider.overrideWith(localizedDefaultDeviceName),
@@ -52,7 +54,9 @@ Future<void> pumpApp(
     ],
   );
   addTearDown(container.dispose);
-  router = createRouter();
+  final gate = WelcomeGate(container);
+  addTearDown(gate.dispose);
+  router = createRouter(shouldWelcome: gate);
   addTearDown(router.dispose);
   await tester.pumpWidget(
     UncontrolledProviderScope(
@@ -95,11 +99,18 @@ void main() {
     );
   });
 
-  testWidgets('広い幅ではサイドバーに6項目が出て、起動時は練習', (tester) async {
+  testWidgets('広い幅ではサイドバーに7項目が出て、起動時はホーム', (tester) async {
     await pumpApp(tester, width: 1400, prefs: {'typle-r:language': 'ja'});
-    expect(location, '/practice');
+    expect(location, '/home');
+    expect(find.byKey(const Key('page-home')), findsOneWidget);
     expect(find.byKey(const Key('sidebar')), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.byKey(const Key('nav-home'))).dy,
+      lessThan(tester.getTopLeft(find.byKey(const Key('nav-practice'))).dy),
+    );
+    expect(find.text('ホーム'), findsWidgets);
     for (final name in [
+      'home',
       'practice',
       'lists',
       'records',
@@ -112,6 +123,10 @@ void main() {
     expect(find.byKey(const Key('menu-button')), findsNothing);
     expect(find.text('練習する'), findsOneWidget);
     expect(find.text('端末'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('nav-practice')));
+    await tester.pumpAndSettle();
+    expect(location, '/practice');
     expect(find.byKey(const Key('page-practice')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('nav-records')));
@@ -129,6 +144,7 @@ void main() {
       await tester.tap(find.byKey(const Key('menu-button')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('nav-lists')), findsOneWidget);
+      expect(find.byKey(const Key('nav-home')), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('nav-lists')));
       await tester.pumpAndSettle();
@@ -145,7 +161,62 @@ void main() {
     await tester.tap(find.byKey(const Key('drawer-close')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('nav-lists')), findsNothing);
-    expect(location, '/practice');
+    expect(location, '/home');
+  });
+
+  group('ツアーへの道筋', () {
+    testWidgets('保存したことがなくツアーを閉じていなければ、起動時は /welcome', (tester) async {
+      await pumpApp(tester, width: 1400, revision: 0);
+      expect(location, '/welcome');
+      expect(find.byKey(const Key('page-welcome')), findsOneWidget);
+      expect(find.byKey(const Key('sidebar')), findsNothing);
+    });
+
+    testWidgets('保存済み（revision > 0）なら /home', (tester) async {
+      await pumpApp(tester, width: 1400, revision: 3);
+      expect(location, '/home');
+    });
+
+    testWidgets('ツアーを閉じた印があれば /home', (tester) async {
+      await pumpApp(
+        tester,
+        width: 1400,
+        revision: 0,
+        prefs: {
+          'typle-r:welcome-dismissed': ['flutter:local'],
+        },
+      );
+      expect(location, '/home');
+    });
+
+    testWidgets('/practice からも /welcome へ移るが、/lists などへは直接行ける', (tester) async {
+      await pumpApp(tester, width: 1400, revision: 0);
+      router.go('/practice');
+      await tester.pumpAndSettle();
+      expect(location, '/welcome');
+      router.go('/home');
+      await tester.pumpAndSettle();
+      expect(location, '/welcome');
+      router.go('/lists');
+      await tester.pumpAndSettle();
+      expect(location, '/lists');
+      expect(find.byKey(const Key('page-lists')), findsOneWidget);
+      router.go('/records');
+      await tester.pumpAndSettle();
+      expect(location, '/records');
+    });
+
+    testWidgets('「あとで」でツアーを閉じて /home へ移り、以後は戻らない', (tester) async {
+      await pumpApp(tester, width: 1400, revision: 0);
+      await tester.tap(find.byKey(const Key('welcome-later')));
+      await tester.pumpAndSettle();
+      expect(container.read(shouldWelcomeProvider), isFalse);
+      expect(location, '/home');
+      expect(find.byKey(const Key('page-home')), findsOneWidget);
+      router.go('/practice');
+      await tester.pumpAndSettle();
+      expect(location, '/practice');
+    });
   });
 
   testWidgets('/lists/new と /rankings?list=…&mode=… も開ける', (tester) async {
@@ -202,12 +273,12 @@ void main() {
     );
     expect(find.text('読み込みに失敗しました。'), findsOneWidget);
     expect(find.textContaining('読み込めません'), findsOneWidget);
-    expect(find.byKey(const Key('page-practice')), findsNothing);
+    expect(find.byKey(const Key('page-home')), findsNothing);
 
     repo.failing = false;
     await tester.tap(find.text('再試行'));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('page-practice')), findsOneWidget);
+    expect(find.byKey(const Key('page-home')), findsOneWidget);
     expect(find.text('再試行'), findsNothing);
   });
 

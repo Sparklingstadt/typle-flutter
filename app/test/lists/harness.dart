@@ -72,8 +72,6 @@ Future<void> pumpLists(
     ),
   );
   await tester.pumpAndSettle();
-  if (path != '/practice') {
-    router.go(path);
-    await tester.pumpAndSettle();
-  }
+  router.go(path);
+  await tester.pumpAndSettle();
 }
