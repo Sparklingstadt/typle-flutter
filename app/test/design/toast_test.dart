@@ -93,4 +93,22 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('保存しました'), findsNothing);
   });
+
+  test('置き換えられたあとの古いトーストの dismiss は無視する', () {
+    final c = ProviderContainer();
+    addTearDown(c.dispose);
+    final notifier = c.read(toastProvider.notifier);
+    notifier.show('一つ目');
+    final first = c.read(toastProvider)!;
+    notifier.show('二つ目');
+    notifier.dismiss(first);
+    expect(c.read(toastProvider)?.text, '二つ目');
+  });
+
+  testWidgets('捨てると時計も止まる（Timer を残さない）', (tester) async {
+    final c = ProviderContainer();
+    c.read(toastProvider.notifier).show('保存しました');
+    c.dispose();
+    // ここで Timer が残っていれば、テストの終わりに「Timer is still pending」で落ちる。
+  });
 }

@@ -120,6 +120,17 @@ void main() {
       expect(find.bySemanticsLabel('読み込み中…'), findsOneWidget);
       final node = tester.getSemantics(find.bySemanticsLabel('読み込み中…'));
       expect(node.flagsCollection.isLiveRegion, isTrue);
+      // 中の骨組みは読み上げに出さない（子のノードがない）。
+      expect(node.childrenCount, 0);
+      // パルスのあいだも、ノードもラベルも変わらない（読み上げ直さない）。
+      final id = node.id;
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 300));
+        final again = tester.getSemantics(find.bySemanticsLabel('読み込み中…'));
+        expect(again.id, id);
+        expect(again.label, '読み込み中…');
+      }
+      expect(find.bySemanticsLabel('読み込み中…'), findsOneWidget);
     } finally {
       handle.dispose();
     }

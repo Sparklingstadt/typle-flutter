@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:ui' show Tristate;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:typle/app/router.dart';
 import 'package:typle/design/widgets/skeleton.dart';
+import 'package:typle/design/widgets/toast.dart';
 import 'package:typle/storage/workspace_repository.dart';
 import 'package:typle_core/typle_core.dart';
 
@@ -168,5 +170,67 @@ void main() {
       await tester.pumpAndSettle();
       expect(location, '/edit');
     });
+  });
+
+  group('サイドバーの強調（枝）', () {
+    final selected = {
+      '/create': 'packs',
+      '/create?pack=p1': 'packs',
+      '/packs/catalog': 'packs',
+      '/packs/edit/p1': 'packs',
+      '/edit/list/a': 'packs',
+      '/packs/create': 'create-pack',
+      '/words': 'words',
+      '/interests': 'interests',
+    };
+    for (final entry in selected.entries) {
+      testWidgets('${entry.key} では nav-${entry.value} だけが選ばれている', (
+        tester,
+      ) async {
+        final semantics = tester.ensureSemantics();
+        await pumpLists(tester, path: entry.key);
+        for (final id in [
+          'home',
+          'practice',
+          'packs',
+          'words',
+          'create-pack',
+          'interests',
+        ]) {
+          final node = tester.getSemantics(find.byKey(Key('nav-$id')));
+          expect(
+            node.flagsCollection.isSelected == Tristate.isTrue,
+            id == entry.value,
+            reason: '${entry.key} の nav-$id',
+          );
+        }
+        semantics.dispose();
+      });
+    }
+  });
+
+  testWidgets('トーストはサイドバーも含めた画面の下の中央に出る', (tester) async {
+    await pumpLists(tester, path: '/home', width: 1400, height: 900);
+    container.read(toastProvider.notifier).show('保存しました');
+    await tester.pumpAndSettle();
+    expect(tester.getCenter(find.byKey(const Key('toast'))).dx, 700);
+    await tester.pump(ToastNotifier.duration);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('トーストは下の安全領域（ホームバー）の上に出る', (tester) async {
+    await pumpLists(tester, path: '/home', width: 375, height: 812);
+    tester.view.padding = const FakeViewPadding(bottom: 34);
+    tester.view.viewPadding = const FakeViewPadding(bottom: 34);
+    addTearDown(tester.view.resetPadding);
+    addTearDown(tester.view.resetViewPadding);
+    container.read(toastProvider.notifier).show('保存しました');
+    await tester.pumpAndSettle();
+    expect(
+      tester.getBottomLeft(find.byKey(const Key('toast'))).dy,
+      lessThanOrEqualTo(812 - 34 - 24),
+    );
+    await tester.pump(ToastNotifier.duration);
+    await tester.pumpAndSettle();
   });
 }
