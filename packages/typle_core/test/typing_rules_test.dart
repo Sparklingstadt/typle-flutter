@@ -431,7 +431,6 @@ void main() {
 
   // tests/writing.test.cjs: a wrong answer and a skip are noted for the word.
   test('testWritingNotesWrongAnswersAndSkips', () {
-    // Swift の最後の missedWords の確かめは、missedWords を入れる Task 3 で写す。
     final list = words(['你好', '谢谢']);
     var s = judgeWriting(
       TypingSession(),
@@ -452,6 +451,10 @@ void main() {
       s.wordMistakes.last,
       const WordMistake(index: 1, count: 0, skipped: true),
     );
+    expect(missedWords(s, words: list), [
+      const MissedWord(word: '你好', count: 1),
+      const MissedWord(word: '谢谢', count: 1),
+    ]);
   });
 
   // noteMistake は Swift の既定の引数どおり、名前つきの省略できる引数。

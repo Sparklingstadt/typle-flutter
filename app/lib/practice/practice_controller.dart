@@ -288,7 +288,7 @@ class PracticeController extends Notifier<PracticeState> {
     try {
       record = makeRecord(
         next,
-        wordCount: list.words.length,
+        words: list.words,
         id: randomId(),
         device: device,
         mode: state.mode,

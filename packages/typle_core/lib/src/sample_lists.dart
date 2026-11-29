@@ -33,15 +33,18 @@ List<WordList> sampleLists({
     double time,
     double accuracy,
     int wordCount, [
-    int missed = 0,
+    List<String> missed = const [],
   ]) => StoredRecord(
     id: id,
     time: time,
     date: isoString(when),
-    mistakes: missed,
+    mistakes: missed.length,
     accuracy: accuracy,
     device: sampleDevice,
     wordCount: wordCount,
+    missed: missed.isEmpty
+        ? null
+        : [for (final w in missed) MissedWord(word: w, count: 1)],
   );
   final created = isoString(at(start - 7 * day));
   return [
@@ -58,10 +61,13 @@ List<WordList> sampleLists({
         word('git stash', '変更を一時的に退避する'),
       ],
       records: [
-        run('demo-git-1', lastWeek(3), 42.8, 91.4, 7, 2),
-        run('demo-git-2', lastWeek(1), 38.1, 94.2, 7, 1),
-        run('demo-git-3', thisWeek(1), 33.5, 97.1, 7, 1),
-        run('demo-git-4', thisWeek(3), 31.9, 97.6, 7, 1),
+        run('demo-git-1', lastWeek(3), 42.8, 91.4, 7, [
+          'git rebase -i',
+          'git commit --amend',
+        ]),
+        run('demo-git-2', lastWeek(1), 38.1, 94.2, 7, ['git rebase -i']),
+        run('demo-git-3', thisWeek(1), 33.5, 97.1, 7, ['git add -p']),
+        run('demo-git-4', thisWeek(3), 31.9, 97.6, 7, ['git rebase -i']),
         run('demo-git-5', thisWeek(5), 29.4, 100, 7),
         run('demo-git-6', thisWeek(7), 27.6, 100, 7),
       ],
@@ -82,10 +88,13 @@ List<WordList> sampleLists({
         word('fallback', '代わりの手段'),
       ],
       records: [
-        run('demo-words-1', lastWeek(2), 35.2, 88.9, 6, 2),
-        run('demo-words-2', thisWeek(2), 30.7, 93.8, 6, 1),
-        run('demo-words-3', thisWeek(4), 28.3, 95.5, 6, 1),
-        run('demo-words-4', thisWeek(6), 26.1, 97.0, 6, 1),
+        run('demo-words-1', lastWeek(2), 35.2, 88.9, 6, [
+          'idempotent',
+          'throughput',
+        ]),
+        run('demo-words-2', thisWeek(2), 30.7, 93.8, 6, ['idempotent']),
+        run('demo-words-3', thisWeek(4), 28.3, 95.5, 6, ['deprecate']),
+        run('demo-words-4', thisWeek(6), 26.1, 97.0, 6, ['idempotent']),
         run('demo-words-5', thisWeek(8), 24.8, 100, 6),
       ],
       createdAt: created,

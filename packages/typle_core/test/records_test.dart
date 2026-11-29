@@ -73,7 +73,10 @@ void main() {
       );
       final record = makeRecord(
         session,
-        wordCount: 2,
+        words: const [
+          Word(display: 'a', input: 'a'),
+          Word(display: 'b', input: 'b'),
+        ],
         id: 'r1',
         device: const PracticeDevice(id: 'd1', name: 'iPad'),
       );
@@ -95,7 +98,7 @@ void main() {
       expect(
         () => makeRecord(
           const TypingSession(),
-          wordCount: 1,
+          words: const [Word(display: 'a', input: 'a')],
           id: 'x',
           device: null,
         ),
@@ -469,7 +472,10 @@ void main() {
       expect(
         makeRecord(
           session,
-          wordCount: 2,
+          words: const [
+            Word(display: 'a', input: 'a'),
+            Word(display: 'b', input: 'b'),
+          ],
           id: 'x',
           device: null,
           mode: PracticeMode.writing,
@@ -477,11 +483,88 @@ void main() {
         'writing',
       );
       expect(
-        makeRecord(session, wordCount: 2, id: 'x', device: null).mode,
+        makeRecord(
+          session,
+          words: const [
+            Word(display: 'a', input: 'a'),
+            Word(display: 'b', input: 'b'),
+          ],
+          id: 'x',
+          device: null,
+        ).mode,
         isNull,
       );
     });
 
     // testCurrentRecordCountIsNormalOnly は currentRecordCount（WordLists.swift）を移すタスクで移す。
+  });
+
+  group('missed words', () {
+    List<Word> words(List<String> inputs) => [
+      for (final i in inputs) Word(display: i, input: i),
+    ];
+
+    test('testAFinishedRunKeepsItsMissedWordsMostMistakesFirst', () {
+      final list = words(['ab', 'cd', 'ef']);
+      var s = typeInput(const TypingSession(), list, 'x', 1000);
+      s = typeInput(s, list, 'ab', 1100);
+      s = typeInput(s, list, 'cd', 1200);
+      s = typeInput(s, list, 'q', 1350);
+      s = typeInput(s, list, 'w', 1360);
+      s = typeInput(s, list, 'ef', 1400);
+      const expected = [
+        MissedWord(word: 'ef', count: 2),
+        MissedWord(word: 'ab', count: 1),
+      ];
+      expect(missedWords(s, words: list), expected);
+      final record = makeRecord(s, words: list, id: 'run-missed', device: null);
+      expect(record.missed, expected);
+      final clean = makeRecord(
+        typeInput(const TypingSession(), words(['a']), 'a', 1000),
+        words: words(['a']),
+        id: 'clean',
+        device: null,
+      );
+      expect(clean.missed, isNull);
+      expect(clean.toJson().containsKey('missed'), isFalse);
+      // A revealed word with no wrong key still counts once.
+      final revealed = const TypingSession().copyWith(
+        wordMistakes: [const WordMistake(index: 0, count: 0, revealed: true)],
+      );
+      expect(missedWords(revealed, words: list), [
+        const MissedWord(word: 'ab', count: 1),
+      ]);
+      final many = const TypingSession().copyWith(
+        wordMistakes: [
+          for (var i = 0; i < 30; i++) WordMistake(index: i, count: 1),
+        ],
+      );
+      expect(
+        missedWords(
+          many,
+          words: words([for (var i = 0; i < 30; i++) 'w$i']),
+        ).length,
+        maxMissedWords,
+      );
+      expect(isMissedWords([const MissedWord(word: 'a', count: 0)]), isFalse);
+    });
+
+    test('testSampleListsKeepMissedWords', () {
+      final weekStart = DateTime.utc(2027, 1, 4);
+      final lists = sampleLists(
+        now: weekStart.add(const Duration(days: 3)),
+        weekStart: weekStart,
+      );
+      validateLists(lists);
+      expect(lists[0].records[0].missed, const [
+        MissedWord(word: 'git rebase -i', count: 1),
+        MissedWord(word: 'git commit --amend', count: 1),
+      ]);
+      expect(lists[0].records[4].missed, isNull);
+      expect(lists[1].records[0].missed, const [
+        MissedWord(word: 'idempotent', count: 1),
+        MissedWord(word: 'throughput', count: 1),
+      ]);
+    });
   });
 }

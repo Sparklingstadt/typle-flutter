@@ -44,7 +44,7 @@ List<StoredRecord> recordsOfMode(
 
 StoredRecord makeRecord(
   TypingSession session, {
-  required int wordCount,
+  required List<Word> words,
   required String id,
   required PracticeDevice? device,
   PracticeMode mode = PracticeMode.normal,
@@ -54,6 +54,7 @@ StoredRecord makeRecord(
     throw const TypleError('practiceIncomplete');
   }
   final result = sessionResult(session);
+  final missed = missedWords(session, words: words);
   return StoredRecord(
     id: id,
     time: result.time,
@@ -63,8 +64,9 @@ StoredRecord makeRecord(
     mistakes: result.mistakes,
     accuracy: result.accuracy,
     device: device,
-    wordCount: wordCount,
+    wordCount: words.length,
     mode: mode == PracticeMode.normal ? null : mode.value,
+    missed: missed.isEmpty ? null : missed,
   );
 }
 
@@ -547,3 +549,38 @@ bool isWeakReview(WeakReview value) =>
     parseDate(value.date) != null &&
     (value.missed == null ||
         isMissedWords(value.missed!, limit: maxWeakReviewMissed));
+
+/// 終えた練習の間違えた単語（記録に残す）：間違いの多い順、[limit] 語まで。
+List<MissedWord> missedWords(
+  TypingSession session, {
+  required List<Word> words,
+  int limit = maxMissedWords,
+}) {
+  final words0 = <String>[];
+  final counts = <int>[];
+  for (final mistake in session.wordMistakes) {
+    if (mistake.index < 0 || mistake.index >= words.length) {
+      continue;
+    }
+    final word = words[mistake.index].input;
+    if (word.isEmpty) {
+      continue;
+    }
+    final found = words0.indexOf(word);
+    final add = mistake.count < 1 ? 1 : mistake.count;
+    if (found >= 0) {
+      counts[found] += add;
+    } else {
+      words0.add(word);
+      counts.add(add);
+    }
+  }
+  final sorted = stableSorted<int>(
+    List.generate(words0.length, (i) => i),
+    byLess<int>((a, b) => counts[a] > counts[b]),
+  );
+  return [
+    for (final i in sorted.take(limit))
+      MissedWord(word: words0[i], count: counts[i]),
+  ];
+}
