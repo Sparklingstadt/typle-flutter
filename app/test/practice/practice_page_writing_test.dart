@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,27 +16,7 @@ import 'package:typle/storage/memory_workspace_repository.dart';
 import 'package:typle/storage/settings_store.dart';
 import 'package:typle_core/typle_core.dart';
 
-class FakeRecognizer implements HandwritingRecognizer {
-  bool ready = true;
-  final preparing = <Completer<void>>[];
-
-  @override
-  Future<bool> isModelReady(WritingLanguage language) => Future.value(ready);
-
-  @override
-  Future<void> prepareModel(WritingLanguage language) {
-    final c = Completer<void>();
-    preparing.add(c);
-    return c.future;
-  }
-
-  @override
-  Future<List<String>> recognize(
-    List<InkStroke> strokes, {
-    required WritingLanguage language,
-    required Size area,
-  }) => Completer<List<String>>().future;
-}
+import '../helpers/fake_recognizer.dart';
 
 WordList list(
   String id,

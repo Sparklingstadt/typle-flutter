@@ -158,6 +158,67 @@ void main() {
       );
     });
 
+    testWidgets('検索欄の案内は、実際に当たるもの（パック名・リスト名・カテゴリ・タグ・単語）を言う', (tester) async {
+      await pumpLists(tester, library: _own, path: '/practice');
+      await _openPicker(tester);
+      final field = tester.widget<TextField>(
+        find.byKey(const Key('picker-filter')),
+      );
+      expect(field.decoration?.hintText, 'パック名・リスト名・カテゴリ・タグ・単語で検索');
+    });
+
+    testWidgets('Handwriting を選んでいれば、複数リストのパックのレベルの行も Handwriting のベストを出す', (
+      tester,
+    ) async {
+      final own = _own;
+      final library = Library(
+        packs: own.packs,
+        lists: [
+          own.lists[0].copyWith(
+            writing: const WritingMark(language: WritingLanguage.en),
+            records: const [
+              StoredRecord(
+                id: 'n1',
+                time: 1,
+                date: '2026-01-02T00:00:00.000Z',
+                mistakes: 0,
+                accuracy: 100,
+                wordCount: 2,
+              ),
+              StoredRecord(
+                id: 'w1',
+                time: 4,
+                date: '2026-01-03T00:00:00.000Z',
+                mistakes: 0,
+                accuracy: 100,
+                wordCount: 2,
+                mode: 'writing',
+              ),
+            ],
+          ),
+          ...own.lists.skip(1),
+        ],
+      );
+      await pumpLists(
+        tester,
+        library: library,
+        path: '/home',
+        prefs: const {'typle-r:language': 'ja', 'writingMode': 'writing'},
+      );
+      await _practice(tester, 'e2');
+      await _openPicker(tester);
+      final level = find.byKey(const Key('level-e1'));
+      expect(level, findsOneWidget);
+      expect(
+        find.descendant(of: level, matching: find.textContaining('4.00')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: level, matching: find.textContaining('1.00')),
+        findsNothing,
+      );
+    });
+
     testWidgets('一致しなければ案内を出す', (tester) async {
       await pumpLists(tester, library: _own, path: '/practice');
       await _openPicker(tester);

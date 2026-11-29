@@ -18,36 +18,50 @@ class TypingDemo extends StatefulWidget {
 }
 
 class _TypingDemoState extends State<TypingDemo> {
-  static const _period = 40;
-  static const _perCharacter = 120.0;
+  /// 1 文字を打つ間（ms）と、打ち終わった形で止まる間（Swift 版と同じ）。
+  static const _perCharacter = 120;
+  static const _pause = 1200;
 
   Timer? _timer;
-  int _ticks = 0;
+
+  /// 打った文字の数。0 から単語の長さまで進み、止まったあとで 0 に戻る。
+  int _count = 0;
 
   bool _reduced() => MediaQuery.maybeDisableAnimationsOf(context) ?? false;
 
-  void _sync() {
+  int get _length => widget.word.input.runes.length;
+
+  /// 1 文字ごとに 1 回だけ起きて進める（Swift 版の `.task` と同じ）。あいだは何もしない。
+  void _schedule() {
     _timer?.cancel();
     _timer = null;
     if (_reduced()) {
       return;
     }
-    _timer = Timer.periodic(const Duration(milliseconds: _period), (_) {
-      setState(() => _ticks++);
-    });
+    _timer = Timer(
+      Duration(milliseconds: _count >= _length ? _pause : _perCharacter),
+      () {
+        if (!mounted) {
+          return;
+        }
+        setState(() => _count = _count >= _length ? 0 : _count + 1);
+        _schedule();
+      },
+    );
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _sync();
+    _schedule();
   }
 
   @override
   void didUpdateWidget(TypingDemo old) {
     super.didUpdateWidget(old);
     if (old.word.input != widget.word.input) {
-      _ticks = 0;
+      _count = 0;
+      _schedule();
     }
   }
 
@@ -60,13 +74,12 @@ class _TypingDemoState extends State<TypingDemo> {
   @override
   Widget build(BuildContext context) {
     final word = widget.word;
-    final cycle = word.input.runes.length * _perCharacter + 1200;
     final typed = _reduced()
         ? word.input
         : demoProgress(
             word.input,
-            elapsed: (_ticks * _period) % cycle,
-            perCharacter: _perCharacter,
+            elapsed: (_count * _perCharacter).toDouble(),
+            perCharacter: _perCharacter.toDouble(),
           );
     final comparison = compareInput(target: word.input, typed: typed);
     final withDisplay = word.display != word.input && word.inputType != 'code';

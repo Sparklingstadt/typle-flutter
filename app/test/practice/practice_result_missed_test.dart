@@ -492,4 +492,45 @@ void main() {
     expect(banner, findsNothing);
     await unmount(tester);
   });
+
+  group('どう間違えたか（_how）', () {
+    final one = [word('cat', annotation: '猫')];
+
+    testWidgets('答えを見た語は「答えを見た」', (tester) async {
+      await pumpMissed(
+        tester,
+        width: 900,
+        words: one,
+        mistakes: const [WordMistake(index: 0, count: 3, revealed: true)],
+      );
+      expect(find.text('答えを見た'), findsOneWidget);
+      expect(find.text('飛ばした'), findsNothing);
+    });
+
+    testWidgets('飛ばした語は、答えを見ていても「飛ばした」（skipped が先）', (tester) async {
+      await pumpMissed(
+        tester,
+        width: 900,
+        words: one,
+        mistakes: const [
+          WordMistake(index: 0, count: 1, revealed: true, skipped: true),
+        ],
+      );
+      expect(find.text('飛ばした'), findsOneWidget);
+      expect(find.text('答えを見た'), findsNothing);
+    });
+
+    testWidgets('Handwriting では「〜と書いた」', (tester) async {
+      await pumpMissed(
+        tester,
+        width: 900,
+        words: one,
+        writing: true,
+        mistakes: const [
+          WordMistake(index: 0, count: 1, position: 0, typed: 'cot'),
+        ],
+      );
+      expect(find.text('「cot」と書いた'), findsOneWidget);
+    });
+  });
 }

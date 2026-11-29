@@ -19,6 +19,7 @@ import 'widgets/practice_result.dart';
 import 'widgets/typing_practice.dart';
 import 'widgets/upcoming_words.dart';
 import 'widgets/writing_practice.dart';
+import '../state/save_setting.dart';
 
 /// 練習の画面：練習のカードと、その横（狭いときは下）にリストとベスト記録。
 class PracticePage extends ConsumerStatefulWidget {
@@ -228,9 +229,9 @@ class _PracticePageState extends ConsumerState<PracticePage> {
     if (writing == _writing || !await _confirmModeSwitch() || !mounted) {
       return;
     }
-    // 選びを保存してから始め直す（Swift 版の `choose(writing:)` と同じ順）。
-    await ref.read(settingsProvider.notifier).setWriting(writing);
-    if (mounted) {
+    // 選びを保存してから始め直す（Swift 版の `choose(writing:)` と同じ順）。保存できなければ、今の回のまま。
+    final l = AppLocalizations.of(context);
+    if (await saveSetting(ref, l, (s) => s.setWriting(writing)) && mounted) {
       _restartRun();
     }
   }
@@ -240,8 +241,8 @@ class _PracticePageState extends ConsumerState<PracticePage> {
     if (ref.read(practiceProvider).running) {
       return;
     }
-    await ref.read(settingsProvider.notifier).setRecall(!_recall);
-    if (mounted) {
+    final l = AppLocalizations.of(context);
+    if (await saveSetting(ref, l, (s) => s.setRecall(!_recall)) && mounted) {
       _restartRun();
     }
   }
@@ -258,8 +259,9 @@ class _PracticePageState extends ConsumerState<PracticePage> {
     if (!await _confirmModeSwitch() || !mounted) {
       return;
     }
-    await ref.read(settingsProvider.notifier).setWritingMethod(method);
-    if (running && mounted) {
+    final l = AppLocalizations.of(context);
+    final saved = await saveSetting(ref, l, (s) => s.setWritingMethod(method));
+    if (saved && running && mounted) {
       _restartRun();
     }
   }
@@ -386,12 +388,13 @@ class _PracticePageState extends ConsumerState<PracticePage> {
 
   Future<void> _openPicker(List<WordList> lists) async {
     final current = _current(lists);
-    setState(() => _paused = true);
-    String? chosen;
+    // 読み込み中はピッカーを出さない。止める前に確かめ、止めたまま戻らないようにする。
     final library = ref.read(workspaceProvider).value?.library;
     if (library == null) {
       return;
     }
+    setState(() => _paused = true);
+    String? chosen;
     await showListPicker(
       context,
       library: library,

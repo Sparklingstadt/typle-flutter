@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show SemanticsAction;
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -6,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:typle/app/default_device_name.dart';
 import 'package:typle/app/router.dart';
 import 'package:typle/app/typle_app.dart';
+import 'package:typle/design/widgets/toast.dart';
 import 'package:typle/design/widgets/typle_button.dart';
 import 'package:typle/platform/handwriting_recognizer.dart';
 import 'package:typle/practice/practice_controller.dart';
@@ -15,7 +18,8 @@ import 'package:typle/storage/memory_workspace_repository.dart';
 import 'package:typle/storage/settings_store.dart';
 import 'package:typle_core/typle_core.dart';
 
-import 'practice_page_writing_test.dart' show FakeRecognizer;
+import '../helpers/fake_recognizer.dart';
+import '../helpers/semantics.dart';
 
 Word word(String input, {String? display, String annotation = ''}) =>
     Word(display: display ?? input, input: input, annotation: annotation);
@@ -47,6 +51,7 @@ Future<void> pumpPractice(
   bool recall = false,
   bool writing = false,
   bool simple = false,
+  SettingsStore Function(SharedPreferences prefs)? store,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(1400, 1400);
@@ -68,7 +73,9 @@ Future<void> pumpPractice(
           document: WorkspaceDocument.fromLists(lists, devices: const []),
         ),
       ),
-      settingsStoreProvider.overrideWithValue(SettingsStore(prefs)),
+      settingsStoreProvider.overrideWithValue(
+        store?.call(prefs) ?? SettingsStore(prefs),
+      ),
       defaultDeviceNameProvider.overrideWith(localizedDefaultDeviceName),
       handwritingRecognizerProvider.overrideWithValue(FakeRecognizer()),
       clockProvider.overrideWithValue(
@@ -444,4 +451,140 @@ void main() {
     expect(find.text('次の単語'), findsOneWidget);
     await unmount(tester);
   });
+
+  testWidgets('読み上げのダブルタップでも、思い出して打つ・やり直す・リストを選ぶが動く', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pumpPractice(
+      tester,
+      lists: [
+        list('a', [word('one'), word('two')]),
+      ],
+    );
+    await semanticTap(tester, toggle);
+    await settle(tester);
+    expect(state().mode, PracticeMode.recall);
+
+    await typeWord(tester, 'o');
+    expect(state().running, isTrue);
+    // 練習中は押せない：タップの動作もない。
+    expect(
+      tester
+          .getSemantics(toggle)
+          .getSemanticsData()
+          .hasAction(SemanticsAction.tap),
+      isFalse,
+    );
+    final before = state().restartCount;
+    await semanticTap(tester, find.byKey(const Key('restart')));
+    await settle(tester);
+    expect(state().restartCount, before + 1);
+
+    await semanticTap(tester, find.byKey(const Key('open-picker')));
+    await settle(tester);
+    expect(find.byKey(const Key('picker-filter')), findsOneWidget);
+    semantics.dispose();
+    await unmount(tester);
+  });
+
+  testWidgets('思い出して打つの答えは、読み上げの文でも「＿」で隠れる', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pumpPractice(
+      tester,
+      lists: [
+        list('a', [word('go home', annotation: '家に帰る')]),
+      ],
+      recall: true,
+    );
+    final label = tester.getSemantics(find.byType(TargetText)).label;
+    expect(label, isNot(contains('go')));
+    expect(label, isNot(contains('home')));
+    await typeWord(tester, 'go');
+    final typed = tester.getSemantics(find.byType(TargetText)).label;
+    expect(typed, contains('go'));
+    expect(typed, isNot(contains('home')));
+    semantics.dispose();
+    await unmount(tester);
+  });
+
+  testWidgets('思い出して打つで間違えた単語を練習し直しても、思い出して打つのまま（次の単語・ローマ字の手引きは出ない）', (
+    tester,
+  ) async {
+    await pumpPractice(
+      tester,
+      lists: [
+        list('a', [word('かな'), word('two'), word('three')]),
+      ],
+      recall: true,
+    );
+    // 1 語目は答えを見て、間違えた単語にする。
+    await tester.tap(reveal);
+    await settle(tester);
+    await typeWord(tester, 'kana');
+    await typeWord(tester, 'two');
+    await typeWord(tester, 'three');
+    await settle(tester);
+    expect(state().finished, isTrue);
+    await tester.tap(find.byKey(const Key('result-review')));
+    await settle(tester);
+    expect(state().review, ReviewKind.missed);
+    expect(state().mode, PracticeMode.recall);
+    expect(shownTarget(tester), '＿＿');
+    expect(find.text('kana'), findsNothing);
+    expect(find.text('次の単語'), findsNothing);
+    expect(reveal, findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('思い出して打つのまま別のリストに切り替えても、思い出して打つで始まる', (tester) async {
+    await pumpPractice(
+      tester,
+      lists: [
+        list('a', [word('one')]),
+        list('b', [word('two words')]),
+      ],
+      recall: true,
+    );
+    container.read(practiceRequestProvider.notifier).request('b');
+    await settle(tester);
+    expect(state().listId, 'b');
+    expect(state().mode, PracticeMode.recall);
+    expect(shownTarget(tester), '＿＿＿ ＿＿＿＿＿');
+    await unmount(tester);
+  });
+
+  testWidgets('選びを保存できなければ、トーストで知らせ、方法もその回も変えない', (tester) async {
+    await pumpPractice(
+      tester,
+      lists: [
+        list('a', [word('one')]),
+      ],
+      store: _FailingStore.new,
+    );
+    final before = state().restartCount;
+    await tester.tap(toggle);
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+    expect(state().mode, PracticeMode.normal);
+    expect(state().restartCount, before);
+    expect(container.read(settingsProvider).recall, isFalse);
+    expect(
+      container.read(toastProvider)?.text,
+      'このアプリに保存できません。空き容量を確認して再試行してください。',
+    );
+    await tester.pump(ToastNotifier.duration);
+    await unmount(tester);
+  });
+}
+
+/// 設定を書こうとすると、端末の書き込みの失敗（PlatformException）を投げる。
+class _FailingStore extends SettingsStore {
+  _FailingStore(super.prefs);
+
+  @override
+  Future<void> setRecall(bool value) async =>
+      throw PlatformException(code: 'write-failed');
+
+  @override
+  Future<void> setLiveStatsVisible(bool visible) async =>
+      throw PlatformException(code: 'write-failed');
 }

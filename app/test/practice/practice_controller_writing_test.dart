@@ -231,7 +231,12 @@ void main() {
       expect(saved.records, isEmpty);
 
       // 同じ復習でも打つ回なら、weakReview がリストに残る。
-      ctl.startReview(ReviewKind.weak, l.words, listId: 'a');
+      ctl.startReview(
+        ReviewKind.weak,
+        l.words,
+        listId: 'a',
+        mode: PracticeMode.normal,
+      );
       final typing = state().practised(l);
       ctl.enter('one', list: typing, now: 3000);
       ctl.enter('two', list: typing, now: 4000);

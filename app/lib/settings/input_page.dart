@@ -10,6 +10,7 @@ import '../design/widgets/page_layout.dart';
 import '../design/widgets/settings_card.dart';
 import '../l10n/app_localizations.dart';
 import '../state/providers.dart';
+import '../state/save_setting.dart';
 
 /// 入力（Swift 版の `InputSettingsView`）：練習が打った文字をどう照らすかの 2 つのスイッチと、簡易入力・ローマ字入力の対応表。
 /// スイッチは練習中でも次の 1 キーから効く（`typingOptionsProvider`）。
@@ -41,7 +42,8 @@ class InputPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final settings = ref.watch(settingsProvider);
-    final notifier = ref.read(settingsProvider.notifier);
+    void save(Future<void> Function(SettingsNotifier s) change) =>
+        saveSetting(ref, l, change);
     return TyplePage(
       key: const Key('page-input'),
       title: l.inputTitle,
@@ -58,7 +60,7 @@ class InputPage extends ConsumerWidget {
           hint: l.inputSimpleSpecialHint,
           note: l.inputNote,
           value: settings.simpleSpecialInput,
-          onChanged: notifier.setSimpleSpecialInput,
+          onChanged: (v) => save((s) => s.setSimpleSpecialInput(v)),
         ),
         _Setting(
           icon: Icons.abc,
@@ -69,7 +71,7 @@ class InputPage extends ConsumerWidget {
           hint: l.inputIgnoreCaseHint,
           note: l.inputNote,
           value: settings.ignoreCase,
-          onChanged: notifier.setIgnoreCase,
+          onChanged: (v) => save((s) => s.setIgnoreCase(v)),
         ),
         _SimpleTable(groups: _markedGroups()),
         _RomajiTable(),

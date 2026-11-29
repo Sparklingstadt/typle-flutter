@@ -4,6 +4,7 @@ import 'package:typle/practice/practice_controller.dart';
 import 'package:typle/state/providers.dart';
 import 'package:typle_core/typle_core.dart';
 
+import '../helpers/semantics.dart';
 import '../lists/harness.dart';
 
 /// 2026-11-26（木）12:00 から。練習の画面で打つたびに進める。
@@ -357,5 +358,23 @@ void main() {
     final s = container.read(practiceProvider);
     expect(s.review, ReviewKind.weak);
     expect([for (final w in s.reviewWords!) w.input], ['owl']);
+  });
+
+  testWidgets('「苦手な単語だけ練習」は読み上げのダブルタップでも始まる', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _open(tester, [
+      _list(
+        'a',
+        ['cat', 'dog', 'owl'],
+        missed: [
+          ['cat', 'owl'],
+        ],
+      ),
+    ]);
+    await semanticTap(tester, find.byKey(const Key('home-weak-practice-a')));
+    await tester.pumpAndSettle();
+    expect(location, '/practice');
+    expect(container.read(practiceProvider).review, ReviewKind.weak);
+    semantics.dispose();
   });
 }

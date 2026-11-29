@@ -7,6 +7,7 @@ import '../design/widgets/settings_card.dart';
 import '../l10n/app_localizations.dart';
 import '../state/providers.dart';
 import '../storage/settings_store.dart';
+import '../state/save_setting.dart';
 
 /// 一般（Swift 版の `GeneralSettingsView`）：表示言語と外観。文字の打ち方は入力（`InputPage`）、関心と合う公式パックは
 /// 関心（`InterestsPage`）にある。
@@ -17,7 +18,8 @@ class GeneralPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final settings = ref.watch(settingsProvider);
-    final notifier = ref.read(settingsProvider.notifier);
+    void save(Future<void> Function(SettingsNotifier s) change) =>
+        saveSetting(ref, l, change);
     // 保存した言語がないときは、表示している言語が使われている。
     final language = settings.language?.name ?? l.localeName;
 
@@ -40,7 +42,7 @@ class GeneralPage extends ConsumerWidget {
                   title: l.settingsLanguageNamesJa,
                   subtitle: l.settingsLanguagesJa,
                   currentLabel: l.settingsLanguageCurrent,
-                  onTap: () => notifier.setLanguage(AppLanguage.ja),
+                  onTap: () => save((s) => s.setLanguage(AppLanguage.ja)),
                 ),
                 _Choice(
                   key: const Key('language-en'),
@@ -48,7 +50,7 @@ class GeneralPage extends ConsumerWidget {
                   title: l.settingsLanguageNamesEn,
                   subtitle: l.settingsLanguagesEn,
                   currentLabel: l.settingsLanguageCurrent,
-                  onTap: () => notifier.setLanguage(AppLanguage.en),
+                  onTap: () => save((s) => s.setLanguage(AppLanguage.en)),
                 ),
               ],
             ),
@@ -72,7 +74,7 @@ class GeneralPage extends ConsumerWidget {
                     selected: settings.appearance == value,
                     title: label,
                     currentLabel: l.settingsAppearanceCurrent,
-                    onTap: () => notifier.setAppearance(value),
+                    onTap: () => save((s) => s.setAppearance(value)),
                   ),
               ],
             ),

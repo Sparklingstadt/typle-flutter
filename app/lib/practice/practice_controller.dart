@@ -183,18 +183,17 @@ class PracticeController extends Notifier<PracticeState> {
   @override
   PracticeState build() => const PracticeState();
 
-  /// 練習するリストを選んで、最初からやり直す。
+  /// 練習するリストを選んで、最初からやり直す。[mode]・[language] が null なら今のまま（Swift 版の
+  /// `PracticeModel.restart(listId:mode:language:)` と同じ）。
   void select(
     String? listId, {
-    PracticeMode mode = PracticeMode.normal,
+    PracticeMode? mode,
     WritingLanguage? language,
   }) => _reset(listId: listId, mode: mode, language: language);
 
-  /// 同じリストで最初からやり直す。復習のあとはリスト全体に戻る。
-  void restart({
-    PracticeMode mode = PracticeMode.normal,
-    WritingLanguage? language,
-  }) => _reset(listId: state.listId, mode: mode, language: language);
+  /// 同じリストで最初からやり直す。復習のあとはリスト全体に戻る。[mode]・[language] が null なら今のまま。
+  void restart({PracticeMode? mode, WritingLanguage? language}) =>
+      _reset(listId: state.listId, mode: mode, language: language);
 
   /// 同じリストの `words` だけを、同じやり方（打つ・思い出して打つ・書く）で練習し直す。記録しない。語がなければ
   /// リスト全体の練習になる（Swift 版の `PracticeModel.restart(review:)`）。
@@ -202,7 +201,7 @@ class PracticeController extends Notifier<PracticeState> {
     ReviewKind kind,
     List<Word> words, {
     String? listId,
-    PracticeMode mode = PracticeMode.normal,
+    PracticeMode? mode,
     WritingLanguage? language,
   }) => _reset(
     listId: listId ?? state.listId,
@@ -213,14 +212,14 @@ class PracticeController extends Notifier<PracticeState> {
 
   void _reset({
     required String? listId,
-    required PracticeMode mode,
+    required PracticeMode? mode,
     required WritingLanguage? language,
     ({ReviewKind kind, List<Word> words})? review,
   }) {
     state = PracticeState(
       listId: listId,
       restartCount: state.restartCount + 1,
-      mode: mode,
+      mode: mode ?? state.mode,
       language: language ?? state.language,
       review: review?.kind,
       reviewWords: review == null ? null : List.unmodifiable(review.words),

@@ -676,6 +676,13 @@ class _WeakCard extends ConsumerWidget {
     final list = item.list;
     final count = item.words.length;
     final rest = count - _shown;
+    void practise() {
+      ref
+          .read(practiceRequestProvider.notifier)
+          .request(list.id, review: ReviewKind.weak);
+      context.go('/practice');
+    }
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       decoration: BoxDecoration(
@@ -748,16 +755,12 @@ class _WeakCard extends ConsumerWidget {
             label: l.dashboardWeakPracticeList(list.name, count),
             excludeSemantics: true,
             button: true,
+            onTap: practise,
             child: TypleButton(
               key: Key('home-weak-practice-${list.id}'),
               variant: TypleButtonVariant.outline,
               size: TypleButtonSize.lg,
-              onPressed: () {
-                ref
-                    .read(practiceRequestProvider.notifier)
-                    .request(list.id, review: ReviewKind.weak);
-                context.go('/practice');
-              },
+              onPressed: practise,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
