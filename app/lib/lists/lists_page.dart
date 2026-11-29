@@ -12,6 +12,7 @@ import '../design/widgets/typle_button.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/error_text.g.dart';
 import '../l10n/format.dart';
+import '../platform/file_share.dart';
 import '../practice/practice_controller.dart';
 import '../state/providers.dart';
 
@@ -70,6 +71,31 @@ class _ListsPageState extends ConsumerState<ListsPage> {
           );
       return l.wordListsPageCreated(copy.name);
     });
+  }
+
+  Future<void> _export(WordList list, Rect origin) async {
+    final l = AppLocalizations.of(context);
+    final sharer = ref.read(fileSharerProvider);
+    String? text;
+    var failed = false;
+    try {
+      await sharer.shareText(
+        fileName: wordFilename(list.name, format: WordFileFormat.csv),
+        text: encodeWordCsv(list.words),
+        origin: origin,
+      );
+    } on TypleError catch (e) {
+      text = errorText(l, e);
+      failed = true;
+    } on Exception {
+      text = errorText(l, const TypleError('saveFailed'));
+      failed = true;
+    }
+    if (mounted) {
+      setState(
+        () => _status = text == null ? null : (text: text, failed: failed),
+      );
+    }
   }
 
   Future<void> _delete(WordList list) async {
@@ -260,6 +286,7 @@ class _ListsPageState extends ConsumerState<ListsPage> {
                         full: lists.length >= maxLists,
                         onPractice: () => _practice(item.id),
                         onDuplicate: () => _duplicate(item.list),
+                        onExport: (origin) => _export(item.list, origin),
                         onDelete: () => _delete(item.list),
                       ),
                     ],
@@ -325,6 +352,7 @@ class _ListRow extends StatelessWidget {
     required this.full,
     required this.onPractice,
     required this.onDuplicate,
+    required this.onExport,
     required this.onDelete,
   });
 
@@ -334,6 +362,9 @@ class _ListRow extends StatelessWidget {
   final bool full;
   final VoidCallback onPractice;
   final VoidCallback onDuplicate;
+
+  /// CSV を共有する。引数は、メニューを開いたボタンの、画面上の四角。
+  final void Function(Rect origin) onExport;
   final VoidCallback onDelete;
 
   @override
@@ -448,53 +479,62 @@ class _ListRow extends StatelessWidget {
               ),
             ),
           ),
-        PopupMenuButton<String>(
-          key: Key('menu-${list.id}'),
-          tooltip: l.wordListsRowMoreFor(list.name),
-          icon: const Icon(Icons.more_horiz, size: 18),
-          onSelected: (value) {
-            switch (value) {
-              case 'practice':
-                onPractice();
-              case 'rankings':
-                context.go(
-                  '/rankings?list=${Uri.encodeQueryComponent(list.id)}',
-                );
-              case 'records':
-                context.go('/records');
-              case 'copy':
-                onDuplicate();
-              case 'delete':
-                onDelete();
-            }
-          },
-          itemBuilder: (context) => [
-            PopupMenuItem(
-              value: 'practice',
-              child: Text(l.wordListsRowPracticeThis),
-            ),
-            PopupMenuItem(
-              value: 'rankings',
-              child: Text(l.wordListsRowRankings),
-            ),
-            PopupMenuItem(value: 'records', child: Text(l.wordListsRowRecords)),
-            const PopupMenuDivider(),
-            PopupMenuItem(
-              value: 'copy',
-              enabled: !full,
-              child: Text(l.wordListsRowCopy),
-            ),
-            if (!followed) ...[
-              const PopupMenuDivider(),
+        Builder(
+          builder: (anchor) => PopupMenuButton<String>(
+            key: Key('menu-${list.id}'),
+            tooltip: l.wordListsRowMoreFor(list.name),
+            icon: const Icon(Icons.more_horiz, size: 18),
+            onSelected: (value) {
+              switch (value) {
+                case 'practice':
+                  onPractice();
+                case 'rankings':
+                  context.go(
+                    '/rankings?list=${Uri.encodeQueryComponent(list.id)}',
+                  );
+                case 'records':
+                  context.go('/records');
+                case 'export':
+                  final box = anchor.findRenderObject() as RenderBox;
+                  onExport(box.localToGlobal(Offset.zero) & box.size);
+                case 'copy':
+                  onDuplicate();
+                case 'delete':
+                  onDelete();
+              }
+            },
+            itemBuilder: (context) => [
               PopupMenuItem(
-                value: 'delete',
-                child: Text(
-                  l.wordListsRowDelete,
-                  style: TextStyle(color: c.destructive),
-                ),
+                value: 'practice',
+                child: Text(l.wordListsRowPracticeThis),
               ),
+              PopupMenuItem(
+                value: 'rankings',
+                child: Text(l.wordListsRowRankings),
+              ),
+              PopupMenuItem(
+                value: 'records',
+                child: Text(l.wordListsRowRecords),
+              ),
+              const PopupMenuDivider(),
+              PopupMenuItem(value: 'export', child: Text(l.wordListsRowExport)),
+              PopupMenuItem(
+                value: 'copy',
+                enabled: !full,
+                child: Text(l.wordListsRowCopy),
+              ),
+              if (!followed) ...[
+                const PopupMenuDivider(),
+                PopupMenuItem(
+                  value: 'delete',
+                  child: Text(
+                    l.wordListsRowDelete,
+                    style: TextStyle(color: c.destructive),
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ],
     );
