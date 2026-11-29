@@ -92,27 +92,30 @@ class _ShellScaffoldState extends ConsumerState<ShellScaffold> {
                 onBrand: () => _select(NavDestination.practice),
               ),
               Expanded(
-                child: Row(
-                  children: [
-                    if (wide)
-                      Container(
-                        key: const Key('sidebar'),
-                        width: _sidebarWidth,
-                        decoration: BoxDecoration(
-                          color: c.background,
-                          border: Border(right: BorderSide(color: c.border)),
-                        ),
-                        child: SingleChildScrollView(
-                          padding: const EdgeInsets.all(12),
-                          child: NavList(
-                            currentBranch: widget.shell.currentIndex,
-                            onSelect: _select,
-                            onNavigate: () {},
+                child: SafeArea(
+                  top: false,
+                  child: Row(
+                    children: [
+                      if (wide)
+                        Container(
+                          key: const Key('sidebar'),
+                          width: _sidebarWidth,
+                          decoration: BoxDecoration(
+                            color: c.background,
+                            border: Border(right: BorderSide(color: c.border)),
+                          ),
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.all(12),
+                            child: NavList(
+                              currentBranch: widget.shell.currentIndex,
+                              onSelect: _select,
+                              onNavigate: () {},
+                            ),
                           ),
                         ),
-                      ),
-                    Expanded(child: _Body(shell: widget.shell)),
-                  ],
+                      Expanded(child: _Body(shell: widget.shell)),
+                    ],
+                  ),
                 ),
               ),
             ],

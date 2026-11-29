@@ -30,45 +30,60 @@ class TopBar extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final c = TypleColors.of(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
+    // 上（ステータスバー）と横（切り欠き）の安全な範囲の内側に、高さ 56 のバーを置く。背景は端まで届かせる。
     return Container(
-      height: 56,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
         color: c.background,
         border: Border(bottom: BorderSide(color: c.border)),
       ),
-      child: Row(
-        children: [
-          if (showsMenu)
-            Tooltip(
-              message: l.navOpenMenu,
-              child: TypleButton(
-                key: const Key('menu-button'),
-                variant: TypleButtonVariant.ghost,
-                size: TypleButtonSize.iconLg,
-                onPressed: onMenu,
-                child: const Icon(Icons.menu, size: 20),
-              ),
-            ),
-          Brand(onTap: onBrand),
-          const Spacer(),
-          if (showsStorage) ...[const StorageBadge(), const SizedBox(width: 4)],
-          Tooltip(
-            message: dark ? l.navThemeToLight : l.navThemeToDark,
-            child: TypleButton(
-              key: const Key('theme-toggle'),
-              variant: TypleButtonVariant.ghost,
-              size: TypleButtonSize.iconLg,
-              onPressed: () => ref
-                  .read(settingsProvider.notifier)
-                  .setAppearance(dark ? Appearance.light : Appearance.dark),
-              child: Icon(
-                dark ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
-                size: 20,
-              ),
+      child: SafeArea(
+        bottom: false,
+        child: SizedBox(
+          height: 56,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              children: [
+                if (showsMenu)
+                  Tooltip(
+                    message: l.navOpenMenu,
+                    child: TypleButton(
+                      key: const Key('menu-button'),
+                      variant: TypleButtonVariant.ghost,
+                      size: TypleButtonSize.iconLg,
+                      onPressed: onMenu,
+                      child: const Icon(Icons.menu, size: 20),
+                    ),
+                  ),
+                Brand(onTap: onBrand),
+                const Spacer(),
+                if (showsStorage) ...[
+                  const StorageBadge(),
+                  const SizedBox(width: 4),
+                ],
+                Tooltip(
+                  message: dark ? l.navThemeToLight : l.navThemeToDark,
+                  child: TypleButton(
+                    key: const Key('theme-toggle'),
+                    variant: TypleButtonVariant.ghost,
+                    size: TypleButtonSize.iconLg,
+                    onPressed: () => ref
+                        .read(settingsProvider.notifier)
+                        .setAppearance(
+                          dark ? Appearance.light : Appearance.dark,
+                        ),
+                    child: Icon(
+                      dark
+                          ? Icons.dark_mode_outlined
+                          : Icons.light_mode_outlined,
+                      size: 20,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }

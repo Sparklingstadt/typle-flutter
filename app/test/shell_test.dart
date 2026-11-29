@@ -67,6 +67,34 @@ String get location =>
     router.routerDelegate.currentConfiguration.uri.toString();
 
 void main() {
+  testWidgets('上部バーはステータスバーの下から始まり、本体は横と下の余白を避ける', (tester) async {
+    tester.view.padding = const FakeViewPadding(top: 24, bottom: 20, left: 10);
+    tester.view.viewPadding = const FakeViewPadding(
+      top: 24,
+      bottom: 20,
+      left: 10,
+    );
+    addTearDown(tester.view.resetPadding);
+    addTearDown(tester.view.resetViewPadding);
+    await pumpApp(tester, width: 1400, prefs: {'typle-r:language': 'ja'});
+    expect(
+      tester.getTopLeft(find.byKey(const Key('brand'))).dy,
+      greaterThanOrEqualTo(24),
+    );
+    expect(
+      tester.getTopLeft(find.byKey(const Key('theme-toggle'))).dy,
+      greaterThanOrEqualTo(24),
+    );
+    expect(
+      tester.getTopLeft(find.byKey(const Key('sidebar'))).dx,
+      greaterThanOrEqualTo(10),
+    );
+    expect(
+      tester.getBottomLeft(find.byKey(const Key('sidebar'))).dy,
+      lessThanOrEqualTo(900 - 20),
+    );
+  });
+
   testWidgets('広い幅ではサイドバーに6項目が出て、起動時は練習', (tester) async {
     await pumpApp(tester, width: 1400, prefs: {'typle-r:language': 'ja'});
     expect(location, '/practice');
