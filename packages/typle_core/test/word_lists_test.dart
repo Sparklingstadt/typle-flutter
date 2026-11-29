@@ -62,6 +62,12 @@ void main() {
     final result = duplicateList(lists, id: '1', copyId: '3', suffix: suffix);
     expect(result.copy.name, 'A（コピー2）');
     expect(result.lists.length, 3);
+    // パックも名前の配列で同じに名付ける（Swift の copyName(_ names: [String], …)）。
+    expect(
+      copyName(['Linux', 'linux（コピー）'], 'Linux', suffix: suffix),
+      'Linux（コピー2）',
+    );
+    expect(copyListName(lists, 'A', suffix: suffix), 'A（コピー2）');
   });
 
   test('コピーの名前は上限に収まり、2 単位の文字を割ると U+FFFD にする（Swift の String(decoding:)）', () {

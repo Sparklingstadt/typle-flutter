@@ -6,7 +6,7 @@ import 'package:typle_core/typle_core.dart';
 import 'support/packs.dart';
 
 /// typle-ipad の WordPackTests.swift（typle-r の tests/wordPacks.test.cjs と tests/fixtures/packs）。
-/// PackLabelTests（packLabels）はタスク8 で写す。
+/// PackLabelTests（packLabels）も含む。
 void main() {
   test('testFixtures', () {
     final names = fixtureNames('packs');
@@ -540,5 +540,23 @@ void main() {
       decodeWorkspaceFile(encodeWorkspaceFile(decoded), accountId: 'g'),
       decoded,
     );
+  });
+
+  // PackLabelTests
+  test('testLabelsCountEachNameOnceIgnoringCaseInNumericOrder', () {
+    final packs = [
+      pack('a', 'A', category: '語学', tags: ['Go', 'v10']),
+      pack('b', 'B', category: ' 語学 ', tags: ['go', 'v9']),
+      pack('c', 'C'),
+      pack('d', 'D', category: ''),
+    ];
+    final labels = packLabels(packs);
+    expect(labels.categories, [const LabelCount(name: '語学', count: 2)]);
+    expect(labels.tags, [
+      const LabelCount(name: 'Go', count: 2),
+      const LabelCount(name: 'v9', count: 1),
+      const LabelCount(name: 'v10', count: 1),
+    ]);
+    expect(labels.uncategorized, 2);
   });
 }

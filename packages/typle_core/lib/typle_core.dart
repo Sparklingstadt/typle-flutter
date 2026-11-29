@@ -11,6 +11,7 @@ export 'src/library_changes.dart';
 export 'src/models.dart';
 export 'src/pack_editing.dart';
 export 'src/pack_file.dart';
+export 'src/pack_overview.dart';
 export 'src/packs.dart';
 export 'src/rankings.dart';
 export 'src/recall_prompt.dart';

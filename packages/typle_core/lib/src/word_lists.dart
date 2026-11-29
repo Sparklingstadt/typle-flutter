@@ -3,7 +3,7 @@ import 'package:collection/collection.dart';
 import 'dates.dart';
 import 'devices.dart';
 import 'models.dart';
-import 'packs.dart' show Library, WordPack;
+import 'packs.dart' show Library, WordPack, nameKey;
 import 'records.dart';
 import 'support.dart';
 
@@ -300,6 +300,39 @@ bool matchesName(WordList list, String query) {
   return needle.isEmpty || list.name.toLowerCase().contains(needle);
 }
 
+/// リストを category と tags で絞る（ListFilter）：`category` が null ならどのリストも、"" なら category の
+/// ないリスト。リストは [tags] をすべて持つこと。どちらも大文字小文字を見ない。
+class ListFilter {
+  final String? category;
+  final List<String> tags;
+
+  const ListFilter({this.category, this.tags = const []});
+
+  bool get isFiltered => category != null || tags.isNotEmpty;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ListFilter &&
+      other.category == category &&
+      const ListEquality<String>().equals(other.tags, tags);
+
+  @override
+  int get hashCode => Object.hash(category, Object.hashAll(tags));
+}
+
+/// [category] と [tags] が [filter] に合う（Swift の `matchesFilter(category:tags:_:)`）。パックの絞り込みが使う。
+bool matchesLabels(ListFilter filter, {String? category, List<String>? tags}) {
+  final wanted = filter.category;
+  if (wanted != null && nameKey(category ?? '') != nameKey(wanted)) {
+    return false;
+  }
+  final have = {for (final t in tags ?? const <String>[]) nameKey(t)};
+  return filter.tags.every((t) => have.contains(nameKey(t)));
+}
+
+bool matchesFilter(WordList list, ListFilter filter) =>
+    matchesLabels(filter, category: list.category, tags: list.tags);
+
 /// リストを記録ごと消す。フォローしている公式パックのリストは、パックごとにしか消えない（Web 版がフォローを外す）。
 List<WordList> deleteList(List<WordList> lists, {required String id}) {
   if (lists.firstWhereOrNull((l) => l.id == id)?.isFollowed == true) {
@@ -317,15 +350,8 @@ int currentRecordCount(WordList list) => recordsOfMode(
   PracticeMode.normal,
 ).where((r) => r.wordCount == list.words.length).length;
 
-/// [suffix] は n 番目のコピーの印（（コピー）・（コピー2）など）を言語に合わせて作る。
+/// [suffix] は n 番目のコピーの印（（コピー）・（コピー2）など）を言語に合わせて作る。パックも同じに名付ける。
 String copyName(
-  List<WordList> lists,
-  String name, {
-  required String Function(int n) suffix,
-}) => _copyName([for (final l in lists) l.name], name, suffix: suffix);
-
-/// パックも同じに名付ける（Swift の `copyName(_ names: [String], …)`）。
-String _copyName(
   List<String> names,
   String name, {
   required String Function(int n) suffix,
@@ -352,6 +378,13 @@ String _copyName(
     n += 1;
   }
 }
+
+/// リストの名前から付ける（Swift の `copyName(_ lists: [WordList], …)`）。
+String copyListName(
+  List<WordList> lists,
+  String name, {
+  required String Function(int n) suffix,
+}) => copyName([for (final l in lists) l.name], name, suffix: suffix);
 
 /// コピーは単語・category・tags を引き継ぎ、記録なしで始まる。最高記録はコピーのもの。元のパックの終わりに
 /// レベルなしで入り、名前はそのパックのほかのリストと違えばよい。フォローしているパックのリストは、その中に
@@ -383,7 +416,7 @@ String _copyName(
   ];
   final copy = WordList(
     id: copyId,
-    name: _copyName(taken, source.name, suffix: suffix),
+    name: copyName(taken, source.name, suffix: suffix),
     words: source.words,
     createdAt: isoString(now ?? DateTime.now()),
     category: source.category,
