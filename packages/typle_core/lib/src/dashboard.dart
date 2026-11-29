@@ -522,3 +522,110 @@ DayKind dayKind(DateTime date, {DateTime? now, DayCalendar? calendar}) {
       ? DayKind.thisYear
       : DayKind.otherYear;
 }
+
+/// リストの苦手な単語を数える直近の回数（通常と思い出して打つ）（WEAK_RUNS）。
+const weakRuns = 10;
+const _maxWeakLists = 3;
+
+class WeakWord {
+  final Word word;
+
+  /// 数えた回のうち、間違えた回数。
+  final int runs;
+
+  /// その回での間違いの数。
+  final int count;
+
+  const WeakWord({required this.word, required this.runs, required this.count});
+
+  @override
+  bool operator ==(Object other) =>
+      other is WeakWord &&
+      other.word == word &&
+      other.runs == runs &&
+      other.count == count;
+
+  @override
+  int get hashCode => Object.hash(word, runs, count);
+
+  @override
+  String toString() => 'WeakWord($word, runs: $runs, count: $count)';
+}
+
+class WeakList {
+  final WordList list;
+  final List<WeakWord> words;
+
+  const WeakList({required this.list, required this.words});
+
+  @override
+  bool operator ==(Object other) =>
+      other is WeakList &&
+      other.list == list &&
+      const ListEquality<WeakWord>().equals(other.words, words);
+
+  @override
+  int get hashCode => Object.hash(list, Object.hashAll(words));
+
+  @override
+  String toString() => 'WeakList(${list.id}, $words)';
+}
+
+/// リストの直近 [weakRuns] 回で間違えた単語：間違えた回が多い順、次に間違いが多い順、次にリストの順。
+/// 手書きの回は除く（書かなかった単語は打ち間違えた単語でない）。リストにない単語も除く。リストに二度出る単語は
+/// 最初の一つとして一度だけ数える。
+///
+/// 苦手な単語だけの練習（`list.weakReview`）を終えると、そこからやり直す：それまでの回は数えず、その練習を間違えた
+/// 単語とともに 1 回として数える。そこで正しく打てた単語はもう苦手でなく、間違えた単語は残る。
+List<WeakWord> weakWords(WordList list) {
+  final review = list.weakReview;
+  final since = review == null ? double.negativeInfinity : timeOf(review.date);
+  final runs = <List<MissedWord>?>[
+    for (final r in _newestFirst([
+      for (final r in list.records)
+        if (recordMode(r) != PracticeMode.writing && timeOf(r.date) > since) r,
+    ]).take(weakRuns))
+      r.missed,
+    if (review != null) review.missed,
+  ];
+  final tally = <String, (int, int)>{};
+  for (final missed in runs) {
+    for (final item in missed ?? const <MissedWord>[]) {
+      final entry = tally[item.word] ?? (0, 0);
+      tally[item.word] = (entry.$1 + 1, entry.$2 + item.count);
+    }
+  }
+  final seen = <String>{};
+  final found = <(Word, int, int, int)>[];
+  for (final (index, word) in list.words.indexed) {
+    final entry = tally[word.input];
+    if (entry == null || !seen.add(word.input)) {
+      continue;
+    }
+    found.add((word, index, entry.$1, entry.$2));
+  }
+  return [
+    for (final f in stableSorted(found, (a, b) {
+      if (a.$3 != b.$3) return b.$3.compareTo(a.$3);
+      if (a.$4 != b.$4) return b.$4.compareTo(a.$4);
+      return a.$2.compareTo(b.$2);
+    }))
+      WeakWord(word: f.$1, runs: f.$3, count: f.$4),
+  ];
+}
+
+/// ホームに出す苦手な単語のあるリスト：苦手な単語の多い順（次に間違いの多い順）、3 つまで。
+List<WeakList> weakLists(List<WordList> lists) {
+  int total(List<WeakWord> words) => words.fold(0, (sum, w) => sum + w.count);
+  final withWords = [
+    for (final list in lists)
+      if (weakWords(list) case final words when words.isNotEmpty)
+        WeakList(list: list, words: words),
+  ];
+  return stableSorted(withWords, (a, b) {
+    if (a.words.length != b.words.length) {
+      return b.words.length.compareTo(a.words.length);
+    }
+    return total(b.words).compareTo(total(a.words));
+  }).take(_maxWeakLists).toList();
+}

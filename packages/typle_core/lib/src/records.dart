@@ -597,3 +597,28 @@ List<MissedWord> missedWords(
       MissedWord(word: words0[i], count: counts[i]),
   ];
 }
+
+/// 苦手な単語だけの練習を終えたときに、リストに残す復習。
+WeakReview weakReviewOf(TypingSession session, {required List<Word> words}) {
+  final finishedAt = session.finishedAt;
+  if (finishedAt == null) {
+    throw const TypleError('practiceIncomplete');
+  }
+  final missed = missedWords(session, words: words, limit: maxWeakReviewMissed);
+  return WeakReview(
+    date: isoString(
+      DateTime.fromMillisecondsSinceEpoch(finishedAt.truncate(), isUtc: true),
+    ),
+    missed: missed.isEmpty ? null : missed,
+  );
+}
+
+/// リスト [listId] に復習を持たせたリスト。リストがなければそのまま。
+List<WordList> setWeakReview(
+  List<WordList> lists, {
+  required String listId,
+  required WeakReview review,
+}) => [
+  for (final list in lists)
+    if (list.id == listId) list.copyWith(weakReview: review) else list,
+];

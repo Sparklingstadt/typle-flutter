@@ -103,6 +103,17 @@ void main() {
         lists.every((l) => l.records.every((r) => r.device == sampleDevice)),
         isTrue,
       );
+      // 間違えた単語が苦手な単語になる（Web 版のサンプルと同じ）。
+      expect(
+        [
+          for (final w in weakLists(lists))
+            [for (final x in w.words) x.word.input],
+        ],
+        [
+          ['git rebase -i', 'git add -p', 'git commit --amend'],
+          ['idempotent', 'deprecate', 'throughput'],
+        ],
+      );
     }
   });
 }
