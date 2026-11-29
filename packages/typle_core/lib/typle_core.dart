@@ -4,3 +4,5 @@ library;
 export 'src/dates.dart';
 export 'src/models.dart';
 export 'src/support.dart';
+export 'src/romaji.dart';
+export 'src/typing.dart';
