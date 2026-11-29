@@ -376,4 +376,13 @@ void main() {
       ); // 12:30 EDT：経過で足すと入ってしまう
     });
   });
+
+  // Swift 版 WeakWordsTests の testWordMeaning（src/lib/landing.ts の wordMeaning）。
+  test('wordMeaning は「表示 / 意味」の注釈から意味を取り、ほかは注釈のまま', () {
+    expect(wordMeaning(display: 'cat', annotation: ' cat / 猫 '), '猫');
+    expect(wordMeaning(display: 'cat', annotation: 'cat/猫'), '猫');
+    expect(wordMeaning(display: 'cat', annotation: '猫'), '猫');
+    expect(wordMeaning(display: 'cat', annotation: 'category'), 'category');
+    expect(wordMeaning(display: '', annotation: ' / x '), '/ x');
+  });
 }

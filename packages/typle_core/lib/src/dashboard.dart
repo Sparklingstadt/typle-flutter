@@ -629,3 +629,13 @@ List<WeakList> weakLists(List<WordList> lists) {
     return total(b.words).compareTo(total(a.words));
   }).take(_maxWeakLists).toList();
 }
+
+/// 注釈から単語の意味を取る（src/lib/landing.ts の wordMeaning）。表示の文字と斜線で始まる注釈（"cat / 猫"）は
+/// 斜線のあと、ほかの注釈はまるごとが意味。
+String wordMeaning({required String display, required String annotation}) {
+  final note = annotation.trim();
+  if (display.isEmpty || !note.startsWith(display)) return note;
+  final rest = note.substring(display.length).trimLeft();
+  if (!rest.startsWith('/')) return note;
+  return rest.substring(1).trim();
+}

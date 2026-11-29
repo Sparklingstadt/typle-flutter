@@ -2745,15 +2745,6 @@ class AppLocalizationsJa extends AppLocalizations {
       '手書きのモデルをダウンロードできませんでした。ネットワークの接続と空き容量を確認してください。';
 
   @override
-  String get practiceResultWords => '単語';
-
-  @override
-  String practiceResultWordUnit(int p0) {
-    String _temp0 = intl.Intl.pluralLogic(p0, locale: localeName, other: '語');
-    return '$_temp0';
-  }
-
-  @override
   String get settingsPacksHeading => '公式パック';
 
   @override

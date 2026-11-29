@@ -3245,20 +3245,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn’t download the handwriting model. Check your network connection and free storage.';
 
   @override
-  String get practiceResultWords => 'Words';
-
-  @override
-  String practiceResultWordUnit(int p0) {
-    String _temp0 = intl.Intl.pluralLogic(
-      p0,
-      locale: localeName,
-      other: 'words',
-      one: 'word',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get settingsPacksHeading => 'Official packs';
 
   @override

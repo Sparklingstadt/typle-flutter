@@ -13,7 +13,8 @@ import '../../l10n/format.dart';
 import '../practice_controller.dart';
 
 /// 終えた練習の結果（Web 版の PracticeResult）。順位はベスト記録と同じ順なので、1 位だけを更新として
-/// 見せる。比べるのは同じ語数の記録だけ。Enter か Esc でもう一度。
+/// 見せる。比べるのは同じ語数の記録だけ。Enter か Esc でもう一度。復習（前の回で間違えた語だけ、またはリストの
+/// 苦手な単語だけ）は何とも比べず、記録しない。
 class PracticeResult extends StatelessWidget {
   const PracticeResult({
     super.key,
@@ -27,7 +28,9 @@ class PracticeResult extends StatelessWidget {
     required this.onRetry,
     required this.onChooseList,
     required this.onViewRecords,
+    required this.onReview,
     this.mode = PracticeMode.normal,
+    this.review,
   });
 
   final WordList list;
@@ -40,6 +43,12 @@ class PracticeResult extends StatelessWidget {
   final VoidCallback onRetry;
   final VoidCallback onChooseList;
   final VoidCallback onViewRecords;
+
+  /// その回の語のうち、渡した語をもう一度練習する（復習）。
+  final ValueChanged<List<Word>> onReview;
+
+  /// 復習の回なら、何の復習か。
+  final ReviewKind? review;
 
   /// その回の練習のモード。比べるのは同じモードの記録だけ。
   final PracticeMode mode;
@@ -58,9 +67,14 @@ class PracticeResult extends StatelessWidget {
     );
     final writing = mode == PracticeMode.writing;
     final kind = compared.kind;
-    final isBest = kind is BestRun;
-    final faster = kind is BestRun && kind.difference < 0;
+    final isBest = review == null && kind is BestRun;
+    final faster = isBest && kind.difference < 0;
     final speed = typingSpeed(session, 0);
+    final mistakes = [
+      for (final m in session.wordMistakes)
+        if (m.index >= 0 && m.index < list.words.length) m,
+    ];
+    final missed = [for (final m in mistakes) list.words[m.index]];
     return Focus(
       autofocus: true,
       onKeyEvent: (node, event) {
@@ -188,7 +202,7 @@ class PracticeResult extends StatelessWidget {
                         l.practiceResultTime,
                         formatSeconds(result.time),
                         l.practiceResultSeconds,
-                        _note(l, kind),
+                        review == null ? _note(l, kind) : '',
                         good: isBest,
                         icon: faster ? Icons.trending_down : null,
                         key: const Key('result-time'),
@@ -213,11 +227,12 @@ class PracticeResult extends StatelessWidget {
                           key: const Key('result-speed'),
                         ),
                       tile(
-                        l.practiceResultWords,
-                        '${list.words.length}',
-                        l.practiceResultWordUnit(list.words.length),
+                        l.practiceResultMissedTile,
+                        '${missed.length}',
+                        l.practiceResultMissedOf(list.words.length),
                         formatDevice(l, device),
                         icon: Icons.keyboard_outlined,
+                        key: const Key('result-missed'),
                       ),
                     ],
                   );
@@ -245,6 +260,21 @@ class PracticeResult extends StatelessWidget {
                       ],
                     ),
                   ),
+                  if (missed.isNotEmpty)
+                    TypleButton(
+                      key: const Key('result-review'),
+                      variant: TypleButtonVariant.outline,
+                      size: TypleButtonSize.lg,
+                      onPressed: () => onReview(missed),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.repeat, size: 16),
+                          const SizedBox(width: 8),
+                          Text(l.practiceResultMissedReview(missed.length)),
+                        ],
+                      ),
+                    ),
                   TypleButton(
                     key: const Key('result-choose-list'),
                     variant: TypleButtonVariant.outline,
@@ -268,6 +298,12 @@ class PracticeResult extends StatelessWidget {
                   ),
                 ],
               ),
+              const SizedBox(height: 20),
+              MissedWordsView(
+                words: list.words,
+                mistakes: mistakes,
+                writing: writing,
+              ),
             ],
           ),
         ),
@@ -276,6 +312,15 @@ class PracticeResult extends StatelessWidget {
   }
 
   Widget _saveStatus(AppLocalizations l, TypleColors c, int rank) {
+    if (review != null && saveState != SaveState.failed) {
+      return Text(
+        review == ReviewKind.weak && mode != PracticeMode.writing
+            ? l.practiceResultReviewNoteWeak
+            : l.practiceResultReviewNote,
+        key: const Key('result-review-note'),
+        style: TextStyle(fontSize: 14, color: c.mutedForeground),
+      );
+    }
     switch (saveState) {
       case SaveState.failed:
         return Callout(
@@ -408,4 +453,211 @@ class _Tile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// その回で間違えた単語（Web 版の MissedWords.tsx）：単語・意味・最初にどう間違えたか・回数。間違えた単語が
+/// なければ 1 行でそう書く。
+class MissedWordsView extends StatelessWidget {
+  const MissedWordsView({
+    super.key,
+    required this.words,
+    required this.mistakes,
+    required this.writing,
+  });
+
+  final List<Word> words;
+  final List<WordMistake> mistakes;
+  final bool writing;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final c = TypleColors.of(context);
+    if (mistakes.isEmpty) {
+      return Text(
+        l.practiceResultMissedNone,
+        style: TextStyle(fontSize: 14, color: c.mutedForeground),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            l.practiceResultMissedTitle,
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: c.foreground,
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final wide = constraints.maxWidth >= 560;
+            return Column(
+              children: [
+                Divider(height: 1, color: c.border),
+                for (var i = 0; i < mistakes.length; i++) ...[
+                  if (i > 0) Divider(height: 1, color: c.border),
+                  _row(l, c, i, mistakes[i], words[mistakes[i].index], wide),
+                ],
+                Divider(height: 1, color: c.border),
+              ],
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _row(
+    AppLocalizations l,
+    TypleColors c,
+    int i,
+    WordMistake mistake,
+    Word word,
+    bool wide,
+  ) {
+    final meaning = word.annotation.isEmpty
+        ? ''
+        : wordMeaning(display: word.display, annotation: word.annotation);
+    final wordText = Text.rich(
+      _wordSpan(c, mistake, word),
+      key: Key('missed-word-$i'),
+    );
+    final meaningText = Text(
+      meaning,
+      style: TextStyle(fontSize: 14, color: c.mutedForeground),
+    );
+    final howText = Text(
+      _how(l, mistake),
+      style: TextStyle(fontSize: 13, color: c.mutedForeground),
+    );
+    final countText = Text(
+      mistake.count > 0 ? l.practiceResultMissedCount(mistake.count) : '',
+      textAlign: TextAlign.right,
+      style: TextStyle(
+        fontSize: 14,
+        fontWeight: FontWeight.w700,
+        color: c.destructive,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      ),
+    );
+    // 狭い幅（スマホ）では、単語と回数の行の下に意味と間違え方を並べる。
+    final content = wide
+        ? Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              SizedBox(width: 224, child: wordText),
+              const SizedBox(width: 16),
+              Expanded(child: meaningText),
+              const SizedBox(width: 16),
+              howText,
+              const SizedBox(width: 16),
+              SizedBox(width: 64, child: countText),
+            ],
+          )
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Expanded(child: wordText),
+                  const SizedBox(width: 12),
+                  countText,
+                ],
+              ),
+              if (meaning.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                meaningText,
+              ],
+              const SizedBox(height: 4),
+              howText,
+            ],
+          );
+    return MergeSemantics(
+      key: Key('missed-row-$i'),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: content,
+      ),
+    );
+  }
+
+  /// 打つ文字と違えば表示の文字、そのあとに打つ文字。最初の誤打で打つはずだった文字に赤い下線を引く
+  /// （Handwriting は表示の文字だけ）。
+  TextSpan _wordSpan(TypleColors c, WordMistake mistake, Word word) {
+    final plain = TextStyle(fontSize: 18, color: c.foreground);
+    final mono = plain.copyWith(fontFamily: 'monospace');
+    final differs = word.display != word.input;
+    final display = differs
+        ? TextSpan(text: '${word.display} ', style: plain)
+        : null;
+    if (writing) {
+      return TextSpan(
+        children: [
+          ?display,
+          if (!differs) TextSpan(text: word.input, style: mono),
+        ],
+      );
+    }
+    final characters = [
+      for (final rune in word.input.runes) String.fromCharCode(rune),
+    ];
+    final position = mistake.position;
+    if (position == null || position < 0 || position >= characters.length) {
+      return TextSpan(
+        children: [
+          ?display,
+          TextSpan(text: word.input, style: mono),
+        ],
+      );
+    }
+    return TextSpan(
+      children: [
+        ?display,
+        TextSpan(text: characters.sublist(0, position).join(), style: mono),
+        TextSpan(
+          text: characters[position],
+          style: mono.copyWith(
+            color: c.destructive,
+            decoration: TextDecoration.underline,
+            decorationColor: c.destructive,
+          ),
+        ),
+        TextSpan(text: characters.sublist(position + 1).join(), style: mono),
+      ],
+    );
+  }
+
+  String _how(AppLocalizations l, WordMistake mistake) {
+    if (mistake.skipped) {
+      return l.practiceResultMissedSkipped;
+    }
+    if (mistake.revealed) {
+      return l.practiceResultMissedRevealed;
+    }
+    final typed = mistake.typed;
+    if (typed == null) {
+      return '';
+    }
+    if (writing) {
+      return l.practiceResultMissedWrote(typed);
+    }
+    // 空白などの見えないキーは名前で書く。
+    final runes = typed.runes.toList();
+    final key = runes.length == 1 && _isWhitespace(runes.first)
+        ? l.practiceResultMissedSpace
+        : typed;
+    return l.practiceResultMissedTyped((mistake.position ?? 0) + 1, key);
+  }
+
+  static bool _isWhitespace(int rune) =>
+      String.fromCharCode(rune).trim().isEmpty;
 }

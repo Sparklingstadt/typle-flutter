@@ -756,8 +756,6 @@
   "practiceWritingModelFailed": "The handwriting model can’t be installed, so your system’s handwriting input is used instead.",
   "practiceWritingModelRetry": "Try downloading again",
   "errorsWritingModelUnavailable": "Couldn’t download the handwriting model. Check your network connection and free storage.",
-  "practiceResultWords": "Words",
-  "practiceResultWordUnit": "{p0, plural, =1{word} other{words}}",
   "settingsPacksHeading": "Official packs",
   "settingsPacksDescription": "Choose interests to add the lists of entry official packs to your word lists (the getting-started tour).",
   "settingsPacksOpen": "Add official packs by interest",

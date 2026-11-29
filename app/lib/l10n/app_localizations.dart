@@ -4634,18 +4634,6 @@ abstract class AppLocalizations {
   /// **'手書きのモデルをダウンロードできませんでした。ネットワークの接続と空き容量を確認してください。'**
   String get errorsWritingModelUnavailable;
 
-  /// No description provided for @practiceResultWords.
-  ///
-  /// In ja, this message translates to:
-  /// **'単語'**
-  String get practiceResultWords;
-
-  /// No description provided for @practiceResultWordUnit.
-  ///
-  /// In ja, this message translates to:
-  /// **'{p0, plural, other{語}}'**
-  String practiceResultWordUnit(int p0);
-
   /// No description provided for @settingsPacksHeading.
   ///
   /// In ja, this message translates to:

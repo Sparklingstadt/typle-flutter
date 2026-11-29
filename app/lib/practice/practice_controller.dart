@@ -5,6 +5,10 @@ import '../state/providers.dart';
 
 enum SaveState { idle, saving, saved, failed }
 
+/// 復習で練習するもの（Web 版 usePractice.ts の ReviewKind）：終えたばかりの回で間違えた単語か、ホームから選んだ
+/// リストの苦手な単語。復習は記録しない。
+enum ReviewKind { missed, weak }
+
 /// 手書きの判定のあとに見せる、読み取れた文字（Swift 版の `WritingFeedback`）。
 sealed class WritingFeedback {
   const WritingFeedback();
@@ -64,6 +68,12 @@ class PracticeState {
   /// 最後の判定で読み取れた文字。次の語に進む・やり直す・飛ばすと消える。
   final WritingFeedback? writingFeedback;
 
+  /// 復習なら、何の復習か。復習はリストの `reviewWords` だけを練習し、記録しない・ベストとも比べない。
+  final ReviewKind? review;
+
+  /// 復習で練習する語。復習でなければ null。
+  final List<Word>? reviewWords;
+
   const PracticeState({
     this.listId,
     this.session = const TypingSession(),
@@ -77,11 +87,21 @@ class PracticeState {
     this.mode = PracticeMode.normal,
     this.language = WritingLanguage.en,
     this.writingFeedback,
+    this.review,
+    this.reviewWords,
   });
 
   bool get started => session.startedAt != null;
   bool get finished => session.finishedAt != null;
   bool get running => started && !finished;
+
+  /// 練習しているリスト：復習のあいだは、復習する語だけにしたもの（Swift 版の `PracticeModel.list(in:)`）。
+  WordList practised(WordList list) {
+    final words = reviewWords;
+    return words != null && list.id == listId
+        ? list.copyWith(words: words)
+        : list;
+  }
 
   /// 空の欄に戻す項目は個別に作り直すので、渡した項目だけ変える。
   PracticeState copyWith({
@@ -111,6 +131,8 @@ class PracticeState {
     writingFeedback: clearWritingFeedback
         ? null
         : (writingFeedback ?? this.writingFeedback),
+    review: review,
+    reviewWords: reviewWords,
   );
 }
 
@@ -144,22 +166,40 @@ class PracticeController extends Notifier<PracticeState> {
     WritingLanguage? language,
   }) => _reset(listId: listId, mode: mode, language: language);
 
-  /// 同じリストで最初からやり直す。
+  /// 同じリストで最初からやり直す。復習のあとはリスト全体に戻る。
   void restart({
     PracticeMode mode = PracticeMode.normal,
     WritingLanguage? language,
   }) => _reset(listId: state.listId, mode: mode, language: language);
 
+  /// 同じリストの `words` だけを、同じやり方（打つ・思い出して打つ・書く）で練習し直す。記録しない。語がなければ
+  /// リスト全体の練習になる（Swift 版の `PracticeModel.restart(review:)`）。
+  void startReview(
+    ReviewKind kind,
+    List<Word> words, {
+    String? listId,
+    PracticeMode mode = PracticeMode.normal,
+    WritingLanguage? language,
+  }) => _reset(
+    listId: listId ?? state.listId,
+    mode: mode,
+    language: language,
+    review: words.isEmpty ? null : (kind: kind, words: words),
+  );
+
   void _reset({
     required String? listId,
     required PracticeMode mode,
     required WritingLanguage? language,
+    ({ReviewKind kind, List<Word> words})? review,
   }) {
     state = PracticeState(
       listId: listId,
       restartCount: state.restartCount + 1,
       mode: mode,
       language: language ?? state.language,
+      review: review?.kind,
+      reviewWords: review == null ? null : List.unmodifiable(review.words),
     );
   }
 
@@ -299,6 +339,11 @@ class PracticeController extends Notifier<PracticeState> {
     if (next.finishedAt == null) {
       return;
     }
+    // 復習は記録しない（ベストとも比べない）。
+    if (state.review != null) {
+      _finishReview(next, list);
+      return;
+    }
     StoredRecord record;
     try {
       record = makeRecord(
@@ -322,6 +367,10 @@ class PracticeController extends Notifier<PracticeState> {
     state = state.copyWith(record: record);
     _save(record, list.id);
   }
+
+  /// 終えた復習の後始末。間違えた単語の復習は何も残さない。苦手な単語の復習（打つ・思い出して打つ）は、リストに
+  /// `weakReview` を保存する（Swift 版の `saveWeakReview`。計画6の Task 6 でここに足す）。
+  void _finishReview(TypingSession finished, WordList list) {}
 
   Future<void> retrySave() {
     final record = state.record;
