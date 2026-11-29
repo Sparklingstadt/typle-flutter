@@ -47,20 +47,27 @@ class WritingCanvas extends StatelessWidget {
             decoration: BoxDecoration(
               color: colors.card,
               borderRadius: BorderRadius.circular(TypleRadius.lg),
-              border: Border.all(
-                color: error ? colors.destructive : colors.input,
-                width: 2,
-              ),
             ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(TypleRadius.lg - 2),
-              child: CustomPaint(
-                painter: _CanvasPainter(
-                  strokes: strokes,
-                  guide: colors.border,
-                  ink: colors.foreground,
+            // 枠は線の上に描く。枠の際まで書いても、線が 2px の枠にかからない。
+            child: DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(TypleRadius.lg),
+                border: Border.all(
+                  color: error ? colors.destructive : colors.input,
+                  width: 2,
                 ),
-                child: const SizedBox.expand(),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(TypleRadius.lg),
+                child: CustomPaint(
+                  painter: _CanvasPainter(
+                    strokes: strokes,
+                    guide: colors.border,
+                    ink: colors.foreground,
+                  ),
+                  child: const SizedBox.expand(),
+                ),
               ),
             ),
           ),
@@ -96,8 +103,19 @@ class _PointerTrackerState extends State<_PointerTracker> {
   InkPoint _point(PointerEvent e) =>
       InkPoint(e.localPosition.dx, e.localPosition.dy, widget.clock());
 
+  @override
+  void dispose() {
+    // 書いている途中で欄が消えても、その 1 画を終える。
+    if (_active != null) {
+      _active = null;
+      widget.onEnd();
+    }
+    super.dispose();
+  }
+
   void _down(PointerDownEvent e) {
-    if (_active != null) return;
+    // マウスは主ボタンだけ（右ボタンなどでは書かない）。指とペンは触れれば主ボタン。
+    if (_active != null || e.buttons & kPrimaryButton == 0) return;
     _active = e.pointer;
     widget.onStart(_point(e));
   }
@@ -201,5 +219,7 @@ class _CanvasPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_CanvasPainter old) => true;
+  bool shouldRepaint(_CanvasPainter old) =>
+      // 線は書き換えるたびに新しいリストになるので、同じリストなら描き直さない。
+      !identical(old.strokes, strokes) || old.guide != guide || old.ink != ink;
 }

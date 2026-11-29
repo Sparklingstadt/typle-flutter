@@ -85,6 +85,42 @@ void main() {
     expect(log.ends, 1);
   });
 
+  testWidgets('書いている途中で欄が消えたら、終了を知らせる', (tester) async {
+    final log = Log();
+    await tester.pumpWidget(host(log));
+    final g = await tester.startGesture(
+      tester.getCenter(find.byType(WritingCanvas)),
+    );
+    expect(log.starts, hasLength(1));
+    await tester.pumpWidget(host(log, wrap: (_) => const SizedBox()));
+    expect(log.ends, 1);
+    await g.up();
+    expect(log.ends, 1);
+  });
+
+  testWidgets('マウスは主ボタンだけで書く（右ボタンでは書かない）', (tester) async {
+    final log = Log();
+    await tester.pumpWidget(host(log));
+    final center = tester.getCenter(find.byType(WritingCanvas));
+    final right = await tester.startGesture(
+      center,
+      kind: PointerDeviceKind.mouse,
+      buttons: kSecondaryMouseButton,
+    );
+    await right.moveBy(const Offset(10, 0));
+    await right.up();
+    expect(log.starts, isEmpty);
+    expect(log.ends, 0);
+    final left = await tester.startGesture(
+      center,
+      kind: PointerDeviceKind.mouse,
+    );
+    await left.moveBy(const Offset(10, 0));
+    await left.up();
+    expect(log.starts, hasLength(1));
+    expect(log.ends, 1);
+  });
+
   testWidgets('キャンセルは終了として扱う', (tester) async {
     final log = Log();
     await tester.pumpWidget(host(log));
@@ -114,6 +150,19 @@ void main() {
         .firstWhere((b) => (b.decoration as BoxDecoration).border != null);
     return (box.decoration as BoxDecoration).border! as Border;
   }
+
+  testWidgets('枠は線の上に描く（線が 2px の枠にかからない）', (tester) async {
+    await tester.pumpWidget(host(Log()));
+    final box = tester
+        .widgetList<DecoratedBox>(
+          find.descendant(
+            of: find.byType(WritingCanvas),
+            matching: find.byType(DecoratedBox),
+          ),
+        )
+        .firstWhere((b) => (b.decoration as BoxDecoration).border != null);
+    expect(box.position, DecorationPosition.foreground);
+  });
 
   testWidgets('枠は 2px。error のときだけ destructive、ふだんは input', (tester) async {
     await tester.pumpWidget(host(Log(), error: true));
