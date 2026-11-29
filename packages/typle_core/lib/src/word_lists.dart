@@ -76,7 +76,8 @@ bool _brokenRecord(StoredRecord record) {
           (!accuracy.isFinite || accuracy < 0 || accuracy > 100)) ||
       (mistakes != null && mistakes < 0) ||
       (wordCount != null && wordCount < 1) ||
-      (mode != null && mode != 'recall' && mode != 'writing');
+      (mode != null && mode != 'recall' && mode != 'writing') ||
+      (record.missed != null && !isMissedWords(record.missed!));
 }
 
 /// `decodeLists` が保存されたリストにする検査と、保存の大きさの上限。
@@ -152,7 +153,10 @@ List<WordList> saveList(
     return [
       for (final item in lists)
         if (item.id == list.id)
-          normalized.copyWith(records: item.records)
+          normalized.copyWith(
+            records: item.records,
+            weakReview: item.weakReview,
+          )
         else
           item,
     ];

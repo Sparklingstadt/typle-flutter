@@ -4,6 +4,7 @@ import 'dates.dart';
 import 'models.dart';
 import 'support.dart';
 import 'typing.dart';
+import 'word_lists.dart' show maxWordField;
 
 // src/lib/records.ts
 
@@ -527,3 +528,22 @@ String formatAccuracy(double? accuracy) {
       ? '${rounded.toInt()}%'
       : '$rounded%';
 }
+
+/// 1 回の記録が持つ間違えた単語の数。
+const maxMissedWords = 20;
+
+/// 苦手な単語の復習が持つ間違えた単語の数：その `weakRuns` の回が挙げる単語すべて。
+const maxWeakReviewMissed = 200;
+
+/// [value] が記録の `missed` か：[limit] 語まで、どれも空でなく [maxWordField] 以内の文字で、回数は 1 以上。
+bool isMissedWords(List<MissedWord> value, {int limit = maxMissedWords}) =>
+    value.length <= limit &&
+    value.every(
+      (m) => m.word.isNotEmpty && m.word.length <= maxWordField && m.count >= 1,
+    );
+
+/// [value] がリストの `weakReview` か：読める日付と、[maxWeakReviewMissed] 語までの間違えた単語。
+bool isWeakReview(WeakReview value) =>
+    parseDate(value.date) != null &&
+    (value.missed == null ||
+        isMissedWords(value.missed!, limit: maxWeakReviewMissed));

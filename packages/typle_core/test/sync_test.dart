@@ -61,5 +61,46 @@ void main() {
         read('$typleR/tests/fixtures/writing/match.json'),
       );
     });
+
+    test('fixture の写しは typle-r と同じ', () {
+      for (final dir in [
+        'writing',
+        'records',
+        'packs',
+        'follow',
+        'pack-file',
+      ]) {
+        final names =
+            Directory('$typleR/tests/fixtures/$dir')
+                .listSync()
+                .map((e) => e.uri.pathSegments.last)
+                .where((n) => n.endsWith('.json'))
+                .toList()
+              ..sort();
+        final copied = Directory(
+          'test/fixtures/$dir',
+        ).listSync().map((e) => e.uri.pathSegments.last).toList()..sort();
+        expect(copied, names, reason: dir);
+        for (final name in names) {
+          expect(
+            read('test/fixtures/$dir/$name'),
+            read('$typleR/tests/fixtures/$dir/$name'),
+            reason: '$dir/$name',
+          );
+        }
+      }
+      expect(
+        read('test/fixtures/default-interests.json'),
+        read('$typleR/tests/fixtures/default-interests.json'),
+      );
+      final ipad =
+          Platform.environment['TYPLE_IPAD'] ?? '$typleR/../typle-ipad';
+      expect(
+        read('test/fixtures/migration/before-packs.json'),
+        read(
+          '$ipad/TypleCore/Tests/TypleCoreTests/Fixtures/migration/before-packs.json',
+        ),
+      );
+    });
   }, skip: typleR == null ? 'TYPLE_R が未設定' : false);
 }

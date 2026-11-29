@@ -1,6 +1,8 @@
 // typle-r のチェックアウトから、typle_core の resources と手書きの fixture を作る。
 //   node scripts/sync-from-typle-r.mjs <typle-r> [出力先]
-// 出力先を省くと packages/typle_core に書く（match.json もここだけ）。
+// 出力先を省くと packages/typle_core に書く（手書きの fixture と、typle-r の tests/fixtures の写しもここだけ）。
+// fixture の写しは typle-r の tests/fixtures/{records,packs,follow,pack-file,writing} と default-interests.json。
+// 第3引数（typle-ipad）を渡すと、その TypleCore/Tests/TypleCoreTests/Fixtures/migration/before-packs.json も写す。
 // catalog の作り方は typle-ipad の scripts/catalog.cjs と同じ：officialPacks（typle-r の src/lib/packs/catalog.ts）に沿い、
 // commands/manifest.json の順の src/lib/packs のリストを、convertLibrary（src/lib/wordPacks.ts）と同じようにパックにして保存の形で書く。
 import fs from 'node:fs'
@@ -96,7 +98,7 @@ function dart(name, json) {
   return `// typle-r から scripts/sync-from-typle-r.mjs が作った。手で直さない。\nconst String ${name} = r${quote}${json}${quote};\n`
 }
 
-const [, , source, target] = process.argv
+const [, , source, target, ipad] = process.argv
 if (!source) throw new Error('usage: node scripts/sync-from-typle-r.mjs <typle-r> [out]')
 const typleR = path.resolve(source)
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../packages/typle_core')
@@ -112,4 +114,16 @@ put('lib/src/resources/catalog.json', catalogText)
 put('lib/src/resources/romaji.json', romajiText)
 put('lib/src/resources/catalog_json.g.dart', dart('catalogJson', catalogText))
 put('lib/src/resources/romaji_json.g.dart', dart('romajiJson', romajiText))
-if (!out) put('test/fixtures/writing/match.json', fs.readFileSync(path.join(typleR, 'tests/fixtures/writing/match.json'), 'utf8'))
+if (!out) {
+  const fixtures = path.join(typleR, 'tests/fixtures')
+  const copy = (from, to) => {
+    const dest = path.join(root, to)
+    fs.rmSync(dest, { recursive: true, force: true })
+    fs.mkdirSync(dest, { recursive: true })
+    for (const name of fs.readdirSync(from).sort()) if (name.endsWith('.json')) fs.copyFileSync(path.join(from, name), path.join(dest, name))
+  }
+  for (const dir of ['writing', 'records', 'packs', 'follow', 'pack-file']) copy(path.join(fixtures, dir), `test/fixtures/${dir}`)
+  put('test/fixtures/default-interests.json', fs.readFileSync(path.join(fixtures, 'default-interests.json'), 'utf8'))
+  const before = path.resolve(ipad ?? path.join(typleR, '../typle-ipad'), 'TypleCore/Tests/TypleCoreTests/Fixtures/migration/before-packs.json')
+  put('test/fixtures/migration/before-packs.json', fs.readFileSync(before, 'utf8'))
+}

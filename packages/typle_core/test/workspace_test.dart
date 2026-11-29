@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:test/test.dart';
 import 'package:typle_core/typle_core.dart';
@@ -192,5 +193,175 @@ void main() {
       ),
     );
     expect(() => encodeWorkspaceFile(badDevice), throwsA(isA<TypleError>()));
+  });
+
+  group('v0.68 の保存の形', () {
+    String file({String lists = '[]', String extra = ''}) =>
+        '{"version":1,"accountId":"g","revision":1,"devices":[],"lists":$lists$extra}';
+    String listWith({String record = '', String list = ''}) =>
+        '[{"id":"a","name":"A","createdAt":"2026-09-06","words":[{"display":"a","input":"a","annotation":""}],"records":[{"time":1,"date":"2026-09-06T00:00:00Z"$record}]$list}]';
+    WorkspaceFile decode(String json) =>
+        decodeWorkspaceFile(json, accountId: 'g');
+    String? errorKey(void Function() body) {
+      try {
+        body();
+        return null;
+      } on TypleError catch (e) {
+        return e.key;
+      }
+    }
+
+    test('testPacksInterestsMissedAndWeakReviewRoundTrip', () {
+      const packs =
+          '[{"id":"p","name":"X","category":"語学","tags":["a"],"createdAt":"2026-01-01","origin":{"catalogId":"c","version":2},"extra":[1,{"k":null}]}]';
+      const interests = '["language/english","programming/go"]';
+      final json = file(
+        lists: listWith(
+          record: ',"missed":[{"word":"one","count":2}],"mode":"recall"',
+          list: ',"weakReview":{"date":"2026-09-07T00:00:00.000Z","missed":[{"word":"one","count":1}]}',
+        ),
+        extra: ',"packs":$packs,"interests":$interests',
+      );
+      final decoded = decode(json);
+      expect(decoded.lists[0].records[0].missed, const [
+        MissedWord(word: 'one', count: 2),
+      ]);
+      expect(
+        decoded.lists[0].weakReview,
+        const WeakReview(
+          date: '2026-09-07T00:00:00.000Z',
+          missed: [MissedWord(word: 'one', count: 1)],
+        ),
+      );
+      final written =
+          jsonDecode(encodeWorkspaceFile(decoded)) as Map<String, Object?>;
+      final read = jsonDecode(json) as Map<String, Object?>;
+      expect(written['packs'], read['packs']);
+      expect(written['interests'], read['interests']);
+      expect(written['lists'], read['lists']);
+      expect(decode(encodeWorkspaceFile(decoded)), decoded);
+      // ないときは書かない。
+      final plain = jsonDecode(
+        encodeWorkspaceFile(decode(file())),
+      ) as Map<String, Object?>;
+      expect(plain.containsKey('packs'), isFalse);
+      expect(plain.containsKey('interests'), isFalse);
+      final list = WordList(
+        id: 'x',
+        name: 'X',
+        words: const [Word(display: 'a', input: 'a')],
+        createdAt: '2026-01-01',
+        records: const [StoredRecord(time: 1, date: '2026-01-01')],
+      );
+      expect(jsonEncode(list.toJson()), isNot(contains('weakReview')));
+      expect(jsonEncode(list.records[0].toJson()), isNot(contains('missed')));
+    });
+
+    test('testPacksAndInterestsOfAnotherShapeAreUnreadable', () {
+      for (final extra in [
+        ',"packs":{}',
+        ',"packs":[1]',
+        ',"packs":null',
+        ',"interests":"x"',
+        ',"interests":[1]',
+        ',"interests":null',
+      ]) {
+        expect(
+          errorKey(() => decode(file(extra: extra))),
+          'savedDataUnreadable',
+          reason: extra,
+        );
+      }
+      expect(decode(file(extra: ',"packs":[],"interests":[]')).packs, isEmpty);
+    });
+
+    test('testSavedRecordsWithMissedWordsOfAnotherShapeAreRefused', () {
+      String with_(String missed) =>
+          file(lists: listWith(record: ',"missed":$missed'));
+      for (final missed in [
+        '[{"word":"a"}]',
+        '[{"word":"a","count":1.5}]',
+        '[{"word":"a","count":1,"typed":"x"}]',
+      ]) {
+        expect(
+          errorKey(() => decode(with_(missed))),
+          'savedDataUnreadable',
+          reason: missed,
+        );
+      }
+      for (final missed in [
+        '[{"word":"","count":1}]',
+        '[{"word":"a","count":0}]',
+      ]) {
+        expect(
+          errorKey(() => decode(with_(missed))),
+          'savedDataCorrupted',
+          reason: missed,
+        );
+      }
+      // null は「なし」。
+      expect(decode(with_('null')).lists[0].records[0].missed, isNull);
+    });
+
+    test('testAWeakReviewOfAnotherShapeIsDropped', () {
+      String with_(String review) =>
+          file(lists: listWith(list: ',"weakReview":$review'));
+      for (final wrong in [
+        '{"date":"x"}',
+        '{"date":"2026-09-07T00:00:00.000Z","missed":[{"word":"","count":1}]}',
+        '{"date":"2026-09-07T00:00:00.000Z","other":1}',
+        '[]',
+        'null',
+      ]) {
+        expect(decode(with_(wrong)).lists[0].weakReview, isNull, reason: wrong);
+      }
+    });
+
+    final records = Directory('test/fixtures/records');
+    test('testRecordFixtures', () {
+      for (final name in [
+        'mode-recall',
+        'mode-invalid',
+        'missed',
+        'missed-invalid-count',
+        'missed-invalid-word',
+        'missed-unknown-key',
+        'missed-too-many',
+      ]) {
+        final fixture = jsonDecode(
+          File('${records.path}/$name.json').readAsStringSync(),
+        ) as Map<String, Object?>;
+        final expected = fixture['expected'] as Map<String, Object?>;
+        List<WordList>? saved;
+        try {
+          final lists = [
+            for (final l in fixture['lists'] as List)
+              WordList.fromJson((l as Map).cast<String, Object?>()),
+          ];
+          final record = StoredRecord.fromJson(
+            (fixture['input'] as Map).cast<String, Object?>(),
+          );
+          saved = addRecord(
+            lists,
+            listId: fixture['listId'] as String,
+            record: record,
+          );
+          validateLists(saved);
+        } on FormatException {
+          saved = null;
+        } on TypleError {
+          saved = null;
+        }
+        if (expected.containsKey('error')) {
+          expect(saved, isNull, reason: name);
+          continue;
+        }
+        expect(
+          saved![0].records.last.toJson(),
+          expected['record'],
+          reason: name,
+        );
+      }
+    });
   });
 }

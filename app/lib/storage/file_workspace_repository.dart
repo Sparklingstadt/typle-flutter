@@ -60,6 +60,8 @@ class FileWorkspaceRepository implements WorkspaceRepository {
         accountId: localAccountId,
         revision: current.revision + 1,
         document: transform(current.document),
+        packs: current.packs,
+        interests: current.interests,
       );
       final text = encodeWorkspaceFile(next);
       final temp = File('${_file.path}.tmp');
