@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:typle/design/widgets/typle_button.dart';
+import 'package:typle/lists/editor_guard.dart';
 import 'package:typle/lists/list_draft.dart';
 import 'package:typle_core/typle_core.dart';
 
@@ -325,6 +326,22 @@ void main() {
       await tester.tap(find.text('破棄して移動'));
       await tester.pumpAndSettle();
       expect(location, '/records');
+
+      await tester.tap(find.byKey(const Key('nav-lists')));
+      await tester.pumpAndSettle();
+      expect(location, '/lists');
+      expect(find.byKey(const Key('name-field')), findsNothing);
+      expect(container.read(editorGuardProvider).dirty, isFalse);
+    });
+
+    testWidgets('変更がなくても、編集の画面から移ったあと一覧に戻ると一覧が開く', (tester) async {
+      await _openEditor(tester);
+      await tester.tap(find.byKey(const Key('nav-records')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('nav-lists')));
+      await tester.pumpAndSettle();
+      expect(location, '/lists');
+      expect(find.byKey(const Key('name-field')), findsNothing);
     });
 
     testWidgets('変更がなければサイドバーでそのまま移れ、保存したあとも確認は出ない', (tester) async {
