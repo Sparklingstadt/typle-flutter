@@ -1,0 +1,203 @@
+import 'package:test/test.dart';
+import 'package:typle_core/typle_core.dart';
+
+import 'support/tokyo.dart';
+
+/// typle-r の tests/dashboard.test.cjs を、同じ東京の暦で。
+void main() {
+  // 2026-09-27（日）21:00 JST
+  final now = parseDate('2026-09-27T12:00:00Z')!;
+  const words = [Word(display: 'a', input: 'a'), Word(display: 'b', input: 'b')];
+
+  StoredRecord record(String date, [double time = 10, int? wordCount = 2, double? accuracy = 100]) =>
+      StoredRecord(id: '$date$time', time: time, date: date, mistakes: 0, accuracy: accuracy, wordCount: wordCount);
+
+  WordList list(String id, List<StoredRecord> records) =>
+      WordList(id: id, name: id, words: words, records: records, createdAt: '2026-09-01');
+
+  test('testWeeksStartOnLocalMonday', () {
+    expect(isoString(startOfWeek(now, calendar: tokyoCalendar)), '2026-09-20T15:00:00.000Z');
+    final summary = summarize(
+      [list('a', [record('2026-09-20T23:30:00Z'), record('2026-09-20T14:30:00Z')])],
+      now: now,
+      calendar: tokyoCalendar,
+    );
+    expect(summary.weekCount, 1);
+  });
+
+  test('testSummaryComparesWithLastWeekAndCountsStreak', () {
+    final summary = summarize(
+      [
+        list('a', [
+          record('2026-09-27T01:00:00Z', 30),
+          record('2026-09-26T01:00:00Z', 30),
+          record('2026-09-25T01:00:00Z', 30),
+          record('2026-09-23T01:00:00Z', 30),
+          record('2026-09-14T01:00:00Z', 20),
+          record('2026-09-20T13:00:00Z', 20),
+        ]),
+      ],
+      now: now,
+      calendar: tokyoCalendar,
+    );
+    expect(summary.weekCount, 4);
+    expect(summary.weekSeconds, 120);
+    expect(summary.previousWeekCount, 1);
+    expect(summary.previousWeekSeconds, 20);
+    expect(summary.streak, 3);
+    expect(summary.practicedToday, isTrue);
+  });
+
+  for (final (name, mode, time) in [
+    ('testRecallRecordsCountForTheWeekButNotTrends', 'recall', 30.0),
+    ('testWritingRecordsCountForTheWeekButNotTrends', 'writing', 40.0),
+  ]) {
+    test(name, () {
+      final other = StoredRecord(
+        id: 'r',
+        time: time,
+        date: '2026-09-27T01:00:00Z',
+        mistakes: 0,
+        accuracy: 10,
+        wordCount: 2,
+        mode: mode,
+      );
+      final lists = [list('a', [other])];
+      expect(listTrends(lists), isEmpty);
+      expect(nextLists(lists, now: now, calendar: tokyoCalendar).map((n) => n.reason), [const NextListNew()]);
+      final summary = summarize(lists, now: now, calendar: tokyoCalendar);
+      expect(summary.weekCount, 1);
+      expect(summary.weekSeconds, time);
+      expect(summary.streak, 1);
+      expect(summary.accuracy, isNull);
+    });
+  }
+
+  test('testStreakContinuesFromYesterday', () {
+    final summary = summarize(
+      [list('a', [record('2026-09-26T01:00:00Z'), record('2026-09-25T01:00:00Z')])],
+      now: now,
+      calendar: tokyoCalendar,
+    );
+    expect(summary.practicedToday, isFalse);
+    expect(summary.streak, 2);
+    expect(summarize([list('a', [record('2026-09-24T01:00:00Z')])], now: now, calendar: tokyoCalendar).streak, 0);
+  });
+
+  test('testAccuracyAveragesLatestTen', () {
+    final records = [
+      for (var index = 0; index < 14; index++)
+        record(
+          isoString(DateTime.fromMillisecondsSinceEpoch((1788998400 + index * 86400) * 1000, isUtc: true)),
+          10,
+          2,
+          index < 4 ? 80 : 90,
+        ),
+      record('2026-09-26T00:00:00Z', 10, 2, null),
+    ];
+    final accuracy = summarize([list('a', records)], now: now, calendar: tokyoCalendar).accuracy!;
+    expect(accuracy.recentCount, 10);
+    expect(accuracy.recent, 90);
+    expect(accuracy.change?.previous, 80);
+    expect(accuracy.change?.previousCount, 4);
+    expect(
+      summarize([list('a', [record('2026-09-26T00:00:00Z', 1, 2, null)])], now: now, calendar: tokyoCalendar).accuracy,
+      isNull,
+    );
+  });
+
+  test('testNextListsRotate', () {
+    final lists = [
+      list('new-1', []),
+      list('new-2', []),
+      list('stale-4', [record('2026-09-23T01:00:00Z')]),
+      list('stale-9', [record('2026-09-18T01:00:00Z')]),
+      list('weak', [record('2026-09-26T01:00:00Z', 10, 2, 70), record('2026-09-10T01:00:00Z', 10, 2, 100)]),
+      list('fine', [record('2026-09-26T01:00:00Z', 10, 2, 95)]),
+      list('legacy', [const StoredRecord(time: 5, date: '2026/09/26 10:05')]),
+    ];
+    final picked = nextLists(lists, now: now, calendar: tokyoCalendar);
+    expect(picked.map((n) => n.list.id), ['new-1', 'stale-9', 'weak']);
+    expect(picked[1].reason, const NextListStale(days: 9));
+    expect(picked[2].reason, const NextListAccuracy(accuracy: 85, count: 2));
+    expect(nextLists(lists, now: now, limit: 6, calendar: tokyoCalendar).map((n) => n.list.id), [
+      'new-1',
+      'stale-9',
+      'weak',
+      'new-2',
+      'stale-4',
+    ]);
+    expect(nextLists([list('x', [record('2026-09-25T14:59:00Z')])], now: now, calendar: tokyoCalendar).length, 0);
+    expect(
+      nextLists([list('x', [record('2026-09-24T14:59:00Z')])], now: now, calendar: tokyoCalendar).first.reason,
+      const NextListStale(days: 3),
+    );
+  });
+
+  test('testTrendsUseSecondsPerWord', () {
+    final trends = listTrends([
+      list('older', [record('2026-09-20T01:00:00Z')]),
+      list('recent', [
+        record('2026-09-26T01:00:00Z', 8, 4, 95),
+        record('2026-09-24T01:00:00Z', 6, 2, 90),
+        const StoredRecord(time: 9, date: '2026-09-22T01:00:00Z'),
+        record('2026-09-25T01:00:00Z', 5, 2, 100),
+      ]),
+      list('empty', []),
+    ]);
+    expect(trends.map((t) => t.list.id), ['recent', 'older']);
+    final recent = trends[0];
+    expect(recent.count, 4);
+    expect(recent.speed.points.map((p) => p.value), [3, 2.5, 2]);
+    expect(recent.accuracy.points.map((p) => p.value), [90, 100, 95]);
+    expect(recent.speed.change, const Change(recent: 2.25, recentCount: 2, previous: 3, previousCount: 1));
+    expect(recent.best.accuracy, 100);
+    expect(trends[1].speed.change, isNull);
+  });
+
+  test('testTrendsKeepTwentyPoints', () {
+    final records = [
+      for (var index = 0; index < 25; index++)
+        record(
+          isoString(DateTime.fromMillisecondsSinceEpoch((1788220800 + index * 86400) * 1000, isUtc: true)),
+          (index + 1).toDouble(),
+          1,
+        ),
+    ];
+    final trend = listTrends([list('a', records)])[0];
+    expect(trend.speed.points.length, 20);
+    expect(trend.speed.points[0].value, 6);
+    expect(trend.speed.change, const Change(recent: 23, recentCount: 5, previous: 18, previousCount: 5));
+  });
+
+  test('testChartScales', () {
+    expect(speedScale([1.42, 1.92]), Scale(domain: (1, 2), ticks: [2, 1.5, 1], decimals: 1));
+    expect(speedScale([2.6, 3.5]), Scale(domain: (2.5, 3.5), ticks: [3.5, 3, 2.5], decimals: 1));
+    expect(speedScale([0.31, 0.33]).ticks, [0.34, 0.32, 0.3]);
+    expect(speedScale([0, 0]).domain.$2, 0.01);
+    for (final values in [
+      [1.42, 1.92],
+      [2.6, 3.5],
+      [0.31, 0.33],
+      [7.0, 70.0],
+      [0.0, 0.0],
+    ]) {
+      final domain = speedScale(values).domain;
+      final low = values.reduce((a, b) => a < b ? a : b);
+      final high = values.reduce((a, b) => a > b ? a : b);
+      expect(domain.$1 <= low && domain.$2 >= high, isTrue, reason: '$values');
+    }
+    expect(accuracyScale([92, 98]).ticks, [100, 90, 80]);
+    expect(accuracyScale([55, 98]).ticks, [100, 75, 50]);
+  });
+
+  test('testDurationsAndDays', () {
+    expect(durationParts(45.4).map((p) => p.$1), ['45']);
+    expect(durationParts(1112).map((p) => p.$1), ['18', '32']);
+    expect(durationParts(3725).map((p) => p.$1), ['1', '2']);
+    expect(dayKind(parseDate('2026-09-27T00:30:00Z')!, now: now, calendar: tokyoCalendar), DayKind.today);
+    expect(dayKind(parseDate('2026-09-26T14:30:00Z')!, now: now, calendar: tokyoCalendar), DayKind.yesterday);
+    expect(dayKind(parseDate('2026-09-19T01:00:00Z')!, now: now, calendar: tokyoCalendar), DayKind.thisYear);
+    expect(dayKind(parseDate('2025-12-31T01:00:00Z')!, now: now, calendar: tokyoCalendar), DayKind.otherYear);
+  });
+}

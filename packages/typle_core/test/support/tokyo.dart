@@ -32,6 +32,15 @@ class TokyoCalendar implements DayCalendar {
     final t = _at(dayStart);
     return tz.TZDateTime(_location, t.year, t.month, t.day + days).toUtc();
   }
+
+  @override
+  int daysBetween(DateTime from, DateTime to) {
+    final a = _at(from), b = _at(to);
+    return DateTime.utc(b.year, b.month, b.day).difference(DateTime.utc(a.year, a.month, a.day)).inDays;
+  }
+
+  @override
+  int year(DateTime instant) => _at(instant).year;
 }
 
 final DayCalendar tokyoCalendar = TokyoCalendar();

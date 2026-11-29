@@ -1,6 +1,7 @@
 /// typle_core の公開 API。以後のタスクがここに export を足す。
 library;
 
+export 'src/dashboard.dart';
 export 'src/dates.dart';
 export 'src/devices.dart';
 export 'src/models.dart';

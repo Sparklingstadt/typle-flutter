@@ -77,6 +77,12 @@ abstract class DayCalendar {
 
   /// [dayStart]（日の始まり）から [days] 日あとの日の始まり。
   DateTime addDays(DateTime dayStart, int days);
+
+  /// [from] の日から [to] の日までの日数（暦の日で数える。同じ日なら 0）。
+  int daysBetween(DateTime from, DateTime to);
+
+  /// [instant] の暦の年。
+  int year(DateTime instant);
 }
 
 class LocalDayCalendar implements DayCalendar {
@@ -96,4 +102,13 @@ class LocalDayCalendar implements DayCalendar {
     final l = dayStart.toLocal();
     return DateTime(l.year, l.month, l.day + days).toUtc();
   }
+
+  @override
+  int daysBetween(DateTime from, DateTime to) {
+    final a = from.toLocal(), b = to.toLocal();
+    return DateTime.utc(b.year, b.month, b.day).difference(DateTime.utc(a.year, a.month, a.day)).inDays;
+  }
+
+  @override
+  int year(DateTime instant) => instant.toLocal().year;
 }

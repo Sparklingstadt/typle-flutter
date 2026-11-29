@@ -89,21 +89,14 @@ void main() {
     );
   });
 
-  // Swift の同名のテストは Dashboard の summarize で週の回数（8）を数える。ダッシュボードはこのタスクの範囲外なので、
-  // 同じ数を、週の始まり以後で now 以前の記録として直に数える。
   test('testSampleListsFillTheWeekOnAnyDay', () {
-    final weekStart = DateTime.utc(2027, 1, 11); // 月曜の 0:00（UTC）
+    final weekStart = startOfWeek(DateTime.fromMillisecondsSinceEpoch(1800000000000, isUtc: true));
     for (final offset in [0, 3600, 3 * 86400, 6 * 86400 + 3600]) {
       final now = weekStart.add(Duration(seconds: offset + 60));
       final lists = sampleLists(now: now, weekStart: weekStart);
       validateLists(lists);
-      final records = lists.expand((l) => l.records).toList();
-      expect(records.length, 11);
-      final inWeek = records.where((r) {
-        final date = parseDate(r.date)!;
-        return !date.isBefore(weekStart) && !date.isAfter(now);
-      });
-      expect(inWeek.length, 8, reason: '$offset');
+      expect(lists.expand((l) => l.records).length, 11);
+      expect(summarize(lists, now: now).weekCount, 8, reason: '$offset');
       expect(
         lists.every((l) => l.records.every((r) => r.device == sampleDevice)),
         isTrue,

@@ -61,6 +61,10 @@ void main() {
     expect(tokyoCalendar.weekday(instant), DateTime.sunday);
     expect(tokyoCalendar.addDays(DateTime.utc(2026, 10, 10, 15), 1), DateTime.utc(2026, 10, 11, 15));
     expect(tokyoCalendar.addDays(DateTime.utc(2026, 10, 10, 15), -1), DateTime.utc(2026, 10, 9, 15));
+    // 東京の 10/10 23:59 と 10/11 00:01 は 1 日違い。UTC では同じ日。
+    expect(tokyoCalendar.daysBetween(DateTime.utc(2026, 10, 10, 14, 59), DateTime.utc(2026, 10, 10, 15, 1)), 1);
+    expect(tokyoCalendar.daysBetween(DateTime.utc(2026, 10, 10, 15, 1), DateTime.utc(2026, 10, 10, 14, 59)), -1);
+    expect(tokyoCalendar.year(DateTime.utc(2026, 12, 31, 15)), 2027);
   });
 
   test('LocalDayCalendar は端末のローカル時刻', () {
@@ -69,5 +73,7 @@ void main() {
     expect(cal.startOfDay(noon), DateTime(2026, 10, 10).toUtc());
     expect(cal.weekday(noon), DateTime.saturday);
     expect(cal.addDays(DateTime(2026, 10, 10).toUtc(), 2), DateTime(2026, 10, 12).toUtc());
+    expect(cal.daysBetween(DateTime(2026, 10, 10, 23, 59).toUtc(), DateTime(2026, 10, 12, 0, 1).toUtc()), 2);
+    expect(cal.year(DateTime(2026, 1, 1).toUtc()), 2026);
   });
 }
