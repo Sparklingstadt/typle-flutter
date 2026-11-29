@@ -47,6 +47,7 @@ Future<void> pumpLists(
   double width = 1400,
   double height = 1600,
   Object? failNextWriteWith,
+  int revision = 1,
   List<Override> overrides = const [],
 }) async {
   tester.view.devicePixelRatio = 1;
@@ -57,6 +58,7 @@ Future<void> pumpLists(
   repo = MemoryWorkspaceRepository(
     document: WorkspaceDocument(lists: lists, devices: devices),
     failNextWriteWith: failNextWriteWith,
+    revision: revision,
   );
   container = ProviderContainer(
     overrides: [
