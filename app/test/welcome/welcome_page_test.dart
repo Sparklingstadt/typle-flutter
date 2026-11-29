@@ -418,6 +418,47 @@ void main() {
       await tester.pump(const Duration(seconds: 2));
       expect(hidden(), isEmpty);
     });
+
+    testWidgets('見出しは 1 文字ずつ進み、打ち終わると止まる', (tester) async {
+      // 長い見出しは全体で 1 秒：1 文字 10ms。
+      final text = List.filled(100, 'あ').join();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: TypedHeading(text: text)),
+        ),
+      );
+      int shown() {
+        final rich = tester.widget<RichText>(
+          find
+              .descendant(
+                of: find.byType(TypedHeading),
+                matching: find.byType(RichText),
+              )
+              .first,
+        );
+        var count = 0;
+        rich.text.visitChildren((span) {
+          if (span is TextSpan &&
+              span.text != null &&
+              span.text != '▏' &&
+              span.style?.color != Colors.transparent) {
+            count += span.text!.runes.length;
+          }
+          return true;
+        });
+        return count;
+      }
+
+      expect(shown(), 1);
+      for (var n = 2; n <= 100; n++) {
+        await tester.pump(const Duration(milliseconds: 10));
+        expect(shown(), n);
+      }
+      // 打ち終わったら、時計は残らない。
+      await tester.pump(const Duration(seconds: 1));
+      expect(shown(), 100);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+    });
   });
 
   testWidgets('保存後に開いて足すと、今のリストが残る', (tester) async {

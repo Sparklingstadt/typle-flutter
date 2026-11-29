@@ -11,6 +11,7 @@ import '../design/widgets/typle_button.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/error_text.g.dart';
 import '../practice/practice_controller.dart';
+import '../settings/interests_page.dart';
 import '../state/providers.dart';
 import 'widgets/key_toggle.dart';
 import 'widgets/step_dots.dart';
@@ -392,7 +393,7 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
           Semantics(
             header: true,
             child: Text(
-              _parentName(l, option.id),
+              interestParentName(l, option.id),
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
@@ -421,7 +422,7 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
   }
 
   Widget _interestToggle(AppLocalizations l, String child) {
-    final name = _interestName(l, child);
+    final name = interestName(l, child);
     final native = nativeLanguageNames[child];
     return KeyToggle(
       key: Key('interest-$child'),
@@ -443,39 +444,6 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
       const ExcludeSemantics(child: Text('↵')),
     ],
   );
-
-  String _parentName(AppLocalizations l, String id) => switch (id) {
-    'language' => l.interestsParentLanguage,
-    'programming' => l.interestsParentProgramming,
-    _ => id,
-  };
-
-  String _interestName(AppLocalizations l, String id) =>
-      switch (id.split('/').last) {
-        'zh' => l.interestsNameZh,
-        'ru' => l.interestsNameRu,
-        'ko' => l.interestsNameKo,
-        'en' => l.interestsNameEn,
-        'es' => l.interestsNameEs,
-        'fr' => l.interestsNameFr,
-        'de' => l.interestsNameDe,
-        'cs' => l.interestsNameCs,
-        'ja' => l.interestsNameJa,
-        'go' => l.interestsNameGo,
-        'kotlin' => l.interestsNameKotlin,
-        'java' => l.interestsNameJava,
-        'typescript' => l.interestsNameTypescript,
-        'php' => l.interestsNamePhp,
-        'ruby' => l.interestsNameRuby,
-        'sql' => l.interestsNameSql,
-        'linux' => l.interestsNameLinux,
-        'vim' => l.interestsNameVim,
-        'test' => l.interestsNameTest,
-        'node' => l.interestsNameNode,
-        'shell' => l.interestsNameShell,
-        'cloud' => l.interestsNameCloud,
-        _ => id,
-      };
 
   // MARK: Step 2
 

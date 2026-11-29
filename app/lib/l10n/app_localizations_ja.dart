@@ -2735,15 +2735,5 @@ class AppLocalizationsJa extends AppLocalizations {
       '手書きのモデルをダウンロードできませんでした。ネットワークの接続と空き容量を確認してください。';
 
   @override
-  String get settingsPacksHeading => '公式パック';
-
-  @override
-  String get settingsPacksDescription =>
-      '関心を選んで、入門の公式パックのリストを単語リストに追加します（はじめにのツアー）。';
-
-  @override
-  String get settingsPacksOpen => '関心から公式パックを追加';
-
-  @override
   String get errorsSaveFailed => '保存に失敗しました。もう一度お試しください。';
 }

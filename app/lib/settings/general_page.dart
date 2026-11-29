@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../design/typle_colors.dart';
 import '../design/widgets/page_layout.dart';
 import '../design/widgets/settings_card.dart';
-import '../design/widgets/typle_button.dart';
 import '../l10n/app_localizations.dart';
 import '../state/providers.dart';
 import '../storage/settings_store.dart';
 
-/// 一般（Swift 版の `GeneralSettingsView`）：表示言語・外観・公式パックの追加（はじめにのツアーへ）。
+/// 一般（Swift 版の `GeneralSettingsView`）：表示言語と外観。文字の打ち方は入力（`InputPage`）、関心と合う公式パックは
+/// 関心（`InterestsPage`）にある。
 class GeneralPage extends ConsumerWidget {
   const GeneralPage({super.key});
 
@@ -21,8 +20,6 @@ class GeneralPage extends ConsumerWidget {
     final notifier = ref.read(settingsProvider.notifier);
     // 保存した言語がないときは、表示している言語が使われている。
     final language = settings.language?.name ?? l.localeName;
-    // ツアーは読み込んだ workspace に足すので、読み終えるまで開かない（Swift 版は document が nil のあいだ無効）。
-    final loaded = ref.watch(workspaceProvider.select((w) => w.hasValue));
 
     return TyplePage(
       key: const Key('page-general'),
@@ -78,22 +75,6 @@ class GeneralPage extends ConsumerWidget {
                     onTap: () => notifier.setAppearance(value),
                   ),
               ],
-            ),
-          ],
-        ),
-        SettingsCard(
-          icon: Icons.inventory_2_outlined,
-          title: l.settingsPacksHeading,
-          description: l.settingsPacksDescription,
-          children: [
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TypleButton(
-                key: const Key('settings-packs-open'),
-                variant: TypleButtonVariant.outline,
-                onPressed: loaded ? () => context.push('/welcome') : null,
-                child: Text(l.settingsPacksOpen),
-              ),
             ),
           ],
         ),

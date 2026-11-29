@@ -52,6 +52,9 @@ Future<void> pumpLists(
   /// 渡せば [lists] の代わりにこのライブラリで始める（フォローしているパックを持つ形など）。
   Library? library,
   List<PracticeDevice> devices = const [],
+
+  /// 保存した関心。null なら既定（全部）。
+  List<String>? interests,
   Map<String, Object> prefs = const {'typle-r:language': 'ja'},
   String path = '/edit',
   double width = 1400,
@@ -74,8 +77,16 @@ Future<void> pumpLists(
   final store = settingsStore?.call(shared) ?? SettingsStore(shared);
   repo = MemoryWorkspaceRepository(
     document: library != null
-        ? WorkspaceDocument(library: library, devices: devices)
-        : WorkspaceDocument.fromLists(lists, devices: devices),
+        ? WorkspaceDocument(
+            library: library,
+            devices: devices,
+            interests: interests,
+          )
+        : WorkspaceDocument.fromLists(
+            lists,
+            devices: devices,
+            interests: interests,
+          ),
     failNextWriteWith: failNextWriteWith,
     revision: revision,
   );

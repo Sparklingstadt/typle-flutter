@@ -2342,8 +2342,5 @@
   "practiceWritingModelFailed": "手書きのモデルを入れられないため、OS の手書き入力を使います。",
   "practiceWritingModelRetry": "もう一度ダウンロード",
   "errorsWritingModelUnavailable": "手書きのモデルをダウンロードできませんでした。ネットワークの接続と空き容量を確認してください。",
-  "settingsPacksHeading": "公式パック",
-  "settingsPacksDescription": "関心を選んで、入門の公式パックのリストを単語リストに追加します（はじめにのツアー）。",
-  "settingsPacksOpen": "関心から公式パックを追加",
   "errorsSaveFailed": "保存に失敗しました。もう一度お試しください。"
 }

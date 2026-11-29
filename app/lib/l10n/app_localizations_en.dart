@@ -3245,15 +3245,5 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn’t download the handwriting model. Check your network connection and free storage.';
 
   @override
-  String get settingsPacksHeading => 'Official packs';
-
-  @override
-  String get settingsPacksDescription =>
-      'Choose interests to add the lists of entry official packs to your word lists (the getting-started tour).';
-
-  @override
-  String get settingsPacksOpen => 'Add official packs by interest';
-
-  @override
   String get errorsSaveFailed => 'Failed to save. Please try again.';
 }

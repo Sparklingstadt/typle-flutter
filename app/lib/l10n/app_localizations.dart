@@ -4634,24 +4634,6 @@ abstract class AppLocalizations {
   /// **'手書きのモデルをダウンロードできませんでした。ネットワークの接続と空き容量を確認してください。'**
   String get errorsWritingModelUnavailable;
 
-  /// No description provided for @settingsPacksHeading.
-  ///
-  /// In ja, this message translates to:
-  /// **'公式パック'**
-  String get settingsPacksHeading;
-
-  /// No description provided for @settingsPacksDescription.
-  ///
-  /// In ja, this message translates to:
-  /// **'関心を選んで、入門の公式パックのリストを単語リストに追加します（はじめにのツアー）。'**
-  String get settingsPacksDescription;
-
-  /// No description provided for @settingsPacksOpen.
-  ///
-  /// In ja, this message translates to:
-  /// **'関心から公式パックを追加'**
-  String get settingsPacksOpen;
-
   /// No description provided for @errorsSaveFailed.
   ///
   /// In ja, this message translates to:

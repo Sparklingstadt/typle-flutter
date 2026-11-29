@@ -640,6 +640,8 @@ void main() {
       expect(find.text('公式パックをフォローする'), findsOneWidget);
       await _tap(tester, find.byKey(const Key('empty-catalog')));
       expect(location, '/packs/catalog');
+      // 公式パックの画面が開く（仮の画面ではない）。
+      expect(find.byKey(const Key('catalog-back')), findsOneWidget);
       router.go('/edit');
       await tester.pumpAndSettle();
       await _tap(tester, find.byKey(const Key('empty-create')));

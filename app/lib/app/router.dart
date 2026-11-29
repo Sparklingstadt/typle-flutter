@@ -4,6 +4,7 @@ import 'package:typle_core/typle_core.dart' show PracticeMode;
 
 import '../devices/devices_page.dart';
 import '../home/home_page.dart';
+import '../lists/catalog_page.dart';
 import '../lists/list_editor_page.dart';
 import '../lists/pack_editor_page.dart';
 import '../lists/packs_page.dart';
@@ -12,6 +13,7 @@ import '../records/rankings_page.dart';
 import '../records/records_page.dart';
 import '../settings/general_page.dart';
 import '../settings/input_page.dart';
+import '../settings/interests_page.dart';
 import '../shell/placeholder_page.dart';
 import '../shell/shell_scaffold.dart';
 import '../welcome/welcome_page.dart';
@@ -122,10 +124,7 @@ GoRouter createRouter({
               ),
               GoRoute(
                 path: '/packs/catalog',
-                builder: (context, state) => const PlaceholderPage(
-                  pageKey: Key('page-catalog'),
-                  title: 'catalog',
-                ),
+                builder: (context, state) => const CatalogPage(),
               ),
             ],
           ),
@@ -190,10 +189,7 @@ GoRouter createRouter({
             routes: [
               GoRoute(
                 path: '/interests',
-                builder: (context, state) => const PlaceholderPage(
-                  pageKey: Key('page-interests'),
-                  title: 'interests',
-                ),
+                builder: (context, state) => const InterestsPage(),
               ),
             ],
           ),

@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../../design/typle_colors.dart';
 
 /// 自分で打ち込まれていく見出し（Swift 版の `TypedHeading`）。読み上げは全文。動きを減らす設定のときは、
-/// 最初から全部出す。打ち終わるとタイマーは止まる。
+/// 最初から全部出す。1 文字ずつ進め、打ち終わるとタイマーは止まる（画面が落ち着き、UI テストが押せる）。
 class TypedHeading extends StatefulWidget {
   const TypedHeading({super.key, required this.text});
 
@@ -16,26 +16,23 @@ class TypedHeading extends StatefulWidget {
 }
 
 class _TypedHeadingState extends State<TypedHeading> {
-  static const _period = 20;
-
   Timer? _timer;
-  int _ticks = 0;
+
+  /// 出している文字の数。最初の 1 文字はすぐに出す。
+  int _count = 1;
 
   List<int> get _runes => widget.text.runes.toList();
 
-  /// 一文字ごとの時間（ミリ秒）。長い文は全体で 1 秒に収める。
-  double get _perCharacter {
+  /// 一文字ごとの時間：40ms。長い文は全体で 1 秒に収める。
+  Duration get _step {
     final n = _runes.length;
-    return n == 0 ? 40 : (1000 / n < 40 ? 1000 / n : 40);
+    final ms = n == 0 ? 40.0 : (1000 / n < 40 ? 1000 / n : 40.0);
+    return Duration(microseconds: (ms * 1000).round());
   }
 
   int _shown(bool reduced) {
     final n = _runes.length;
-    if (reduced) {
-      return n;
-    }
-    final k = (_ticks * _period / _perCharacter).floor() + 1;
-    return k < n ? k : n;
+    return reduced || _count > n ? n : _count;
   }
 
   bool _reduced() => MediaQuery.maybeDisableAnimationsOf(context) ?? false;
@@ -43,12 +40,12 @@ class _TypedHeadingState extends State<TypedHeading> {
   void _sync() {
     _timer?.cancel();
     _timer = null;
-    if (_reduced() || _shown(false) >= _runes.length) {
+    if (_reduced() || _count >= _runes.length) {
       return;
     }
-    _timer = Timer.periodic(const Duration(milliseconds: _period), (_) {
-      setState(() => _ticks++);
-      if (_shown(false) >= _runes.length) {
+    _timer = Timer.periodic(_step, (_) {
+      setState(() => _count++);
+      if (_count >= _runes.length) {
         _timer?.cancel();
         _timer = null;
       }
@@ -65,7 +62,7 @@ class _TypedHeadingState extends State<TypedHeading> {
   void didUpdateWidget(TypedHeading old) {
     super.didUpdateWidget(old);
     if (old.text != widget.text) {
-      _ticks = 0;
+      _count = 1;
       _sync();
     }
   }

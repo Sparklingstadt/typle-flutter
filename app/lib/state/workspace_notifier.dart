@@ -49,6 +49,21 @@ class WorkspaceNotifier extends AsyncNotifier<WorkspaceDocument> {
     ),
   );
 
+  /// 関心を並べ直して保存する（Swift 版の `AppModel.setInterests`）。null は既定（全部の関心）に戻す。
+  Future<void> setInterests(List<String>? interests) => _apply(
+    (d) => d.copyWith(
+      interests: normalizeInterests(interests ?? defaultInterests),
+    ),
+  );
+
+  /// 公式パックをフォローし、保存したパックを返す（名前に（2）（3）…が付くことがある。Swift 版の
+  /// `AppModel.follow`）。フォローの上限なら followLimit。
+  Future<WordPack> follow(OfficialPack entry) => _addPack(
+    followIds(entry),
+    (library, ids) =>
+        core.followPack(library, catalogId: entry.catalogId, ids: ids),
+  );
+
   /// リストの編集画面が渡す形（パックのラベルつき）のリストを保存する。フォローしているパックのリストは拒む
   /// （packFollowed）。
   Future<void> saveList(WordList list, {required bool editing}) =>
