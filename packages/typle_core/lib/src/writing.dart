@@ -83,14 +83,17 @@ bool _isWhitespace(int c) =>
     c == 0x205F ||
     c == 0x3000;
 
-/// 正規化 C（NFC）。Dart の標準ライブラリには正規化がなく、依存も足せないので、書く文字で要る分だけ移す：
-/// 基底文字 + 結合文字（ラテン・キリル・ギリシャ・かなの濁点など、[nfcPairs]）とハングルの字母。
-/// 結合文字の並べ替え（正準順序）はしないので、結合クラスの違う記号を 2 つ以上重ねた NFD の並びは合成し損なうことがある。
+/// 正規化 C（NFC）。Dart には正規化がまったくなく、依存も足せないので、書く文字で要る分だけを移す：
+/// (1) それ自体が別の文字になる文字（互換漢字・Ω・Å・K など、[nfcSingletons]）、
+/// (2) 基底文字 + 結合文字（ラテン・キリル・ギリシャ・かなの濁点など、[nfcPairs]。合成した文字も基底なので重ねた並びも引ける）、
+/// (3) ハングルの字母（計算）。表は scripts/gen-nfc-pairs.mjs が作る。
+/// 移していないもの：U+3200 以降の基底文字と U+0300–036F・かなの濁点以外の結合文字の合成（インド系文字など）、
+/// 結合文字の正準順序への並べ替え（連鎖の表で足りる範囲を超えて結合クラスの違う記号を重ねた並び）。
 List<int> _compose(Iterable<int> input) {
   const sBase = 0xAC00, lBase = 0x1100, vBase = 0x1161, tBase = 0x11A7;
   const lCount = 19, vCount = 21, tCount = 28;
   final out = <int>[];
-  for (final c in input) {
+  for (final c in input.expand((c) => nfcSingletons[c] ?? [c])) {
     if (out.isNotEmpty) {
       final last = out.last;
       // ハングル: L + V、LV + T。

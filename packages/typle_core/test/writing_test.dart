@@ -50,6 +50,33 @@ void main() {
     expect(normalizeWriting('か\u{3099}', language: WritingLanguage.ja), 'が');
   });
 
+  test('互換漢字・Å は NFC で別の文字になる（singleton）', () {
+    expect(
+      normalizeWriting('\u{F91D}', language: WritingLanguage.zhHant),
+      '\u{6B04}',
+    );
+    expect(
+      normalizeWriting('\u{212B}', language: WritingLanguage.en),
+      '\u{C5}',
+    );
+    expect(
+      matchesWriting(
+        ['\u{F91D}'],
+        target: '\u{6B04}',
+        language: WritingLanguage.zhHant,
+      ),
+      isTrue,
+    );
+    expect(
+      matchesWriting(
+        ['\u{6B04}'],
+        target: '\u{F91D}',
+        language: WritingLanguage.zhHant,
+      ),
+      isTrue,
+    );
+  });
+
   const words = [
     Word(display: 'ab', input: 'ab'),
     Word(display: 'cd', input: 'cd'),
