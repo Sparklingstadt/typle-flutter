@@ -148,8 +148,32 @@ Flutter の `TextField` と `TextEditingController` で作る。
 - **変換中は判定しない**：`TextEditingValue.composing` が空でない間は判定せず、確定した文字だけを判定に渡す（Swift 版の `markedTextRange`、Web 版の `compositionstart`/`compositionend` と同じ）。
 - **入れなかったキーを戻す**：間違ったキーや、ローマ字でまだかなにならないキーは、判定のあとで controller の値を判定済みの入力に戻す（Swift 版の `currentText` と同じ）。変換中は戻さない（変換が取り消されるため）。
 - **補助を切る**：`autocorrect: false`、`enableSuggestions: false`、`smartDashesType`・`smartQuotesType` を無効、`textCapitalization: none`。貼り付け・ドロップは、メニューを出さず、`contentInsertionConfiguration` なしで、1回で2文字以上増えた入力を受け付けない形で防ぐ。
-- **キー**：Esc でやり直し、Return で結果画面のもう一度・Handwriting の判定（`Shortcuts`/`CallbackShortcuts`）。ハードウェアキーボードのある iPad・Android タブレットで使う。
+- **キー**：Esc でやり直し、Return で結果画面のもう一度・Handwriting の判定。ハードウェアキーボードのある iPad・Android タブレットで使う。変換中の Esc・Return は IME に渡す（`Focus(onKeyEvent)` で `ignored` を返す。`CallbackShortcuts` は変換中もキーを取ってしまうので使わない）。
 - **Android の注意**：Gboard などは、英字でも単語の候補のために文字を「変換中」にしたまま持つことがある。そのままでは英語のリストで判定がいつまでも始まらない。`enableSuggestions: false` と `TextInputType` の組み合わせで変換中にならないかを、最初に実機かエミュレーターで確かめる。だめなら、かなを含まないリストだけ `keyboardType` を英数字向けに変える（上の「決めたこと」）。変換中の文字を判定に入れる、`TextField` を使わない自前の受け口を作る、といった手は取らない。それでもだめなら止めて本人と相談する。**この確かめは実装の最初の段階で行い、結果をこの設計書に書き足す。**
+
+### 計画1で決まった `PracticeField` の約束（計画2はこの形で使う）
+
+- `onCommit(String committed)` は、判定したあとの判定済みの入力をその場で返す。欄は同じ処理の中でその値に戻す（次のフレームを待たない。1フレームに2回の更新が来てもキーを落とさない）。
+- 貼り付けの判断は、直前の欄の文字列から1回の更新で2文字以上増え、その前が変換中でなかったとき（`gate` の `wasComposing`）。
+- 親が `judged` を変えたとき（やり直し・リストの切り替え・飛ばす）は、変換中でも欄を戻し、変換を取り消す。
+- Return は欄からフォーカスを外さない。画面キーボードの Return（`onSubmitted`）でも、変換中でなければ `onReturn` を呼ぶ。
+- 残っている課題：ハードウェアの Return を2回受け取らないための 100 ms の待ちは仮のもので、計画2で受け取る経路を1つにまとめる。判定済みの入力が変わらないまま単語だけが変わる場合（最初の文字の変換中に飛ばす）は、計画2で単語ごとの区別を足す。
+
+### 確かめた結果（2026-11-29）
+
+iOS は iPad Pro 13-inch (M5) のシミュレーター（iOS 27.2）で、Flutter 3.47.9 の debug ビルドを使った。
+
+| 確かめること | iOS 画面キーボード | iOS ハードウェアキーボード | Android Gboard | Android ハードウェアキーボード |
+|---|---|---|---|---|
+| 英語リスト：1文字ごとに判定が進む | OK | OK | 未 | 未 |
+| 英語リスト：間違いがミスに数えられる（間違えた文字は消して打ち直す） | OK | OK | 未 | 未 |
+| 日本語リスト（日本語入力）：変換中は判定せず、確定で進む | OK | OK | 未 | 未 |
+| かなリスト（ローマ字）：`shi`・`si` で「し」、途中のキーは欄に入らない | OK | OK | 未 | 未 |
+| Esc でやり直し（変換中は変換の取り消し） | — | OK | — | 未 |
+| 変換中の Return は変換の確定になり、アプリには届かない | — | OK | — | 未 |
+| 貼り付けできない | OK | OK | 未 | 未 |
+
+- iOS のバンドル ID は iPad 版（SwiftUI）と分け、`io.github.sparklingstadt.typle.flutter` にした。同じ ID だと同じ端末に両方を入れられず、シミュレーターでは iPad 版の画面の状態を引き継いで Flutter の画面が立ち上がらなかった。
 
 ## Handwriting
 
