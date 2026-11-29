@@ -90,7 +90,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String dashboardWeekAccuracy(int p0) {
-    return 'Average accuracy (last $p0)';
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: 'Average accuracy (last $p0)',
+      one: 'Accuracy (latest run)',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -116,7 +122,7 @@ class AppLocalizationsEn extends AppLocalizations {
       p0,
       locale: localeName,
       other: '$p0 runs',
-      one: '1 run',
+      one: '$p0 run',
     );
     return '$_temp0';
   }
@@ -204,7 +210,7 @@ class AppLocalizationsEn extends AppLocalizations {
       p0,
       locale: localeName,
       other: '$p0 words',
-      one: '1 word',
+      one: '$p0 word',
     );
     return '$_temp0';
   }
@@ -225,10 +231,10 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       p0,
       locale: localeName,
-      other: '$p0 days',
-      one: '1 day',
+      other: 'Not practiced for $p0 days',
+      one: 'Not practiced for $p0 day',
     );
-    return 'Not practiced for $_temp0';
+    return '$_temp0';
   }
 
   @override
@@ -236,10 +242,10 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       p0,
       locale: localeName,
-      other: '$p0 runs',
-      one: '1 run',
+      other: 'Accuracy over last $p0 runs: $p1%',
+      one: 'Latest accuracy $p1%',
     );
-    return 'Accuracy over last $_temp0: $p1%';
+    return '$_temp0';
   }
 
   @override
@@ -257,10 +263,10 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       p0,
       locale: localeName,
-      other: '$p0 runs',
-      one: '1 run',
+      other: '$p0 runs · Last practiced $p1',
+      one: '$p0 run · Last practiced $p1',
     );
-    return '$_temp0 · Last practiced $p1';
+    return '$_temp0';
   }
 
   @override
@@ -315,10 +321,10 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       p0,
       locale: localeName,
-      other: '$p0 times',
-      one: '1 time',
+      other: 'Practised $p0 times · last $p1',
+      one: 'Practised $p0 time · last $p1',
     );
-    return 'Practised $_temp0 · last $p1';
+    return '$_temp0';
   }
 
   @override
@@ -333,7 +339,7 @@ class AppLocalizationsEn extends AppLocalizations {
       p0,
       locale: localeName,
       other: '$p0 devices',
-      one: '1 device',
+      one: '$p0 device',
     );
     return '$_temp0';
   }
@@ -388,10 +394,12 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       p0,
       locale: localeName,
-      other: '$p0 records',
-      one: '1 record',
+      other:
+          'The $p0 records practised on this device will not be deleted and will keep the device name used at the time.',
+      one:
+          'The $p0 record practised on this device will not be deleted and will keep the device name used at the time.',
     );
-    return 'The $_temp0 practised on this device will not be deleted and will keep the device name used at the time.';
+    return '$_temp0';
   }
 
   @override
@@ -559,10 +567,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navLinksRankings => 'Best records';
 
   @override
-  String get navLinksEdit => 'Word lists';
+  String get navLinksEdit => 'Word packs';
 
   @override
-  String get navLinksCreate => 'Create a list';
+  String get navLinksCreate => 'Create a pack';
 
   @override
   String get navLinksGeneral => 'General';
@@ -590,7 +598,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get practiceEmpty =>
-      'There are no words yet. Create a word list to get started.';
+      'No packs yet. Follow an official pack or create a new one.';
 
   @override
   String get practiceStatsLabel => 'Current run';
@@ -618,23 +626,20 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       p1,
       locale: localeName,
-      other: '$p1 words',
-      one: '1 word',
+      other: '$p0 / $p1 words',
+      one: '$p0 / $p1 word',
     );
-    return '$p0 / $_temp0';
+    return '$_temp0';
   }
 
   @override
   String practiceFeedbackMismatch(int p0) {
-    return 'Doesn’t match from character $p0. Press Backspace to fix it.';
+    return 'Character $p0 doesn’t match. Type the correct character.';
   }
 
   @override
   String get practiceFeedbackComposing =>
       'Text you are still composing is checked once you confirm it';
-
-  @override
-  String get practiceFeedbackBackspace => 'Delete one character';
 
   @override
   String get practiceFeedbackRestart => 'Start over';
@@ -650,7 +655,7 @@ class AppLocalizationsEn extends AppLocalizations {
       p0,
       locale: localeName,
       other: '$p0 words',
-      one: '1 word',
+      one: '$p0 word',
     );
     return '$_temp0';
   }
@@ -697,7 +702,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get practiceAsideLists => 'Word lists';
 
   @override
-  String get practiceAsideCreate => 'Create';
+  String get practiceAsideCreate => 'New pack';
 
   @override
   String get practiceAsideAllLists => 'Choose from all lists';
@@ -713,10 +718,12 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       p0,
       locale: localeName,
-      other: '$p0 words',
-      one: '1 word',
+      other:
+          'Highest accuracy first, then fastest · runs at the current $p0 words',
+      one:
+          'Highest accuracy first, then fastest · runs at the current $p0 word',
     );
-    return 'Highest accuracy first, then fastest · runs at the current $_temp0';
+    return '$_temp0';
   }
 
   @override
@@ -793,7 +800,7 @@ class AppLocalizationsEn extends AppLocalizations {
       p0,
       locale: localeName,
       other: '$p0 mistakes',
-      one: '1 mistake',
+      one: '$p0 mistake',
     );
     return '$_temp0';
   }
@@ -810,21 +817,7 @@ class AppLocalizationsEn extends AppLocalizations {
       p0,
       locale: localeName,
       other: '$p0 characters',
-      one: '1 character',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get practiceResultWords => 'Words';
-
-  @override
-  String practiceResultWordUnit(int p0) {
-    String _temp0 = intl.Intl.pluralLogic(
-      p0,
-      locale: localeName,
-      other: 'words',
-      one: 'word',
+      one: '$p0 character',
     );
     return '$_temp0';
   }
@@ -834,10 +827,10 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       p0,
       locale: localeName,
-      other: '$p0 words',
-      one: '1 word',
+      other: 'First record at the current $p0 words',
+      one: 'First record at the current $p0 word',
     );
-    return 'First record at the current $_temp0';
+    return '$_temp0';
   }
 
   @override
@@ -902,10 +895,10 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       p0,
       locale: localeName,
-      other: '$p0 words',
-      one: '1 word',
+      other: '$p0 words · best $p1 s',
+      one: '$p0 word · best $p1 s',
     );
-    return '$_temp0 · best $p1 s';
+    return '$_temp0';
   }
 
   @override
@@ -913,10 +906,10 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       p0,
       locale: localeName,
-      other: '$p0 words',
-      one: '1 word',
+      other: '$p0 words · no records',
+      one: '$p0 word · no records',
     );
-    return '$_temp0 · no records';
+    return '$_temp0';
   }
 
   @override
@@ -951,10 +944,12 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       p0,
       locale: localeName,
-      other: '$p0 words',
-      one: '1 word',
+      other:
+          'There are no records at the current $p0 words, so all records are compared.',
+      one:
+          'There are no records at the current $p0 word, so all records are compared.',
     );
-    return 'There are no records at the current $_temp0, so all records are compared.';
+    return '$_temp0';
   }
 
   @override
@@ -976,7 +971,7 @@ class AppLocalizationsEn extends AppLocalizations {
       p0,
       locale: localeName,
       other: '$p0 words',
-      one: '1 word',
+      one: '$p0 word',
     );
     return '$_temp0';
   }
@@ -995,7 +990,7 @@ class AppLocalizationsEn extends AppLocalizations {
       p0,
       locale: localeName,
       other: '$p0 runs',
-      one: '1 run',
+      one: '$p0 run',
     );
     return '$_temp0';
   }
@@ -1023,7 +1018,7 @@ class AppLocalizationsEn extends AppLocalizations {
       p0,
       locale: localeName,
       other: '$p0 words',
-      one: '1 word',
+      one: '$p0 word',
     );
     return '$_temp0';
   }
@@ -1034,7 +1029,7 @@ class AppLocalizationsEn extends AppLocalizations {
       p0,
       locale: localeName,
       other: '$p0 records',
-      one: '1 record',
+      one: '$p0 record',
     );
     return '$_temp0';
   }
@@ -1067,7 +1062,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String rankingsDetailStatsRecentAverage(int p0) {
-    return 'Average of last $p0';
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: 'Average of last $p0',
+      one: 'Latest run',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1086,10 +1087,10 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       p0,
       locale: localeName,
-      other: '$p0 runs',
-      one: '1 run',
+      other: 'Last $p0 runs',
+      one: 'Latest run',
     );
-    return 'Last $_temp0';
+    return '$_temp0';
   }
 
   @override
@@ -1111,10 +1112,10 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       p0,
       locale: localeName,
-      other: '$p0 words',
-      one: '1 word',
+      other: 'At the current $p0 words',
+      one: 'At the current $p0 word',
     );
-    return 'At the current $_temp0';
+    return '$_temp0';
   }
 
   @override
@@ -1125,10 +1126,10 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       p0,
       locale: localeName,
-      other: '$p0 runs',
-      one: '1 run',
+      other: 'last $p0 runs',
+      one: 'latest run',
     );
-    return 'last $_temp0';
+    return '$_temp0';
   }
 
   @override
@@ -1196,7 +1197,7 @@ class AppLocalizationsEn extends AppLocalizations {
       p0,
       locale: localeName,
       other: '$p0 records',
-      one: '1 record',
+      one: '$p0 record',
     );
     return '$_temp0';
   }
@@ -1248,10 +1249,10 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       p0,
       locale: localeName,
-      other: '$p0 runs',
-      one: '1 run',
+      other: '$p0 runs · $p1',
+      one: '$p0 run · $p1',
     );
-    return '$_temp0 · $p1';
+    return '$_temp0';
   }
 
   @override
@@ -1270,7 +1271,7 @@ class AppLocalizationsEn extends AppLocalizations {
       p0,
       locale: localeName,
       other: '$p0 words',
-      one: '1 word',
+      one: '$p0 word',
     );
     return '$_temp0';
   }
@@ -1347,11 +1348,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLanguagesEn => 'English';
 
   @override
-  String get wordListsPageTitle => 'Word lists';
+  String get wordListsPageTitle => 'Word packs';
 
   @override
   String get wordListsPageDescription =>
-      'Create and edit the word lists you practice with. Export a list as CSV to import it on another device or account.';
+      'Create and edit the word packs you practice with. Export a list as CSV to import it on another device or account.';
 
   @override
   String get wordListsPageNotFound =>
@@ -1368,10 +1369,10 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       p0,
       locale: localeName,
-      other: '$p0 words',
-      one: '1 word',
+      other: '$p0 words · $p1',
+      one: '$p0 word · $p1',
     );
-    return '$_temp0 · $p1';
+    return '$_temp0';
   }
 
   @override
@@ -1385,13 +1386,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get wordListsManagerHeading => 'Saved lists';
+  String get wordListsManagerHeading => 'Saved packs';
 
   @override
-  String get wordListsManagerCreate => 'Create a new list';
+  String get wordListsManagerCreate => 'Create a new pack';
 
   @override
-  String get wordListsManagerSearch => 'Search by list name or word';
+  String get wordListsManagerSearch =>
+      'Search by pack name, list name, category, tag or word';
 
   @override
   String wordListsManagerCountFiltered(int p0, int p1) {
@@ -1404,14 +1406,14 @@ class AppLocalizationsEn extends AppLocalizations {
       p0,
       locale: localeName,
       other: '$p0 lists',
-      one: '1 list',
+      one: '$p0 list',
     );
     return '$_temp0';
   }
 
   @override
   String wordListsManagerNoMatch(String p0) {
-    return 'No lists match “$p0”. Searches list names and words.';
+    return 'No packs match “$p0”. Searches pack names, list names, categories, tags and words.';
   }
 
   @override
@@ -1450,7 +1452,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wordListsEmptyDescription =>
-      'Add the words you want to practice and the text to type as the answer. You can also import them from a CSV or TSV file.';
+      'Add the words you want to practice and the text to type as the answer. You can also import them from a CSV file.';
 
   @override
   String get wordListsRowSeparator => ', ';
@@ -1466,7 +1468,7 @@ class AppLocalizationsEn extends AppLocalizations {
       p0,
       locale: localeName,
       other: '$p0 words',
-      one: '1 word',
+      one: '$p0 word',
     );
     return '$_temp0';
   }
@@ -1479,10 +1481,10 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       p0,
       locale: localeName,
-      other: '$p0 times',
-      one: '1 time',
+      other: 'Practiced $p0 times · Last: $p1',
+      one: 'Practiced $p0 time · Last: $p1',
     );
-    return 'Practiced $_temp0 · Last: $p1';
+    return '$_temp0';
   }
 
   @override
@@ -1494,9 +1496,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wordListsRowEdit => 'Edit';
 
   @override
-  String get wordListsRowOfficial => 'Official';
-
-  @override
   String wordListsRowEditList(String p0) {
     return 'Edit $p0';
   }
@@ -1505,9 +1504,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String wordListsRowMoreFor(String p0) {
     return 'More actions for $p0';
   }
-
-  @override
-  String get wordListsRowPracticeThis => 'Practice this list';
 
   @override
   String get wordListsRowRankings => 'View best records';
@@ -1530,7 +1526,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get wordListsEditorBack => 'Word lists';
+  String get wordListsEditorBack => 'Word packs';
 
   @override
   String get wordListsEditorDescription =>
@@ -1648,7 +1644,7 @@ class AppLocalizationsEn extends AppLocalizations {
       p0,
       locale: localeName,
       other: 'There are $p0 errors',
-      one: 'There is 1 error',
+      one: 'There is $p0 error',
     );
     return '$_temp0';
   }
@@ -1664,10 +1660,10 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       p0,
       locale: localeName,
-      other: '$p0 words',
-      one: '1 word',
+      other: '· $p0 words',
+      one: '· $p0 word',
     );
-    return '· $_temp0';
+    return '$_temp0';
   }
 
   @override
@@ -1708,10 +1704,10 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       p0,
       locale: localeName,
-      other: '$p0 words',
-      one: '1 word',
+      other: 'Add $p0 words',
+      one: 'Add $p0 word',
     );
-    return 'Add $_temp0';
+    return '$_temp0';
   }
 
   @override
@@ -1719,10 +1715,10 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       p0,
       locale: localeName,
-      other: '$p0 words',
-      one: '1 word',
+      other: 'Replace with $p0 words',
+      one: 'Replace with $p0 word',
     );
-    return 'Replace with $_temp0';
+    return '$_temp0';
   }
 
   @override
@@ -1730,57 +1726,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not load or save your data.';
 
   @override
-  String get errorsInvalidServerData => 'The server returned invalid data.';
-
-  @override
-  String get errorsLoginRequired => 'Please sign in.';
-
-  @override
-  String get errorsDatabaseUnavailable =>
-      'Cannot connect to the database. Please try again in a moment.';
-
-  @override
-  String get errorsForbiddenRequest => 'This request is not allowed.';
-
-  @override
-  String get errorsEmptyRequest => 'No data was sent.';
-
-  @override
-  String get errorsWorkspaceTooLarge => 'Saved data must be 1 MB or less.';
-
-  @override
-  String get errorsLoginAccountChanged =>
-      'The signed-in account has changed. Please reopen this page.';
-
-  @override
   String get errorsInvalidWorkspace =>
       'Please check the format and size of the saved data.';
-
-  @override
-  String get errorsConflict =>
-      'This data was updated on another screen. Load the latest data and try again.';
-
-  @override
-  String get errorsWorkspaceSaveFailed =>
-      'Could not save. Your input is kept, so you can try again.';
-
-  @override
-  String get errorsGuestReadFailed =>
-      'Cannot read the data saved in this browser. The original data has not been changed.';
 
   @override
   String get errorsGuestQuotaExceeded =>
       'This exceeds the amount of data that can be saved. Please tidy up your word lists or records.';
 
   @override
-  String get errorsGuestWriteFailed =>
-      'Cannot save to this browser. Check the free space and storage settings, then try again.';
-
-  @override
   String get errorsLoadFailed => 'Failed to load.';
-
-  @override
-  String get errorsSaveFailed => 'Failed to save. Please try again.';
 
   @override
   String get errorsListNameRequired => 'Enter a name for the word list.';
@@ -1810,7 +1764,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorsPackFollowed =>
-      'Lists of official packs cannot be edited or deleted. Copy the list to edit it as your own.';
+      'Official packs cannot be edited. Copy the pack to edit it as your own.';
+
+  @override
+  String errorsFollowLimit(String max) {
+    return 'You can follow up to $max official packs.';
+  }
+
+  @override
+  String get errorsPackNameRequired => 'Enter a pack name.';
+
+  @override
+  String get errorsPackNameDuplicate =>
+      'A pack with the same name already exists.';
+
+  @override
+  String get errorsPackListsRequired =>
+      'Choose at least one word list for the pack.';
+
+  @override
+  String get errorsPackDeleted => 'This pack has been deleted.';
+
+  @override
+  String get errorsLevelsConflict =>
+      'This pack already has a list with the same difficulty (or, for a list without one, the same name).';
+
+  @override
+  String get errorsTooManyLevels => 'A list can have only one difficulty.';
+
+  @override
+  String get errorsPackFileUnreadable =>
+      'This file could not be read as a word pack.';
+
+  @override
+  String get errorsInvalidPackFile =>
+      'This file has an item that is over the limit for saving.';
 
   @override
   String errorsListLimit(String max) {
@@ -2215,38 +2203,1006 @@ class AppLocalizationsEn extends AppLocalizations {
   String get interestsNameCloud => 'Cloud';
 
   @override
-  String get settingsPacksHeading => 'Official packs';
-
-  @override
-  String get settingsPacksDescription =>
-      'Choose interests to add the lists of entry official packs to your word lists (the getting-started tour).';
-
-  @override
-  String get settingsPacksOpen => 'Add official packs by interest';
-
-  @override
-  String get settingsRomajiHeading => 'Japanese romaji input';
-
-  @override
-  String get settingsRomajiDescription =>
-      'Words to be typed in kana can be typed in romaji with the Japanese input method turned off. Every common spelling counts, such as shi or si for し and sha or sya for しゃ. Kana committed through the Japanese input method count too. During practice an example in romaji appears under the field.';
-
-  @override
-  String get settingsRomajiKana => 'Kana';
-
-  @override
-  String get settingsRomajiKeys => 'Keys to type';
-
-  @override
-  String get settingsRomajiSyllabicN =>
-      'ん: a single n is enough before a consonant other than n and y (かんじ → kanji).';
-
-  @override
-  String get settingsRomajiSmallTsu =>
-      'っ: you can also double the consonant of the next kana (きって → kitte, まっちゃ → maccha).';
-
-  @override
   String get practiceWordRomaji => 'Romaji';
+
+  @override
+  String get navLinksInput => 'Input';
+
+  @override
+  String get inputTitle => 'Input';
+
+  @override
+  String get inputDescription => 'Settings for how you type during practice.';
+
+  @override
+  String get inputNote => 'This setting is saved in this app.';
+
+  @override
+  String get inputSimpleSpecialHeading => 'Simple special-character input';
+
+  @override
+  String get inputSimpleSpecialDescription =>
+      'Lets you type letters with accents, tildes and other marks — like í, ó, ñ and č in Czech or Spanish — with the plain letter (i, o, n, c). Typing the marked letter itself is still correct. Russian Cyrillic letters also accept Latin input, for example привет → privet, школа → shkola and я → ya. Direct Cyrillic input is still correct.';
+
+  @override
+  String get inputSimpleSpecialLabel => 'Use simple special-character input';
+
+  @override
+  String get inputSimpleSpecialHint =>
+      'When on, you can type á → a, č → c, ш → sh and я → ya.';
+
+  @override
+  String get inputIgnoreCaseHeading => 'Ignore upper and lower case';
+
+  @override
+  String get inputIgnoreCaseDescription =>
+      'Treats upper and lower case, such as A and a, as the same letter. Typing with or without Shift is correct either way.';
+
+  @override
+  String get inputIgnoreCaseLabel => 'Ignore upper and lower case';
+
+  @override
+  String get inputIgnoreCaseHint =>
+      'When on, capitals such as A and É count as correct when you type a and é (and the other way round).';
+
+  @override
+  String get inputSimpleTableHeading => 'Simple input reference';
+
+  @override
+  String get inputSimpleTableDescription =>
+      'The keys you can type instead of each letter when simple special-character input is on.';
+
+  @override
+  String get inputSimpleTableLatin => 'Latin letters with marks';
+
+  @override
+  String get inputSimpleTableOther => 'Other symbols';
+
+  @override
+  String get inputSimpleTableCyrillic => 'Cyrillic (Russian)';
+
+  @override
+  String get inputSimpleTableLetter => 'Letter';
+
+  @override
+  String get inputSimpleTableKey => 'Type';
+
+  @override
+  String get inputSimpleTableCapitals =>
+      'Capitals work the same way (Á → A, Ш → Sh or SH).';
+
+  @override
+  String get inputRomajiHeading => 'Romaji input for Japanese';
+
+  @override
+  String get inputRomajiDescription =>
+      'Words written in kana can be typed in romaji with the Japanese input method turned off. Every common spelling is accepted, such as shi or si for し and sha or sya for しゃ. Kana committed through a Japanese input method are accepted too. A romaji spelling is shown under the field while you practise.';
+
+  @override
+  String get inputRomajiKana => 'Kana';
+
+  @override
+  String get inputRomajiKeys => 'Keys';
+
+  @override
+  String get inputRomajiSyllabicN =>
+      'Before a consonant other than n and y, a single n is enough (かんじ → kanji).';
+
+  @override
+  String get inputRomajiSmallTsu =>
+      'You can also double the consonant of the next kana (きって → kitte, まっちゃ → maccha).';
+
+  @override
+  String get practiceWordSimpleKeys => 'Simple input';
+
+  @override
+  String get practiceWordSimpleKeysAll => 'Full table';
+
+  @override
+  String get practiceRecallToggle => 'Type from memory';
+
+  @override
+  String get practiceRecallReveal => 'Show answer';
+
+  @override
+  String get practiceRecallNoHint => 'No hint available';
+
+  @override
+  String get practiceRecallResultHeading => 'Typed from memory';
+
+  @override
+  String get practiceResultReviewNote =>
+      'Reviews of missed words are not recorded.';
+
+  @override
+  String get practiceResultReviewNoteWeak =>
+      'This review is not recorded. Words you typed without a mistake are no longer weak words.';
+
+  @override
+  String practiceResultReviewing(int p0) {
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: 'Reviewing $p0 missed words (not recorded)',
+      one: 'Reviewing $p0 missed word (not recorded)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String practiceResultReviewingWeak(int p0) {
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: 'Reviewing $p0 weak words (not recorded)',
+      one: 'Reviewing $p0 weak word (not recorded)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get practiceResultMissedTile => 'Missed words';
+
+  @override
+  String practiceResultMissedOf(int p0) {
+    return '/ $p0';
+  }
+
+  @override
+  String get practiceResultMissedTitle => 'Missed words';
+
+  @override
+  String get practiceResultMissedNone => 'No missed words.';
+
+  @override
+  String practiceResultMissedTyped(int p0, String p1) {
+    return 'Typed $p1 at character $p0';
+  }
+
+  @override
+  String practiceResultMissedWrote(String p0) {
+    return 'Wrote “$p0”';
+  }
+
+  @override
+  String get practiceResultMissedRevealed => 'Answer revealed';
+
+  @override
+  String get practiceResultMissedSkipped => 'Skipped';
+
+  @override
+  String get practiceResultMissedSpace => 'Space';
+
+  @override
+  String practiceResultMissedCount(int p0) {
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 times',
+      one: '$p0 time',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String practiceResultMissedReview(int p0) {
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: 'Practice the $p0 missed words',
+      one: 'Practice the $p0 missed word',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dashboardWeakTitle => 'Weak words';
+
+  @override
+  String dashboardWeakDescription(int p0) {
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other:
+          'For each list, the words missed in its last $p0 runs (not counting Handwriting), most often missed first. Words you type without a mistake when practising only the weak words leave this list.',
+      one: 'For each list, the words missed in its last run (not counting Handwriting), most often missed first. Words you type without a mistake when practising only the weak words leave this list.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dashboardWeakNone =>
+      'No weak words yet. Words you miss in practice show up here.';
+
+  @override
+  String dashboardWeakWordsOf(String p0) {
+    return 'Weak words of $p0';
+  }
+
+  @override
+  String dashboardWeakRuns(int p0) {
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 runs',
+      one: '$p0 run',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashboardWeakMore(int p0) {
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 more words',
+      one: '$p0 more word',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashboardWeakPractice(int p0) {
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: 'Practice the $p0 weak words',
+      one: 'Practice the $p0 weak word',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashboardWeakPracticeList(String p0, int p1) {
+    String _temp0 = intl.Intl.pluralLogic(
+      p1,
+      locale: localeName,
+      other: 'Practice the $p1 weak words of $p0',
+      one: 'Practice the $p1 weak word of $p0',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commonDeleteDeleting => 'Deleting…';
+
+  @override
+  String commonDeleteDescription(String description) {
+    return '$description This cannot be undone.';
+  }
+
+  @override
+  String get commonFormSaving => 'Saving…';
+
+  @override
+  String get interestsDescription =>
+      'Follow the official packs that fit your interests. The official pack list also shows them first.';
+
+  @override
+  String get interestsTitle => 'Interests';
+
+  @override
+  String get wordListsCatalogBack => 'Back to packs';
+
+  @override
+  String get wordListsCatalogChangeInterests => 'Change interests';
+
+  @override
+  String get wordListsCatalogDescription =>
+      'Ready-made packs. Follow one to use the official content as it is; it stays up to date. You cannot edit it, but you can duplicate it to make your own pack.';
+
+  @override
+  String get wordListsCatalogFollow => 'Follow';
+
+  @override
+  String wordListsCatalogFollowPack(String p0) {
+    return 'Follow $p0';
+  }
+
+  @override
+  String wordListsCatalogFollowed(String p0) {
+    return 'Followed “$p0”.';
+  }
+
+  @override
+  String get wordListsCatalogFollowing => 'Following';
+
+  @override
+  String wordListsCatalogFull(int p0) {
+    return 'You can follow up to $p0 official packs. Unfollow packs you no longer use.';
+  }
+
+  @override
+  String get wordListsCatalogMatching => 'Packs matching your interests';
+
+  @override
+  String get wordListsCatalogNoMatching => 'No packs match your interests yet';
+
+  @override
+  String get wordListsCatalogOpen => 'Open';
+
+  @override
+  String get wordListsCatalogOthers => 'Other packs';
+
+  @override
+  String get wordListsCatalogTitle => 'Official packs';
+
+  @override
+  String wordListsCatalogUnfollowPack(String p0) {
+    return 'Unfollow $p0';
+  }
+
+  @override
+  String get wordListsDeleteExport => 'Export CSV';
+
+  @override
+  String get wordListsDeleteExportHint =>
+      'You can keep the words by exporting them as CSV (practice history is not included).';
+
+  @override
+  String wordListsDeleteLastInPack(String p0) {
+    return 'The pack “$p0” will be deleted too.';
+  }
+
+  @override
+  String get wordListsDeleteNoRecords => 'No practice history';
+
+  @override
+  String wordListsDeletePackDescription(int p0, int p1) {
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 lists',
+      one: '$p0 list',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      p1,
+      locale: localeName,
+      other: '$p1 practice records',
+      one: '$p1 practice record',
+    );
+    return 'This also deletes $_temp0 and $_temp1.';
+  }
+
+  @override
+  String wordListsDeletePackTitle(String p0) {
+    return 'Delete “$p0”?';
+  }
+
+  @override
+  String wordListsDeleteRecords(int p0, String p1) {
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 practice records',
+      one: '$p0 practice record',
+    );
+    return '$_temp0 (last: $p1)';
+  }
+
+  @override
+  String wordListsDeleteWordCount(int p0) {
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 words',
+      one: '$p0 word',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wordListsEditorAddTag => 'Choose or create tags';
+
+  @override
+  String wordListsEditorAddingTo(String p0) {
+    return 'The list will be added to the pack “$p0”.';
+  }
+
+  @override
+  String get wordListsEditorCategory => 'Category (optional)';
+
+  @override
+  String get wordListsEditorCategoryHelp =>
+      'Choose one of the categories in use, or type to create one. Lists can be narrowed down by it.';
+
+  @override
+  String get wordListsEditorCategoryPlaceholder => 'Programming, Languages…';
+
+  @override
+  String get wordListsEditorChooseCategory => 'Choose a category';
+
+  @override
+  String get wordListsEditorClearCategory => 'Remove the category';
+
+  @override
+  String get wordListsEditorLevelPlaceholder => 'e.g. Beginner';
+
+  @override
+  String get wordListsEditorLevels => 'Difficulty (optional)';
+
+  @override
+  String get wordListsEditorLevelsHelp =>
+      'Used to choose among the lists of a pack on the practice screen, such as Beginner.';
+
+  @override
+  String get wordListsEditorNewPack => 'New pack (named after the list)';
+
+  @override
+  String get wordListsEditorPack => 'Pack';
+
+  @override
+  String get wordListsEditorPackHelp =>
+      'The pack this list belongs to. Choosing another pack moves the list there.';
+
+  @override
+  String wordListsEditorPackWillBeDeleted(String p0) {
+    return 'The pack “$p0” will be deleted.';
+  }
+
+  @override
+  String wordListsEditorRemoveTag(String p0) {
+    return 'Remove tag “$p0”';
+  }
+
+  @override
+  String get wordListsEditorTagList => 'Tags on this pack';
+
+  @override
+  String get wordListsEditorTagPlaceholder => 'Kotlin, PostgreSQL…';
+
+  @override
+  String get wordListsEditorTags => 'Tags (optional)';
+
+  @override
+  String wordListsEditorTagsFull(int p0) {
+    return 'Up to $p0 tags';
+  }
+
+  @override
+  String wordListsEditorTagsHelp(int p0) {
+    return 'Choose tags in use, or type to create them (up to $p0). Searches look at tags too.';
+  }
+
+  @override
+  String get wordListsEmptyCatalogLink => 'Follow an official pack';
+
+  @override
+  String get wordListsEmptyPackDescription =>
+      'No packs yet. Follow an official pack or create a new one.';
+
+  @override
+  String get wordListsEmptyPackTitle => 'No word packs yet';
+
+  @override
+  String get wordListsFilterAllCategories => 'All categories';
+
+  @override
+  String get wordListsFilterAllTags => 'All tags';
+
+  @override
+  String get wordListsFilterCategory => 'Filter by category';
+
+  @override
+  String wordListsFilterCategoryCurrent(String p0) {
+    return 'Category: $p0';
+  }
+
+  @override
+  String get wordListsFilterClear => 'Clear filters';
+
+  @override
+  String get wordListsFilterClearAll => 'Clear search and filters';
+
+  @override
+  String get wordListsFilterClearTags => 'Clear tags';
+
+  @override
+  String get wordListsFilterNoCategory => 'No category';
+
+  @override
+  String get wordListsFilterNoMatch => 'No packs match these filters.';
+
+  @override
+  String wordListsFilterOption(String p0, int p1) {
+    return '$p0 ($p1)';
+  }
+
+  @override
+  String get wordListsFilterSeparator => ', ';
+
+  @override
+  String wordListsFilterTagsCurrent(String p0) {
+    return 'Tags: $p0';
+  }
+
+  @override
+  String get wordListsFilterTagsHint => 'Packs with every chosen tag';
+
+  @override
+  String get wordListsFollowBadge => 'Official';
+
+  @override
+  String get wordListsFollowConfirm => 'Unfollow';
+
+  @override
+  String get wordListsFollowConfirming => 'Unfollowing…';
+
+  @override
+  String wordListsFollowDescription(String p0) {
+    return 'Unfollow “$p0”. The records of this pack will be deleted too.';
+  }
+
+  @override
+  String wordListsFollowDone(String p0) {
+    return 'Unfollowed “$p0”.';
+  }
+
+  @override
+  String wordListsFollowTitle(String p0) {
+    return 'Unfollow “$p0”?';
+  }
+
+  @override
+  String get wordListsFollowUnfollow => 'Unfollow';
+
+  @override
+  String get wordListsImportReadFailed => 'Could not read the file.';
+
+  @override
+  String get wordListsLabelsCategory => 'Category';
+
+  @override
+  String get wordListsLabelsTag => 'Tag';
+
+  @override
+  String get wordListsManagerClearSearch => 'Clear search';
+
+  @override
+  String get wordListsManagerCreateList => 'Create a word list';
+
+  @override
+  String get wordListsManagerCreatePack => 'New pack';
+
+  @override
+  String wordListsManagerFollowedCount(int p0, int p1) {
+    return 'Following $p0 / $p1 packs';
+  }
+
+  @override
+  String wordListsManagerFull(int p0) {
+    return 'You can save up to $p0 word lists of your own. Delete lists you no longer use to create new ones. Lists of followed packs are not counted.';
+  }
+
+  @override
+  String get wordListsManagerImportFile => 'Import from file';
+
+  @override
+  String wordListsManagerLimitTitle(int p0, int p1) {
+    return 'Up to $p0 lists of your own and $p1 followed official packs. Lists of followed packs do not count toward your own.';
+  }
+
+  @override
+  String wordListsManagerOwnCount(int p0, int p1) {
+    return 'Own $p0 / $p1';
+  }
+
+  @override
+  String wordListsOrderCurrent(String p0) {
+    return 'Sort: $p0';
+  }
+
+  @override
+  String get wordListsPackAddList => 'Add a list';
+
+  @override
+  String get wordListsPackCopy => 'Duplicate';
+
+  @override
+  String get wordListsPackDelete => 'Delete';
+
+  @override
+  String get wordListsPackEdit => 'Edit pack';
+
+  @override
+  String get wordListsPackExport => 'Export';
+
+  @override
+  String wordListsPackLists(int p0) {
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 lists',
+      one: '$p0 list',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wordListsPackListsOf(String p0) {
+    return 'Lists of $p0';
+  }
+
+  @override
+  String wordListsPackMoreFor(String p0) {
+    return 'Actions for pack $p0';
+  }
+
+  @override
+  String get wordListsPackPractice => 'Practice';
+
+  @override
+  String wordListsPackPracticed(int p0, int p1) {
+    return '$p0/$p1 practiced';
+  }
+
+  @override
+  String wordListsPackWordCount(int p0) {
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 words',
+      one: '$p0 word',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wordListsPackEditorChoose => 'Word lists';
+
+  @override
+  String get wordListsPackEditorChooseFilter => 'Filter word lists by name';
+
+  @override
+  String get wordListsPackEditorChooseHelp =>
+      'The lists you choose move from their current pack into this one. A pack left with no lists is deleted.';
+
+  @override
+  String wordListsPackEditorChosen(int p0) {
+    return '$p0 selected';
+  }
+
+  @override
+  String get wordListsPackEditorCreateDescription =>
+      'Enter the pack\'s details and choose the word lists it holds. You can add more lists later.';
+
+  @override
+  String get wordListsPackEditorCreateList => 'Create a word list';
+
+  @override
+  String get wordListsPackEditorCreateTitle => 'Create a pack';
+
+  @override
+  String wordListsPackEditorCreated(String p0) {
+    return 'Pack “$p0” created.';
+  }
+
+  @override
+  String get wordListsPackEditorDescriptionLabel => 'Description (optional)';
+
+  @override
+  String get wordListsPackEditorDescriptionPlaceholder =>
+      'What this pack contains';
+
+  @override
+  String wordListsPackEditorDrag(String p0) {
+    return 'Drag $p0 to reorder';
+  }
+
+  @override
+  String get wordListsPackEditorDragTitle => 'Drag to reorder';
+
+  @override
+  String get wordListsPackEditorEditDescription =>
+      'Change the pack\'s details and the order of its lists.';
+
+  @override
+  String get wordListsPackEditorEditTitle => 'Edit pack';
+
+  @override
+  String wordListsPackEditorInPack(String p0) {
+    return 'Pack “$p0”';
+  }
+
+  @override
+  String wordListsPackEditorLevels(String p0) {
+    return 'Difficulty: $p0';
+  }
+
+  @override
+  String wordListsPackEditorListActions(String p0) {
+    return 'Actions for $p0';
+  }
+
+  @override
+  String get wordListsPackEditorLists => 'Lists';
+
+  @override
+  String get wordListsPackEditorListsHelp =>
+      'Drag the handle, or use the “…” menu, to change the order.';
+
+  @override
+  String get wordListsPackEditorName => 'Pack name';
+
+  @override
+  String get wordListsPackEditorNameHelp =>
+      'Shown in the pack list and when choosing a pack to practice.';
+
+  @override
+  String get wordListsPackEditorNoLevels => 'No difficulty';
+
+  @override
+  String get wordListsPackEditorNoLists =>
+      'There are no word lists to put in a pack. Create a word list first.';
+
+  @override
+  String get wordListsPackEditorNoMatch => 'No word lists match.';
+
+  @override
+  String wordListsPackEditorUpdated(String p0) {
+    return 'Pack “$p0” updated.';
+  }
+
+  @override
+  String wordListsPackEditorWordCount(int p0) {
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 words',
+      one: '$p0 word',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wordListsPageCatalog => 'Official packs';
+
+  @override
+  String wordListsPagePackDeleted(String p0) {
+    return 'Pack “$p0” deleted.';
+  }
+
+  @override
+  String wordListsPageUpdated(String p0) {
+    return '“$p0” updated.';
+  }
+
+  @override
+  String get wordListsRowExamples => 'Example words:';
+
+  @override
+  String get wordListsRowMoreActions => 'More actions';
+
+  @override
+  String get wordListsRowPractice => 'Practice';
+
+  @override
+  String wordListsRowRecordCount(int p0) {
+    return '$p0';
+  }
+
+  @override
+  String get navLinksWords => 'Browse words';
+
+  @override
+  String get navLinksInterests => 'Interests';
+
+  @override
+  String commonPackList(String p0, String p1) {
+    return '$p0 › $p1';
+  }
+
+  @override
+  String get wordListsWordsTitle => 'Browse words';
+
+  @override
+  String get wordListsWordsDescription =>
+      'Choose a word list to see all its words, with the text to type and its note.';
+
+  @override
+  String get wordListsWordsLists => 'Word lists';
+
+  @override
+  String get wordListsWordsFilter => 'Filter by list name, category, or tag';
+
+  @override
+  String get wordListsWordsNoMatch => 'No lists match.';
+
+  @override
+  String get wordListsWordsCandidates => 'Word lists to choose from';
+
+  @override
+  String get wordListsWordsPickerTitle => 'Choose a word list';
+
+  @override
+  String get wordListsWordsPickerDescription =>
+      'The words of the list you choose are shown in a table.';
+
+  @override
+  String get wordListsWordsSwitch => 'Choose list';
+
+  @override
+  String wordListsWordsSwitchList(String p0) {
+    return 'Choose a word list (current: $p0)';
+  }
+
+  @override
+  String wordListsWordsWordCount(int p0) {
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 words',
+      one: '$p0 word',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wordListsWordsPractice => 'Practice';
+
+  @override
+  String wordListsWordsPracticeList(String p0) {
+    return 'Practice $p0';
+  }
+
+  @override
+  String get wordListsWordsEdit => 'Edit';
+
+  @override
+  String wordListsWordsEditList(String p0) {
+    return 'Edit $p0';
+  }
+
+  @override
+  String get wordListsWordsNumber => 'Number';
+
+  @override
+  String practiceOptionsSelected(String p0) {
+    return '$p0, selected';
+  }
+
+  @override
+  String practiceOptionsSelect(String p0) {
+    return 'Select $p0';
+  }
+
+  @override
+  String practiceOptionsGroupSelected(String p0, String p1) {
+    return '$p0 · $p1';
+  }
+
+  @override
+  String practiceOptionsGroupLists(int p0) {
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 lists · choose a level',
+      one: '$p0 list · choose a level',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String practiceOptionsGroupListsPlain(int p0) {
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 lists · choose a list',
+      one: '$p0 list · choose a list',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String practiceOptionsLevels(String p0) {
+    return 'Levels of $p0';
+  }
+
+  @override
+  String practiceOptionsListsOf(String p0) {
+    return 'Lists of $p0';
+  }
+
+  @override
+  String get practiceOptionsChooseLevel => 'Choose a difficulty.';
+
+  @override
+  String get practiceOptionsChooseList => 'Choose a list.';
+
+  @override
+  String get practiceOptionsMatch => 'Matches the search';
+
+  @override
+  String interestsChildrenLabel(String p0) {
+    return '$p0: details';
+  }
+
+  @override
+  String get interestsPacksTitle => 'Official packs for your interests';
+
+  @override
+  String get interestsPacksDescription =>
+      '“Add” follows the packs you switch on. Switching off a followed pack unfollows it. Check packs to follow or unfollow them all at once with the buttons below.';
+
+  @override
+  String get interestsPacksPick =>
+      'Choose interests to see the official packs that fit them here.';
+
+  @override
+  String get interestsPacksNone =>
+      'No official packs fit the interests you chose.';
+
+  @override
+  String get interestsPacksLists => 'Word lists';
+
+  @override
+  String get interestsPacksSeparator => ', ';
+
+  @override
+  String interestsPacksSwitch(String p0) {
+    return 'Follow $p0';
+  }
+
+  @override
+  String interestsPacksSelect(String p0) {
+    return 'Select $p0';
+  }
+
+  @override
+  String get interestsPacksSelectAll => 'Select all';
+
+  @override
+  String interestsPacksSelected(int p0) {
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 selected',
+      one: '$p0 selected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get interestsPacksFollowSelected => 'Follow selected';
+
+  @override
+  String get interestsPacksUnfollowSelected => 'Unfollow selected';
+
+  @override
+  String get interestsPacksAdd => 'Add';
+
+  @override
+  String get interestsPacksSaving => 'Saving…';
+
+  @override
+  String interestsPacksDoneFollowed(int p0) {
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: 'Followed $p0 packs. ',
+      one: 'Followed $p0 pack. ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String interestsPacksDoneUnfollowed(int p0) {
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: 'Unfollowed $p0 packs.',
+      one: 'Unfollowed $p0 pack.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get interestsPacksConfirmTitle => 'This includes unfollowing';
+
+  @override
+  String interestsPacksConfirmDescription(String p0) {
+    return '$p0 will be unfollowed. Their practice history will be deleted too.';
+  }
 
   @override
   String get settingsAppearanceHeading => 'Appearance';
@@ -2287,4 +3243,61 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorsWritingModelUnavailable =>
       'Couldn’t download the handwriting model. Check your network connection and free storage.';
+
+  @override
+  String get practiceFeedbackBackspace => 'Delete one character';
+
+  @override
+  String get practiceResultWords => 'Words';
+
+  @override
+  String practiceResultWordUnit(int p0) {
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: 'words',
+      one: 'word',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsPacksHeading => 'Official packs';
+
+  @override
+  String get settingsPacksDescription =>
+      'Choose interests to add the lists of entry official packs to your word lists (the getting-started tour).';
+
+  @override
+  String get settingsPacksOpen => 'Add official packs by interest';
+
+  @override
+  String get settingsRomajiHeading => 'Japanese romaji input';
+
+  @override
+  String get settingsRomajiDescription =>
+      'Words to be typed in kana can be typed in romaji with the Japanese input method turned off. Every common spelling counts, such as shi or si for し and sha or sya for しゃ. Kana committed through the Japanese input method count too. During practice an example in romaji appears under the field.';
+
+  @override
+  String get settingsRomajiKana => 'Kana';
+
+  @override
+  String get settingsRomajiKeys => 'Keys to type';
+
+  @override
+  String get settingsRomajiSyllabicN =>
+      'ん: a single n is enough before a consonant other than n and y (かんじ → kanji).';
+
+  @override
+  String get settingsRomajiSmallTsu =>
+      'っ: you can also double the consonant of the next kana (きって → kitte, まっちゃ → maccha).';
+
+  @override
+  String get wordListsRowOfficial => 'Official';
+
+  @override
+  String get wordListsRowPracticeThis => 'Practice this list';
+
+  @override
+  String get errorsSaveFailed => 'Failed to save. Please try again.';
 }

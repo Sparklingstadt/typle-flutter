@@ -219,7 +219,7 @@ void main() {
       'x',
     ], origin: const ListOrigin(listId: 'cat'));
     await _openEditor(tester, lists: [official]);
-    expect(find.textContaining('公式パックの単語リストは編集・削除できません'), findsOneWidget);
+    expect(find.textContaining('公式パックは編集できません'), findsOneWidget);
     expect(
       tester.widget<TypleButton>(find.byKey(const Key('save'))).onPressed,
       isNull,

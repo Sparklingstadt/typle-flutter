@@ -40,7 +40,7 @@ void main() {
     expect(find.text('1件 / 全3件'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('lists-search')), 'zzz');
     await tester.pumpAndSettle();
-    expect(find.textContaining('「zzz」に一致するリストはありません'), findsOneWidget);
+    expect(find.textContaining('「zzz」に一致するパックはありません'), findsOneWidget);
   });
 
   testWidgets('並び替えが ListOrder の各値で効く', (tester) async {

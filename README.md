@@ -42,9 +42,13 @@ cd app && flutter run --dart-define=TYPLE_DEMO=true
 文言は typle-ipad の文字列から作ります。
 
 ```sh
-node scripts/strings-to-arb.mjs ../typle-ipad
+git -C ../typle-ipad fetch
+node scripts/strings-to-arb.mjs ../typle-ipad --ref origin/main
 cd app && flutter gen-l10n
 ```
+
+`--ref` を付けると、typle-ipad の作業ツリーではなくその git の版（`origin/main`）から読みます。
+en の複数形は `Localizable.stringsdict`（one/other）を ICU の plural にして取り込みます。ja は stringsdict を持たないので `other` だけです。
 
 上書き・追加は `scripts/l10n-overrides.json` に書きます。
 
