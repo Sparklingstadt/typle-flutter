@@ -83,7 +83,13 @@
       "settings.appearance.system": "システム",
       "settings.appearance.light": "ライト",
       "settings.appearance.dark": "ダーク",
-      "settings.appearance.current": "使用中"
+      "settings.appearance.current": "使用中",
+      "practice.writing.model.description": "画面に書いた文字を読み取るには、この言語の手書きのモデルをダウンロードします。読み取りは端末の中で行います。",
+      "practice.writing.model.download": "モデルをダウンロード",
+      "practice.writing.model.downloading": "ダウンロードしています…",
+      "practice.writing.model.failed": "手書きのモデルを入れられないため、OS の手書き入力を使います。",
+      "practice.writing.model.retry": "もう一度ダウンロード",
+      "errors.writingModelUnavailable": "手書きのモデルをダウンロードできませんでした。ネットワークの接続と空き容量を確認してください。"
     },
     "en": {
       "settings.appearance.heading": "Appearance",
@@ -91,7 +97,13 @@
       "settings.appearance.system": "System",
       "settings.appearance.light": "Light",
       "settings.appearance.dark": "Dark",
-      "settings.appearance.current": "In use"
+      "settings.appearance.current": "In use",
+      "practice.writing.model.description": "To read what you write on the screen, download the handwriting model for this language. Reading happens on this device.",
+      "practice.writing.model.download": "Download model",
+      "practice.writing.model.downloading": "Downloading…",
+      "practice.writing.model.failed": "The handwriting model can’t be installed, so your system’s handwriting input is used instead.",
+      "practice.writing.model.retry": "Try downloading again",
+      "errors.writingModelUnavailable": "Couldn’t download the handwriting model. Check your network connection and free storage."
     }
   }
 }

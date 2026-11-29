@@ -103,6 +103,8 @@ String errorText(AppLocalizations l, TypleError error) {
       return l.errorsLocalReadFailed;
     case 'localWriteFailed':
       return l.errorsLocalWriteFailed;
+    case 'writingModelUnavailable':
+      return l.errorsWritingModelUnavailable;
     default:
       return error.key;
   }

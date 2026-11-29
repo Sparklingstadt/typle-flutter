@@ -8,6 +8,8 @@ class Settings {
   final Appearance appearance;
   final bool liveStatsVisible;
   final bool welcomeDismissed;
+  final bool writing;
+  final WritingMethod writingMethod;
 
   /// 選んだ端末の id。null はまだ選んでいない、"" は未選択。
   final String? deviceId;
@@ -17,6 +19,8 @@ class Settings {
     this.appearance = Appearance.system,
     this.liveStatsVisible = true,
     this.welcomeDismissed = false,
+    this.writing = false,
+    this.writingMethod = WritingMethod.canvas,
     this.deviceId,
   });
 }
@@ -32,6 +36,8 @@ class SettingsNotifier extends Notifier<Settings> {
       appearance: store.appearance,
       liveStatsVisible: store.liveStatsVisible,
       welcomeDismissed: store.welcomeDismissed,
+      writing: store.writing,
+      writingMethod: store.writingMethod,
       deviceId: store.deviceId,
     );
   }
@@ -51,6 +57,16 @@ class SettingsNotifier extends Notifier<Settings> {
     state = _copy(liveStatsVisible: value);
   }
 
+  Future<void> setWriting(bool value) async {
+    await _store.setWriting(value);
+    state = _copy(writing: value);
+  }
+
+  Future<void> setWritingMethod(WritingMethod value) async {
+    await _store.setWritingMethod(value);
+    state = _copy(writingMethod: value);
+  }
+
   Future<void> dismissWelcome() async {
     await _store.dismissWelcome();
     state = _copy(welcomeDismissed: true);
@@ -63,6 +79,8 @@ class SettingsNotifier extends Notifier<Settings> {
       appearance: state.appearance,
       liveStatsVisible: state.liveStatsVisible,
       welcomeDismissed: state.welcomeDismissed,
+      writing: state.writing,
+      writingMethod: state.writingMethod,
       deviceId: id,
     );
   }
@@ -72,11 +90,15 @@ class SettingsNotifier extends Notifier<Settings> {
     Appearance? appearance,
     bool? liveStatsVisible,
     bool? welcomeDismissed,
+    bool? writing,
+    WritingMethod? writingMethod,
   }) => Settings(
     language: language ?? state.language,
     appearance: appearance ?? state.appearance,
     liveStatsVisible: liveStatsVisible ?? state.liveStatsVisible,
     welcomeDismissed: welcomeDismissed ?? state.welcomeDismissed,
+    writing: writing ?? state.writing,
+    writingMethod: writingMethod ?? state.writingMethod,
     deviceId: state.deviceId,
   );
 }

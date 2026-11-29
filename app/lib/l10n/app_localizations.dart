@@ -3325,6 +3325,42 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'使用中'**
   String get settingsAppearanceCurrent;
+
+  /// No description provided for @practiceWritingModelDescription.
+  ///
+  /// In ja, this message translates to:
+  /// **'画面に書いた文字を読み取るには、この言語の手書きのモデルをダウンロードします。読み取りは端末の中で行います。'**
+  String get practiceWritingModelDescription;
+
+  /// No description provided for @practiceWritingModelDownload.
+  ///
+  /// In ja, this message translates to:
+  /// **'モデルをダウンロード'**
+  String get practiceWritingModelDownload;
+
+  /// No description provided for @practiceWritingModelDownloading.
+  ///
+  /// In ja, this message translates to:
+  /// **'ダウンロードしています…'**
+  String get practiceWritingModelDownloading;
+
+  /// No description provided for @practiceWritingModelFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'手書きのモデルを入れられないため、OS の手書き入力を使います。'**
+  String get practiceWritingModelFailed;
+
+  /// No description provided for @practiceWritingModelRetry.
+  ///
+  /// In ja, this message translates to:
+  /// **'もう一度ダウンロード'**
+  String get practiceWritingModelRetry;
+
+  /// No description provided for @errorsWritingModelUnavailable.
+  ///
+  /// In ja, this message translates to:
+  /// **'手書きのモデルをダウンロードできませんでした。ネットワークの接続と空き容量を確認してください。'**
+  String get errorsWritingModelUnavailable;
 }
 
 class _AppLocalizationsDelegate

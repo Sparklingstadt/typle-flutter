@@ -18,10 +18,18 @@ class PracticeAside extends StatelessWidget {
     required this.highlightId,
     required this.onSelect,
     required this.onShowAllLists,
+    this.mode = PracticeMode.normal,
+    this.writing = false,
   });
 
   final List<WordList> lists;
   final WordList list;
+
+  /// いまの練習のモード。ベストはこのモードの記録だけ。
+  final PracticeMode mode;
+
+  /// Handwriting を選んでいるか。各リストの行は、そのリストを練習するときのモードのベストを見せる。
+  final bool writing;
 
   /// 保存した今の練習の記録の id。
   final String? highlightId;
@@ -32,10 +40,9 @@ class PracticeAside extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final c = TypleColors.of(context);
-    final candidates = comparableRecords(list);
+    final candidates = comparableRecords(list, null, mode);
     final narrowed =
-        candidates.length <
-        recordsOfMode(list.records, PracticeMode.normal).length;
+        candidates.length < recordsOfMode(list.records, mode).length;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -78,6 +85,7 @@ class PracticeAside extends StatelessWidget {
                   key: ValueKey('aside-${item.id}'),
                   list: item,
                   selected: item.id == list.id,
+                  mode: practiceMode(item, writing: writing),
                   onTap: () => onSelect(item.id),
                 ),
               if (lists.length > 8)
@@ -133,7 +141,8 @@ class PracticeAside extends StatelessWidget {
                 variant: TypleButtonVariant.ghost,
                 size: TypleButtonSize.sm,
                 onPressed: () => context.go(
-                  '/rankings?list=${Uri.encodeQueryComponent(list.id)}',
+                  '/rankings?list=${Uri.encodeQueryComponent(list.id)}'
+                  '${mode == PracticeMode.normal ? '' : '&mode=${mode.value}'}',
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,

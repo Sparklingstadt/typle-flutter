@@ -1916,4 +1916,24 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsAppearanceCurrent => '使用中';
+
+  @override
+  String get practiceWritingModelDescription =>
+      '画面に書いた文字を読み取るには、この言語の手書きのモデルをダウンロードします。読み取りは端末の中で行います。';
+
+  @override
+  String get practiceWritingModelDownload => 'モデルをダウンロード';
+
+  @override
+  String get practiceWritingModelDownloading => 'ダウンロードしています…';
+
+  @override
+  String get practiceWritingModelFailed => '手書きのモデルを入れられないため、OS の手書き入力を使います。';
+
+  @override
+  String get practiceWritingModelRetry => 'もう一度ダウンロード';
+
+  @override
+  String get errorsWritingModelUnavailable =>
+      '手書きのモデルをダウンロードできませんでした。ネットワークの接続と空き容量を確認してください。';
 }

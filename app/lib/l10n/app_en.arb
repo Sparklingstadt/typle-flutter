@@ -537,5 +537,11 @@
   "settingsAppearanceSystem": "System",
   "settingsAppearanceLight": "Light",
   "settingsAppearanceDark": "Dark",
-  "settingsAppearanceCurrent": "In use"
+  "settingsAppearanceCurrent": "In use",
+  "practiceWritingModelDescription": "To read what you write on the screen, download the handwriting model for this language. Reading happens on this device.",
+  "practiceWritingModelDownload": "Download model",
+  "practiceWritingModelDownloading": "Downloading…",
+  "practiceWritingModelFailed": "The handwriting model can’t be installed, so your system’s handwriting input is used instead.",
+  "practiceWritingModelRetry": "Try downloading again",
+  "errorsWritingModelUnavailable": "Couldn’t download the handwriting model. Check your network connection and free storage."
 }

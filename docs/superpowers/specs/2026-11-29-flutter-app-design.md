@@ -215,6 +215,28 @@ iPad Pro 13-inch (M5) シミュレーター（iOS 27.2）と Pixel 8 エミュ�
 
 - iOS のバンドル ID は iPad 版（SwiftUI）と分け、`io.github.sparklingstadt.typle.flutter` にした。同じ ID だと同じ端末に両方を入れられず、シミュレーターでは iPad 版の画面の状態を引き継いで Flutter の画面が立ち上がらなかった。
 
+### 計画4の確かめ（Handwriting・結合テスト・CI）
+
+自動で確かめたもの（2026-11-29、Flutter 3.47.9）：
+
+- `cd app && flutter test`：337 件すべて通過。
+- `flutter analyze`（ルート）：問題なし。
+- `dart format --output=none --set-exit-if-changed packages/typle_core app/lib app/test app/integration_test`：変更なし。
+- `cd packages/typle_core && dart test`：163 件通過（3 件はスキップ）。
+- `cd app && flutter build apk --debug`：成功。
+- `cd app && flutter build ios --simulator --no-codesign`：成功（ML Kit は Swift Package Manager で入り、Podfile はない）。
+- CI の `integration-android`（Android エミュレーター API 34 で結合テスト）：YAML の読み込みのみ手元で確認。実際に通るかは PR で見る。
+
+実機・シミュレーターでの確かめ（iPad Pro 13-inch シミュレーターと Android エミュレーター API 37。本人と確かめた。OS の手書き入力はシミュレーターでの欄への入力で確かめた）：
+
+| 確かめること | iPad | Android |
+|---|---|---|
+| 画面に書いて読み取れる（en） | OK | OK |
+| 画面に書いて読み取れる（ja） | OK | OK |
+| モデルのダウンロード | OK | OK |
+| OS の手書き入力（iPad はスクリブル） | OK | OK |
+| 一時停止 | OK | OK |
+
 ## Handwriting
 
 - **画面に書く**：`Listener` と `CustomPaint` で、指・ペンの線を時刻つきの点として集める。手を止めて 0.8 秒たったら黙って読み取り、合えば次の単語へ（Swift 版と同じ）。読み取りは ML Kit の Digital Ink Recognition、照合は typle_core の `writing.dart`。

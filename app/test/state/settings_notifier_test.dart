@@ -55,4 +55,30 @@ void main() {
     expect(store.deviceId, isNull);
     expect(c.read(settingsProvider).deviceId, isNull);
   });
+
+  test('Handwriting の選びを読み、setter が保存して state を変える', () async {
+    final (c, store) = await make({
+      'writingMode': 'writing',
+      'writingMethod': 'system',
+    });
+    final s = c.read(settingsProvider);
+    expect(s.writing, isTrue);
+    expect(s.writingMethod, WritingMethod.system);
+    final n = c.read(settingsProvider.notifier);
+    await n.setWriting(false);
+    await n.setWritingMethod(WritingMethod.canvas);
+    expect(store.writing, isFalse);
+    expect(store.writingMethod, WritingMethod.canvas);
+    expect(c.read(settingsProvider).writing, isFalse);
+    expect(c.read(settingsProvider).writingMethod, WritingMethod.canvas);
+    await n.setDeviceId('x');
+    await n.setWriting(true);
+    expect(c.read(settingsProvider).deviceId, 'x');
+  });
+
+  test('何も保存していなければタイピングと canvas', () async {
+    final (c, _) = await make();
+    expect(c.read(settingsProvider).writing, isFalse);
+    expect(c.read(settingsProvider).writingMethod, WritingMethod.canvas);
+  });
 }
