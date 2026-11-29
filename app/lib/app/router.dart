@@ -99,7 +99,14 @@ GoRouter createRouter({
               ),
               GoRoute(
                 path: '/create',
-                builder: (context, state) => const ListEditorPage(),
+                // パックが変われば、別の下書きとして作り直す。
+                builder: (context, state) {
+                  final pack = state.uri.queryParameters['pack'];
+                  return ListEditorPage(
+                    key: ValueKey('create-${pack ?? ''}'),
+                    packId: pack,
+                  );
+                },
               ),
               GoRoute(
                 path: '/packs/edit/:id',

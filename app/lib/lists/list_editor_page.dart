@@ -10,6 +10,7 @@ import '../design/widgets/badge.dart';
 import '../design/widgets/callout.dart';
 import '../design/widgets/page_layout.dart';
 import '../design/widgets/status_message.dart';
+import '../design/widgets/toast.dart';
 import '../design/widgets/typle_button.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/error_text.g.dart';
@@ -35,11 +36,17 @@ const _languageNames = {
 };
 
 /// 単語リストを作る・編集する画面（Swift 版の `ListEditorView`）。[listId] が null なら新しいリスト。
+/// 新しいリストは [packId]（パックの「リストを追加」、`/create?pack=<id>`）が自作のパックならそこに入り、
+/// そうでなければリスト名の新しいパックを作る。編集するリストは、ほかの自作のパックか新しいパックへ動かせる。
+/// フォローしている公式パックのリストは編集せず、案内を出す。
 /// 保存していない変更があるあいだは [EditorGuard] に知らせ、戻る操作とサイドバーでの移動では確認する。
 class ListEditorPage extends ConsumerStatefulWidget {
-  const ListEditorPage({super.key, this.listId});
+  const ListEditorPage({super.key, this.listId, this.packId});
 
   final String? listId;
+
+  /// 新しいリストを入れるパック（`/create?pack=<id>`）。
+  final String? packId;
 
   @override
   ConsumerState<ListEditorPage> createState() => _ListEditorPageState();
@@ -48,11 +55,20 @@ class ListEditorPage extends ConsumerStatefulWidget {
 class _ListEditorPageState extends ConsumerState<ListEditorPage> {
   late final EditorGuard _guard;
   late final WordList? _original;
+  late final WordPack? _originalPack;
   late final bool _notFound;
   late ListDraft _draft;
   late ListDraft _initial;
   final _name = TextEditingController();
+  final _level = TextEditingController();
+  final _nameFocus = FocusNode();
+
+  /// 新しいリストの id。保存を何度やり直しても同じ。
+  final _draftId = randomId();
   String? _nameError;
+
+  /// 断られた名前かレベルの保存。名前・パック・レベルが変わるまで、その欄に出す。
+  ({String key, String name, String? pack, String level})? _failure;
   final _rowErrors = <Object, String>{};
   String? _error;
   bool _saving = false;
@@ -63,22 +79,57 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
   void initState() {
     super.initState();
     _guard = ref.read(editorGuardProvider);
-    final lists = ref.read(workspaceProvider).value?.lists ?? const [];
+    final document = ref.read(workspaceProvider).value;
+    final lists = document?.lists ?? const <WordList>[];
+    final packs = document?.packs ?? const <WordPack>[];
     final id = widget.listId;
     _original = id == null ? null : lists.where((l) => l.id == id).firstOrNull;
+    _originalPack = _original == null
+        ? null
+        : packs.where((p) => p.id == _original.packId).firstOrNull;
     _notFound = id != null && _original == null;
+    // なくなったパックやフォロー中のパックは選ばない：そのときリストは自分のパックを作る。
+    final wanted = _original?.packId ?? widget.packId;
+    final chosen = ownPacks(packs).any((p) => p.id == wanted) ? wanted : null;
     _draft = _original == null
-        ? ListDraft.empty()
-        : ListDraft.fromList(_original);
+        ? ListDraft.empty(packId: chosen)
+        : ListDraft.fromList(_original, packId: chosen);
     _initial = _draft;
     _name.text = _draft.name;
+    _level.text = _draft.level;
   }
 
   @override
   void dispose() {
     _guard.dirty = false;
     _name.dispose();
+    _level.dispose();
+    _nameFocus.dispose();
     super.dispose();
+  }
+
+  bool get _followed => _originalPack?.isFollowed ?? false;
+
+  /// 今の名前・パックのままなら、断られた保存の理由のキー。
+  String? get _failureShown {
+    final failure = _failure;
+    if (failure == null ||
+        failure.name != _draft.name ||
+        failure.pack != _draft.packId) {
+      return null;
+    }
+    return failure.key;
+  }
+
+  bool get _duplicateName => _failureShown == 'listNameDuplicate';
+
+  String? _levelError(AppLocalizations l) {
+    final key = _failureShown;
+    if ((key == 'levelsConflict' || key == 'tooManyLevels') &&
+        _failure?.level == _draft.level) {
+      return errorText(l, TypleError(key!));
+    }
+    return null;
   }
 
   void _update(ListDraft draft) => setState(() => _draft = draft);
@@ -176,11 +227,12 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
 
   Future<void> _save() async {
     final l = AppLocalizations.of(context);
-    if (_saving || (_original?.isFollowed ?? false)) {
+    if (_saving || _followed || _notFound) {
       return;
     }
     setState(() {
       _error = null;
+      _failure = null;
       _nameError = null;
       _rowErrors.clear();
     });
@@ -212,17 +264,41 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
     final original =
         lists.where((x) => x.id == widget.listId).firstOrNull ?? _original;
     final list = _draft.toList(
-      id: original?.id ?? randomId(),
+      id: original?.id ?? _draftId,
       createdAt: original?.createdAt ?? isoString(DateTime.now()),
       original: original,
     );
+    final editing = original != null;
+    final draft = _draft;
+    String? target;
     setState(() => _saving = true);
     try {
-      await notifier.saveList(list, editing: original != null);
+      await notifier.updateLibrary((library) {
+        final next = saveListInPack(
+          library,
+          list,
+          packId: draft.packId,
+          editing: editing,
+        );
+        target = next.lists.where((x) => x.id == list.id).firstOrNull?.packId;
+        return next;
+      });
     } on TypleError catch (e) {
       if (mounted) {
         setState(() {
-          _error = errorText(l, e);
+          if (_fieldErrors.contains(e.key)) {
+            _failure = (
+              key: e.key,
+              name: draft.name,
+              pack: draft.packId,
+              level: draft.level,
+            );
+            if (e.key == 'listNameDuplicate') {
+              _nameFocus.requestFocus();
+            }
+          } else {
+            _error = errorText(l, e);
+          }
           _saving = false;
         });
       }
@@ -234,8 +310,31 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
     _initial = _draft;
     _guard.dirty = false;
     setState(() => _saving = false);
-    context.go('/edit');
+    final name = jsTrim(draft.name);
+    ref
+        .read(toastProvider.notifier)
+        .show(
+          editing ? l.wordListsPageUpdated(name) : l.wordListsPageCreated(name),
+        );
+    // リストのパック（新しいものかもしれない）を開いて、戻る行が見えるようにする。
+    final query = {
+      if (target != null) 'pack': target!,
+      if (editing) 'list': list.id,
+    };
+    context.go(
+      Uri(
+        path: '/edit',
+        queryParameters: query.isEmpty ? null : query,
+      ).toString(),
+    );
   }
+
+  /// 画面の上ではなく、その欄に出す保存の失敗。
+  static const _fieldErrors = {
+    'listNameDuplicate',
+    'levelsConflict',
+    'tooManyLevels',
+  };
 
   String _description(AppLocalizations l) {
     final original = _original;
@@ -262,7 +361,36 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
     final dirty = _dirty;
     _guard.dirty = dirty;
     final original = _original;
-    final followed = original?.isFollowed ?? false;
+    final originalPack = _originalPack;
+
+    if (_notFound) {
+      return _Frame(
+        children: [
+          _ScreenNotice(
+            text: l.wordListsPageNotFound,
+            link: l.wordListsPageTitle,
+            onLink: () => context.go('/edit'),
+          ),
+        ],
+      );
+    }
+    if (originalPack != null && originalPack.isFollowed) {
+      // フォローしているパックのリストは編集しない：編集の代わりに案内と、パックへ戻るリンクを出す。
+      return _Frame(
+        children: [
+          _ScreenNotice(
+            text: errorText(l, const TypleError('packFollowed')),
+            link: l.wordListsPageTitle,
+            onLink: () => context.go(
+              Uri(
+                path: '/edit',
+                queryParameters: {'pack': originalPack.id},
+              ).toString(),
+            ),
+          ),
+        ],
+      );
+    }
 
     return PopScope(
       canPop: !dirty,
@@ -307,68 +435,42 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
                 ),
               ),
             ),
-            if (_notFound)
-              Container(
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: c.card,
-                  borderRadius: BorderRadius.circular(TypleRadius.xl),
-                  border: Border.all(color: c.border),
+            PageHeader(
+              title: original == null
+                  ? l.wordListsPageCreateTitle
+                  : l.wordListsPageEditTitle,
+              description: _description(l),
+            ),
+            if (_error != null)
+              Callout(
+                key: const Key('editor-error'),
+                tone: CalloutTone.destructive,
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: StatusMessage.error(_error!),
                 ),
-                child: Text(
-                  l.wordListsPageNotFound,
-                  style: const TextStyle(fontSize: 14),
-                ),
-              )
-            else ...[
-              PageHeader(
-                title: original == null
-                    ? l.wordListsPageCreateTitle
-                    : l.wordListsPageEditTitle,
-                description: _description(l),
               ),
-              if (followed)
-                Callout(
-                  tone: CalloutTone.warning,
-                  child: Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Text(
-                      errorText(l, const TypleError('packFollowed')),
-                      style: TextStyle(fontSize: 14, color: c.amber),
+            _card(c, _basicsCard(l, c), key: const Key('list-basics')),
+            _card(c, _wordsCard(l, c), padding: EdgeInsets.zero),
+            if (original != null &&
+                original.records.isNotEmpty &&
+                original.words.length != _draft.rows.length &&
+                currentRecordCount(original) > 0)
+              Callout(
+                tone: CalloutTone.warning,
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Text(
+                    l.wordListsEditorRecount(
+                      original.words.length,
+                      _draft.rows.length,
+                      currentRecordCount(original),
                     ),
+                    style: TextStyle(fontSize: 13, color: c.amber),
                   ),
                 ),
-              if (_error != null)
-                Callout(
-                  tone: CalloutTone.destructive,
-                  child: Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: StatusMessage.error(_error!),
-                  ),
-                ),
-              _card(c, _nameCard(l, c, followed)),
-              _card(c, _writingCard(l, c, followed)),
-              _card(c, _wordsCard(l, c, followed), padding: EdgeInsets.zero),
-              if (original != null &&
-                  original.records.isNotEmpty &&
-                  original.words.length != _draft.rows.length &&
-                  currentRecordCount(original) > 0)
-                Callout(
-                  tone: CalloutTone.warning,
-                  child: Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Text(
-                      l.wordListsEditorRecount(
-                        original.words.length,
-                        _draft.rows.length,
-                        currentRecordCount(original),
-                      ),
-                      style: TextStyle(fontSize: 13, color: c.amber),
-                    ),
-                  ),
-                ),
-              _footer(l, c, dirty, followed),
-            ],
+              ),
+            _footer(l, c, dirty),
           ],
         ),
       ),
@@ -378,8 +480,10 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
   Widget _card(
     TypleColors c,
     Widget child, {
+    Key? key,
     EdgeInsets padding = const EdgeInsets.all(24),
   }) => Container(
+    key: key,
     padding: padding,
     decoration: BoxDecoration(
       color: c.card,
@@ -389,66 +493,213 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
     child: child,
   );
 
-  Widget _nameCard(AppLocalizations l, TypleColors c, bool followed) {
-    final border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(TypleRadius.md),
-      borderSide: BorderSide(
-        color: _nameError == null ? c.input : c.destructive,
-      ),
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text.rich(
-          TextSpan(
-            text: l.wordListsEditorName,
-            children: [
+  Widget _label(TypleColors c, String text, {required bool required}) =>
+      Text.rich(
+        TextSpan(
+          text: text,
+          children: [
+            if (required)
               TextSpan(
                 text: ' *',
                 style: TextStyle(color: c.destructive),
               ),
-            ],
-          ),
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          ],
         ),
+        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+      );
+
+  Widget _help(TypleColors c, String text) =>
+      Text(text, style: TextStyle(fontSize: 12, color: c.mutedForeground));
+
+  Widget _fieldError(TypleColors c, String text) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Padding(
+        padding: const EdgeInsets.only(top: 1),
+        child: Icon(Icons.error_outline, size: 14, color: c.destructive),
+      ),
+      const SizedBox(width: 6),
+      Expanded(
+        child: Text(text, style: TextStyle(fontSize: 12, color: c.destructive)),
+      ),
+    ],
+  );
+
+  InputDecoration _decoration(
+    TypleColors c, {
+    required bool invalid,
+    String? hint,
+  }) {
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(TypleRadius.md),
+      borderSide: BorderSide(color: invalid ? c.destructive : c.input),
+    );
+    return InputDecoration(
+      isDense: true,
+      filled: true,
+      fillColor: c.card,
+      hintText: hint,
+      hintStyle: TextStyle(color: c.mutedForeground),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+      border: border,
+      enabledBorder: border,
+      focusedBorder: border.copyWith(
+        borderSide: BorderSide(color: invalid ? c.destructive : c.ring),
+      ),
+    );
+  }
+
+  /// リストの基本（Swift 版の WordListBasics）：入れるパック、名前、レベル、手書きの印。
+  Widget _basicsCard(AppLocalizations l, TypleColors c) {
+    final document = ref.watch(workspaceProvider).value;
+    final own = ownPacks(document?.packs ?? const []);
+    final adding = _original == null
+        ? own.where((p) => p.id == _draft.packId).firstOrNull
+        : null;
+    final duplicate = _duplicateName;
+    final levelError = _levelError(l);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (adding != null) ...[
+          Text(
+            l.wordListsEditorAddingTo(adding.name),
+            style: TextStyle(fontSize: 14, color: c.mutedForeground),
+          ),
+          const SizedBox(height: 16),
+        ],
+        if (_original != null) ..._packField(l, c, own, document?.library),
+        _label(c, l.wordListsEditorName, required: true),
         const SizedBox(height: 8),
         TextField(
           key: const Key('name-field'),
           controller: _name,
-          readOnly: followed,
+          focusNode: _nameFocus,
           textInputAction: TextInputAction.next,
           onChanged: (v) => _update(_draft.copyWith(name: v)),
           style: const TextStyle(fontSize: 14),
-          decoration: InputDecoration(
-            isDense: true,
-            filled: true,
-            fillColor: c.card,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 14,
-            ),
-            border: border,
-            enabledBorder: border,
-            focusedBorder: border.copyWith(
-              borderSide: BorderSide(
-                color: _nameError == null ? c.ring : c.destructive,
-              ),
-            ),
-          ),
+          decoration: _decoration(c, invalid: _nameError != null || duplicate),
         ),
+        if (_nameError != null) ...[
+          const SizedBox(height: 8),
+          _fieldError(c, _nameError!),
+        ] else if (duplicate) ...[
+          const SizedBox(height: 8),
+          _fieldError(c, errorText(l, const TypleError('listNameDuplicate'))),
+        ],
         const SizedBox(height: 8),
-        Text(
-          _nameError ?? l.wordListsEditorNameHelp,
-          style: TextStyle(
-            fontSize: 12,
-            color: _nameError == null ? c.mutedForeground : c.destructive,
+        _help(c, l.wordListsEditorNameHelp),
+        const SizedBox(height: 16),
+        _label(c, l.wordListsEditorLevels, required: false),
+        const SizedBox(height: 8),
+        TextField(
+          key: const Key('level-field'),
+          controller: _level,
+          inputFormatters: [LengthLimitingTextInputFormatter(maxLevel)],
+          onChanged: (v) => _update(_draft.copyWith(level: v)),
+          style: const TextStyle(fontSize: 14),
+          decoration: _decoration(
+            c,
+            invalid: levelError != null,
+            hint: l.wordListsEditorLevelPlaceholder,
           ),
         ),
+        if (levelError != null) ...[
+          const SizedBox(height: 8),
+          _fieldError(c, levelError),
+        ],
+        const SizedBox(height: 8),
+        _help(c, l.wordListsEditorLevelsHelp),
+        const SizedBox(height: 16),
+        _writingSection(l, c),
       ],
     );
   }
 
-  Widget _writingCard(AppLocalizations l, TypleColors c, bool followed) {
+  /// 編集するリストのパック：自作のパックか、リスト名の新しいパック。
+  List<Widget> _packField(
+    AppLocalizations l,
+    TypleColors c,
+    List<WordPack> own,
+    Library? library,
+  ) {
+    final chosen = own.where((p) => p.id == _draft.packId).firstOrNull;
+    final lonePack = library == null
+        ? null
+        : loneListPack(library, _original?.packId);
+    final leaving = lonePack != null && _draft.packId != _original?.packId;
+    return [
+      _label(c, l.wordListsEditorPack, required: false),
+      const SizedBox(height: 8),
+      PopupMenuButton<String>(
+        key: const Key('pack-field'),
+        tooltip: l.wordListsEditorPack,
+        initialValue: _draft.packId ?? _newPack,
+        onSelected: (v) =>
+            _update(_draft.copyWith(packId: v == _newPack ? null : v)),
+        itemBuilder: (context) => [
+          for (final pack in own)
+            PopupMenuItem(value: pack.id, child: Text(pack.name)),
+          PopupMenuItem(value: _newPack, child: Text(l.wordListsEditorNewPack)),
+        ],
+        child: Container(
+          height: 44,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            color: c.card,
+            borderRadius: BorderRadius.circular(TypleRadius.md),
+            border: Border.all(color: c.input),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  chosen?.name ?? l.wordListsEditorNewPack,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 14),
+                ),
+              ),
+              Icon(Icons.unfold_more, size: 16, color: c.mutedForeground),
+            ],
+          ),
+        ),
+      ),
+      if (leaving) ...[
+        const SizedBox(height: 8),
+        Container(
+          key: const Key('pack-will-be-deleted'),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: c.amberSoft,
+            borderRadius: BorderRadius.circular(TypleRadius.lg),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Icon(Icons.info_outline, size: 14, color: c.amber),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  l.wordListsEditorPackWillBeDeleted(lonePack.name),
+                  style: TextStyle(fontSize: 13, color: c.amber),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+      const SizedBox(height: 8),
+      _help(c, l.wordListsEditorPackHelp),
+      const SizedBox(height: 16),
+    ];
+  }
+
+  /// 手書きで練習するリストか、とその言語（Swift 版の WritingMarkCard を基本のカードに入れた形）。
+  Widget _writingSection(AppLocalizations l, TypleColors c) {
     final mark = _draft.writing;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -467,31 +718,25 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
             Switch(
               key: const Key('writing-toggle'),
               value: mark != null,
-              onChanged: followed
-                  ? null
-                  : (on) => _update(
-                      _draft.copyWith(
-                        // 入れたときの言語は、表示言語が日本語なら日本語、そうでなければ英語。
-                        writing: on
-                            ? WritingMark(
-                                language:
-                                    Localizations.localeOf(context)
-                                            .languageCode ==
-                                        'ja'
-                                    ? WritingLanguage.ja
-                                    : WritingLanguage.en,
-                              )
-                            : null,
-                      ),
-                    ),
+              onChanged: (on) => _update(
+                _draft.copyWith(
+                  // 入れたときの言語は、表示言語が日本語なら日本語、そうでなければ英語。
+                  writing: on
+                      ? WritingMark(
+                          language:
+                              Localizations.localeOf(context).languageCode ==
+                                  'ja'
+                              ? WritingLanguage.ja
+                              : WritingLanguage.en,
+                        )
+                      : null,
+                ),
+              ),
             ),
           ],
         ),
         const SizedBox(height: 4),
-        Text(
-          l.wordListsEditorWritingToggleHelp,
-          style: TextStyle(fontSize: 12, color: c.mutedForeground),
-        ),
+        _help(c, l.wordListsEditorWritingToggleHelp),
         if (mark != null) ...[
           const SizedBox(height: 8),
           Row(
@@ -503,7 +748,6 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
               const SizedBox(width: 12),
               PopupMenuButton<WritingLanguage>(
                 key: const Key('writing-language'),
-                enabled: !followed,
                 initialValue: mark.language,
                 onSelected: (v) =>
                     _update(_draft.copyWith(writing: WritingMark(language: v))),
@@ -549,7 +793,7 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
     );
   }
 
-  Widget _wordsCard(AppLocalizations l, TypleColors c, bool followed) {
+  Widget _wordsCard(AppLocalizations l, TypleColors c) {
     final rows = _draft.rows;
     final limit = NumberFormat.decimalPattern(l.localeName).format(maxWords);
     return Column(
@@ -581,7 +825,7 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
                 key: const Key('import-words'),
                 variant: TypleButtonVariant.outline,
                 size: TypleButtonSize.sm,
-                onPressed: followed ? null : _import,
+                onPressed: _import,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -608,7 +852,6 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
                 count: rows.length,
                 word: row.word,
                 error: _rowErrors[row.key],
-                readOnly: followed,
                 onChanged: (word) => _update(_draft.setWord(i, word)),
                 onMove: (from, to) => _update(_draft.moveRow(from, to)),
                 onRemove: (index) => _update(_draft.removeRow(index)),
@@ -623,7 +866,7 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
             children: [
               OutlinedButton.icon(
                 key: const Key('add-word'),
-                onPressed: followed || rows.length >= maxWords
+                onPressed: rows.length >= maxWords
                     ? null
                     : () => _update(_draft.addRow()),
                 icon: const Icon(Icons.add, size: 16),
@@ -663,7 +906,7 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
   TextStyle _hint(TypleColors c) =>
       TextStyle(fontSize: 12, color: c.mutedForeground);
 
-  Widget _footer(AppLocalizations l, TypleColors c, bool dirty, bool followed) {
+  Widget _footer(AppLocalizations l, TypleColors c, bool dirty) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
       decoration: BoxDecoration(
@@ -708,10 +951,70 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
               TypleButton(
                 key: const Key('save'),
                 size: TypleButtonSize.lg,
-                onPressed: followed || _saving ? null : _save,
+                onPressed: _saving ? null : _save,
                 child: Text(l.wordListsEditorSave),
               ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// パックの欄で「新しいパック」を表す値（パックの id は空にならない）。
+const _newPack = '';
+
+/// 画面の代わりに出す一言と、戻るリンク（Swift 版の `ScreenNotice`）。
+class _ScreenNotice extends StatelessWidget {
+  const _ScreenNotice({
+    required this.text,
+    required this.link,
+    required this.onLink,
+  });
+
+  final String text;
+  final String link;
+  final VoidCallback onLink;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = TypleColors.of(context);
+    return Container(
+      key: const Key('screen-notice'),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: c.card,
+        borderRadius: BorderRadius.circular(TypleRadius.lg),
+        border: Border.all(color: c.border),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Icon(Icons.error_outline, size: 14, color: c.foreground),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Wrap(
+              spacing: 12,
+              runSpacing: 4,
+              children: [
+                Text(text, style: const TextStyle(fontSize: 14)),
+                InkWell(
+                  key: const Key('screen-notice-link'),
+                  onTap: onLink,
+                  child: Text(
+                    link,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      decoration: TextDecoration.underline,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
