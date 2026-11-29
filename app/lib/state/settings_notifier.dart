@@ -7,6 +7,7 @@ class Settings {
   final AppLanguage? language;
   final Appearance appearance;
   final bool liveStatsVisible;
+  final bool welcomeDismissed;
 
   /// 選んだ端末の id。null はまだ選んでいない、"" は未選択。
   final String? deviceId;
@@ -15,6 +16,7 @@ class Settings {
     this.language,
     this.appearance = Appearance.system,
     this.liveStatsVisible = true,
+    this.welcomeDismissed = false,
     this.deviceId,
   });
 }
@@ -29,6 +31,7 @@ class SettingsNotifier extends Notifier<Settings> {
       language: store.language,
       appearance: store.appearance,
       liveStatsVisible: store.liveStatsVisible,
+      welcomeDismissed: store.welcomeDismissed,
       deviceId: store.deviceId,
     );
   }
@@ -48,12 +51,18 @@ class SettingsNotifier extends Notifier<Settings> {
     state = _copy(liveStatsVisible: value);
   }
 
+  Future<void> dismissWelcome() async {
+    await _store.dismissWelcome();
+    state = _copy(welcomeDismissed: true);
+  }
+
   Future<void> setDeviceId(String? id) async {
     await _store.setDeviceId(id);
     state = Settings(
       language: state.language,
       appearance: state.appearance,
       liveStatsVisible: state.liveStatsVisible,
+      welcomeDismissed: state.welcomeDismissed,
       deviceId: id,
     );
   }
@@ -62,10 +71,12 @@ class SettingsNotifier extends Notifier<Settings> {
     AppLanguage? language,
     Appearance? appearance,
     bool? liveStatsVisible,
+    bool? welcomeDismissed,
   }) => Settings(
     language: language ?? state.language,
     appearance: appearance ?? state.appearance,
     liveStatsVisible: liveStatsVisible ?? state.liveStatsVisible,
+    welcomeDismissed: welcomeDismissed ?? state.welcomeDismissed,
     deviceId: state.deviceId,
   );
 }

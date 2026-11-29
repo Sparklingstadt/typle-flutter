@@ -1,5 +1,7 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'workspace_repository.dart' show localAccountId;
+
 enum Appearance { system, light, dark }
 
 enum AppLanguage { ja, en }
@@ -13,6 +15,7 @@ class SettingsStore {
   static const _languageKey = 'typle-r:language';
   static const _themeKey = 'typle-r:theme';
   static const _liveStatsHiddenKey = 'typle-r:live-stats-hidden';
+  static const _welcomeDismissedKey = 'typle-r:welcome-dismissed';
   static const _deviceKey = 'typle-r:device:flutter:local';
 
   /// ないときは null（呼ぶ側が端末の言語にする）。
@@ -55,5 +58,22 @@ class SettingsStore {
     } else {
       await _prefs.setString(_deviceKey, id);
     }
+  }
+
+  /// ツアーを閉じた印（アカウントの id の配列。Web 版・Swift 版と同じ）。
+  bool get welcomeDismissed =>
+      (_prefs.getStringList(_welcomeDismissedKey) ?? const []).contains(
+        localAccountId,
+      );
+
+  Future<void> dismissWelcome() async {
+    final marks = _prefs.getStringList(_welcomeDismissedKey) ?? [];
+    if (marks.contains(localAccountId)) {
+      return;
+    }
+    await _prefs.setStringList(_welcomeDismissedKey, [
+      ...marks,
+      localAccountId,
+    ]);
   }
 }

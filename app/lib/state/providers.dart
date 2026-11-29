@@ -45,3 +45,17 @@ final chosenDeviceProvider = Provider<PracticeDevice?>((ref) {
     defaultName: ref.watch(defaultDeviceNameProvider),
   );
 });
+
+/// 保存した回数。最初の保存まで 0、読む前は null。`workspaceProvider` が変わるたびに読み直す。
+final workspaceRevisionProvider = Provider<int?>((ref) {
+  ref.watch(workspaceProvider);
+  return ref.read(workspaceRepositoryProvider).revision;
+});
+
+/// ツアーを見せるか（保存したことがなく、ツアーを閉じていない）。
+final shouldWelcomeProvider = Provider<bool>(
+  (ref) => core.shouldWelcome(
+    revision: ref.watch(workspaceRevisionProvider),
+    dismissed: ref.watch(settingsProvider.select((s) => s.welcomeDismissed)),
+  ),
+);
