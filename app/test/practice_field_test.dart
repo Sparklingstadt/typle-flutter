@@ -142,6 +142,7 @@ void main() {
     );
   });
 
+  // Focus に Enter の処理を足し直すと、実機で二重に呼ばれる。それを防ぐ。
   testWidgets('実機の Return のあとに action が来ても onReturn は 1 回', (tester) async {
     var returns = 0;
     await tester.pumpWidget(host(onReturn: () => returns++));
@@ -214,6 +215,87 @@ void main() {
     expect(commits, isEmpty);
     expect(controller.text, '');
     expect(composing.last, false);
+  });
+
+  group('捨てた変換が戻ってきても新しい語に判定しない', () {
+    late List<String> commits;
+    Future<TextEditingController> setUpReset(
+      WidgetTester tester,
+      String composingText,
+    ) async {
+      commits = [];
+      Widget build(String key) => MaterialApp(
+        home: Scaffold(
+          body: PracticeField(
+            judged: '',
+            wordKey: key,
+            onCommit: (v) {
+              commits.add(v);
+              return v;
+            },
+            onEscape: () {},
+            onComposingChange: (_) {},
+          ),
+        ),
+      );
+      await tester.pumpWidget(build('a'));
+      await tester.showKeyboard(find.byType(TextField));
+      tester.testTextInput.updateEditingValue(
+        TextEditingValue(
+          text: composingText,
+          selection: TextSelection.collapsed(offset: composingText.length),
+          composing: TextRange(start: 0, end: composingText.length),
+        ),
+      );
+      await tester.pump();
+      await tester.pumpWidget(build('b'));
+      return tester.widget<TextField>(find.byType(TextField)).controller!;
+    }
+
+    testWidgets('1文字をそのまま確定してきても判定しない', (tester) async {
+      final controller = await setUpReset(tester, 'か');
+      tester.testTextInput.updateEditingValue(
+        const TextEditingValue(
+          text: 'か',
+          selection: TextSelection.collapsed(offset: 1),
+        ),
+      );
+      await tester.pump();
+      expect(commits, isEmpty);
+      expect(controller.text, '');
+    });
+
+    testWidgets('変換を送り直してから確定しても判定しない', (tester) async {
+      final controller = await setUpReset(tester, 'かな');
+      const composing = TextEditingValue(
+        text: 'かな',
+        selection: TextSelection.collapsed(offset: 2),
+        composing: TextRange(start: 0, end: 2),
+      );
+      tester.testTextInput.updateEditingValue(composing);
+      await tester.pump();
+      tester.testTextInput.updateEditingValue(
+        const TextEditingValue(
+          text: 'かな',
+          selection: TextSelection.collapsed(offset: 2),
+        ),
+      );
+      await tester.pump();
+      expect(commits, isEmpty);
+      expect(controller.text, '');
+    });
+
+    testWidgets('戻したあとの新しい1文字は普通に判定する', (tester) async {
+      await setUpReset(tester, 'か');
+      tester.testTextInput.updateEditingValue(
+        const TextEditingValue(
+          text: 'x',
+          selection: TextSelection.collapsed(offset: 1),
+        ),
+      );
+      await tester.pump();
+      expect(commits, ['x']);
+    });
   });
 
   testWidgets('wordKey が同じなら変換中の更新で欄を戻さない', (tester) async {

@@ -48,6 +48,10 @@ class _PracticeFieldState extends State<PracticeField> {
   /// 判定済みの入力。[onCommit] の戻り値か、親から渡された [PracticeField.judged]。
   late String _judged;
   bool _wasComposing = false;
+
+  /// 欄を戻して捨てた変換の文字列（捨てた欄の全体と、[_judged] に変換中の部分を足したもの）。
+  /// 入力方式がこれをそのまま送り直す・確定してくるときは、新しい語の入力として判定しない。
+  Set<String>? _discarded;
   bool _resetting = false;
 
   /// 直前に見た欄の文字列。選択だけが変わったときは判定しない。
@@ -85,6 +89,15 @@ class _PracticeFieldState extends State<PracticeField> {
   /// 変換中でも欄を [_judged] に戻し、変換を捨てる。
   void _resetField() {
     final wasComposing = _wasComposing;
+    if (wasComposing) {
+      final value = _controller.value;
+      _discarded = {
+        value.text,
+        _judged + value.composing.textInside(value.text),
+      };
+    } else {
+      _discarded = null;
+    }
     _resetting = true;
     _lastText = _judged;
     _wasComposing = false;
@@ -127,6 +140,22 @@ class _PracticeFieldState extends State<PracticeField> {
     }
     final composing = _composing;
     final text = _controller.text;
+    final discarded = _discarded;
+    if (discarded != null) {
+      if (discarded.contains(text)) {
+        // 捨てた変換の送り直し（変換中のまま待つ）か確定。判定に渡さず、確定なら欄を戻す。
+        _lastText = text;
+        if (!composing) {
+          _discarded = null;
+          _syncToJudged();
+        }
+        return;
+      }
+      // 選択だけの変化（欄が判定済みの入力のまま）では、まだ捨てた変換を待つ。
+      if (text != _judged) {
+        _discarded = null;
+      }
+    }
     if (text == _lastText && composing == _wasComposing) {
       return;
     }
