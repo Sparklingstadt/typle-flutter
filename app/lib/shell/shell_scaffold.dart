@@ -46,6 +46,18 @@ class _ShellScaffoldState extends ConsumerState<ShellScaffold> {
     _selecting = true;
     try {
       final shell = widget.shell;
+      if (shell.currentIndex == NavDestination.createPack.branch) {
+        // パックの作成で保存していない変更があるうちは確認する。離れる（または開き直す）なら下書きを捨てる。
+        if (ref.read(editorGuardProvider).dirty &&
+            (!await confirmDiscard(context) || !mounted)) {
+          return;
+        }
+        ref.read(editorGuardProvider).dirty = false;
+        ref.read(packCreateGenerationProvider.notifier).next();
+        if (item.branch == NavDestination.createPack.branch) {
+          return;
+        }
+      }
       if (shell.currentIndex == NavDestination.packs.branch) {
         // 単語リストの編集で保存していない変更があるうちは、移り先が一覧自身でも確認する。
         if (ref.read(editorGuardProvider).dirty &&

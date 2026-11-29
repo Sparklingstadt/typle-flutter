@@ -23,3 +23,15 @@ Future<bool> confirmDiscard(BuildContext context) {
     cancelLabel: l.wordListsEditorKeepEditing,
   );
 }
+
+/// 「パックを作成」の下書きの代。`/packs/create` は自分の枝にあって、離れても画面が残るので、離れるたびに
+/// これを進めて、次に開いたときは新しい下書き（新しいパックの id）にする。Swift 版では画面ごと作り直される。
+class PackCreateGeneration extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void next() => state++;
+}
+
+final packCreateGenerationProvider =
+    NotifierProvider<PackCreateGeneration, int>(PackCreateGeneration.new);

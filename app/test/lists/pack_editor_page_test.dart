@@ -442,6 +442,128 @@ void main() {
     });
   });
 
+  group('離れたあと（作成の枝は残るので、下書きを捨てる）', () {
+    Future<void> nav(WidgetTester tester, String id) =>
+        _tap(tester, find.byKey(Key('nav-$id')));
+
+    Finder discard() => find.text('破棄して移動');
+
+    testWidgets('作成を保存したあと、一覧からサイドバーで移っても確認は出ない', (tester) async {
+      await pumpLists(tester, library: _own, path: '/packs/create');
+      await _enter(tester, 'pack-name', 'First');
+      await _tap(tester, find.byKey(const Key('choose-l4')));
+      await _save(tester);
+      expect(location, startsWith('/edit?pack='));
+      await _finish(tester);
+      // ワークスペースが変わっても、隠れた作成の画面は確認を動かさない。
+      await _tap(tester, find.byKey(const Key('pack-menu-p1')));
+      await _tap(tester, find.byKey(const Key('pack-copy')));
+      await _finish(tester);
+      await nav(tester, 'records');
+      expect(discard(), findsNothing);
+      expect(location, '/records');
+    });
+
+    testWidgets('作成をもう一度開くと空の下書きで、2 つ目のパックを作れる', (tester) async {
+      await pumpLists(tester, library: _own, path: '/packs/create');
+      await _enter(tester, 'pack-name', 'First');
+      await _tap(tester, find.byKey(const Key('choose-l4')));
+      await _save(tester);
+      final first = _saved.packs.singleWhere((p) => p.name == 'First');
+      await _finish(tester);
+
+      await nav(tester, 'create-pack');
+      expect(location, '/packs/create');
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('pack-name')))
+            .controller!
+            .text,
+        '',
+      );
+      expect(find.text('0件を選択中'), findsOneWidget);
+      await _enter(tester, 'pack-name', 'Second');
+      await _tap(tester, find.byKey(const Key('choose-l3')));
+      await _save(tester);
+      final second = _saved.packs.singleWhere((p) => p.name == 'Second');
+      expect(second.id, isNot(first.id));
+      expect(_saved.packs.where((p) => p.name == 'First'), hasLength(1));
+      expect(find.byKey(const Key('pack-editor-error')), findsNothing);
+      await _finish(tester);
+    });
+
+    testWidgets('破棄して戻ったあとも、次は空の下書き', (tester) async {
+      await pumpLists(tester, library: _own, path: '/packs/create');
+      await _enter(tester, 'pack-name', 'Draft');
+      await _tap(tester, find.byKey(const Key('cancel')));
+      await _tap(tester, discard());
+      expect(location, '/edit');
+      await nav(tester, 'records');
+      expect(discard(), findsNothing);
+      // 一覧の「新しいパック」から開く。
+      await nav(tester, 'packs');
+      await _tap(tester, find.byKey(const Key('packs-create-pack')));
+      expect(location, '/packs/create');
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('pack-name')))
+            .controller!
+            .text,
+        '',
+      );
+    });
+
+    testWidgets('作成に変更があれば、サイドバーで移る前に確かめ、破棄すれば次は空', (tester) async {
+      await pumpLists(tester, library: _own, path: '/packs/create');
+      await _enter(tester, 'pack-name', 'Draft');
+      await nav(tester, 'records');
+      expect(discard(), findsOneWidget);
+      await _tap(tester, find.text('編集を続ける'));
+      expect(location, '/packs/create');
+      await nav(tester, 'records');
+      await _tap(tester, discard());
+      expect(location, '/records');
+      await nav(tester, 'create-pack');
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('pack-name')))
+            .controller!
+            .text,
+        '',
+      );
+      await nav(tester, 'records');
+      expect(discard(), findsNothing);
+    });
+
+    testWidgets('編集を保存したあと、サイドバーで移っても確認は出ない', (tester) async {
+      await pumpLists(tester, library: _own, path: '/packs/edit/p1');
+      await _enter(tester, 'pack-name', 'English 2');
+      await _save(tester);
+      await _finish(tester);
+      await nav(tester, 'records');
+      expect(discard(), findsNothing);
+      expect(location, '/records');
+    });
+
+    testWidgets('編集に変更があれば、サイドバーで確かめ、開き直すと保存された内容', (tester) async {
+      await pumpLists(tester, library: _own, path: '/packs/edit/p1');
+      await _enter(tester, 'pack-name', 'Draft');
+      await nav(tester, 'records');
+      expect(discard(), findsOneWidget);
+      await _tap(tester, discard());
+      expect(location, '/records');
+      router.go('/packs/edit/p1');
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('pack-name')))
+            .controller!
+            .text,
+        'English Basics',
+      );
+    });
+  });
+
   group('幅 375 でもはみ出さない', () {
     for (final path in [
       '/packs/create',

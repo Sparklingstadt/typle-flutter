@@ -60,7 +60,9 @@ class PackEditorPage extends ConsumerWidget {
         ],
       );
     }
-    return const _PackForm(pack: null);
+    // 離れるたびに代が進み、次に開くときは新しい下書きになる。
+    final generation = ref.watch(packCreateGenerationProvider);
+    return _PackForm(key: ValueKey('pack-create-$generation'), pack: null);
   }
 }
 
@@ -234,6 +236,9 @@ class _PackForm extends ConsumerStatefulWidget {
 
 class _PackFormState extends ConsumerState<_PackForm> {
   late final EditorGuard _guard;
+
+  /// 見えている枝にあるか。隠れているあいだは確認（[EditorGuard]）に触らない。
+  var _active = true;
   late PackInput _initialFields;
   final _name = TextEditingController();
   final _description = TextEditingController();
@@ -275,7 +280,9 @@ class _PackFormState extends ConsumerState<_PackForm> {
 
   @override
   void dispose() {
-    _guard.dirty = false;
+    if (_active) {
+      _guard.dirty = false;
+    }
     _name.dispose();
     _description.dispose();
     _category.dispose();
@@ -340,9 +347,14 @@ class _PackFormState extends ConsumerState<_PackForm> {
     setState(() => _storedOrder = next);
   }
 
-  void _leave() {
+  /// 一覧へ戻る。作成の下書きは捨てる（この枝は離れても残るので、次に開くときは新しい下書きにする）。
+  void _leave([String? path]) {
     final pack = _pack;
-    context.go(pack == null ? '/edit' : _packsPath(pack.id));
+    _guard.dirty = false;
+    context.go(path ?? (pack == null ? '/edit' : _packsPath(pack.id)));
+    if (pack == null) {
+      ref.read(packCreateGenerationProvider.notifier).next();
+    }
   }
 
   Future<void> _cancel(bool dirty) async {
@@ -404,7 +416,6 @@ class _PackFormState extends ConsumerState<_PackForm> {
     if (!mounted) {
       return;
     }
-    _guard.dirty = false;
     setState(() => _saving = false);
     final name = jsTrim(fields.name);
     ref
@@ -414,7 +425,7 @@ class _PackFormState extends ConsumerState<_PackForm> {
               ? l.wordListsPackEditorUpdated(name)
               : l.wordListsPackEditorCreated(name),
         );
-    context.go(_packsPath(pack?.id ?? id));
+    _leave(_packsPath(pack?.id ?? id));
   }
 
   @override
@@ -425,7 +436,11 @@ class _PackFormState extends ConsumerState<_PackForm> {
     final lists = document == null ? const <WordList>[] : _lists(document);
     final order = _order(lists);
     final dirty = _dirty(lists);
-    _guard.dirty = dirty;
+    // 隠れている枝（離れたあとの作成の画面）は、ほかの画面の確認を動かさない。
+    _active = TickerMode.valuesOf(context).enabled;
+    if (_active) {
+      _guard.dirty = dirty;
+    }
     final pack = _pack;
 
     return PopScope(
