@@ -64,13 +64,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardWeekCount => 'Runs this week';
 
   @override
-  String get dashboardWeekCountUnit => 'runs';
+  String dashboardWeekCountUnit(int p0) {
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: 'runs',
+      one: 'run',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get dashboardWeekStreak => 'Streak';
 
   @override
-  String get dashboardWeekStreakUnit => 'days';
+  String dashboardWeekStreakUnit(int p0) {
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: 'days',
+      one: 'day',
+    );
+    return '$_temp0';
+  }
 
   @override
   String dashboardWeekAccuracy(int p0) {
@@ -803,7 +819,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get practiceResultWords => 'Words';
 
   @override
-  String get practiceResultWordUnit => 'words';
+  String practiceResultWordUnit(int p0) {
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: 'words',
+      one: 'word',
+    );
+    return '$_temp0';
+  }
 
   @override
   String practiceResultFirstAtCount(int p0) {
@@ -1072,7 +1096,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rankingsDetailStatsRuns => 'Runs';
 
   @override
-  String get rankingsDetailStatsRunsUnit => 'runs';
+  String rankingsDetailStatsRunsUnit(int p0) {
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: 'runs',
+      one: 'run',
+    );
+    return '$_temp0';
+  }
 
   @override
   String rankingsDetailStatsAtCount(int p0) {

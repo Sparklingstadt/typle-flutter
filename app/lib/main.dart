@@ -32,16 +32,16 @@ Future<void> main() async {
   } else {
     repository = await FileWorkspaceRepository.standard();
   }
-  runApp(
-    ProviderScope(
-      overrides: [
-        workspaceRepositoryProvider.overrideWithValue(repository),
-        settingsStoreProvider.overrideWithValue(SettingsStore(prefs)),
-        defaultDeviceNameProvider.overrideWith(localizedDefaultDeviceName),
-      ],
-      child: const _Root(),
-    ),
+  final container = ProviderContainer(
+    overrides: [
+      workspaceRepositoryProvider.overrideWithValue(repository),
+      settingsStoreProvider.overrideWithValue(SettingsStore(prefs)),
+      defaultDeviceNameProvider.overrideWith(localizedDefaultDeviceName),
+    ],
   );
+  // ホームが一瞬見えてからツアーへ移らないよう、最初の画面の前に読んでおく。
+  await preloadWorkspace(container);
+  runApp(UncontrolledProviderScope(container: container, child: const _Root()));
 }
 
 class _Root extends StatefulWidget {

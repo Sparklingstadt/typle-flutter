@@ -18,7 +18,11 @@ Map<String, String> _messages(String locale) {
 }
 
 Set<String> _placeholders(String message) =>
-    RegExp(r'\{(\w+)\}').allMatches(message).map((m) => m.group(1)!).toSet();
+    // plural/select の枝（=1{run}・other{runs}）は引数ではない。
+    RegExp(r'(?<!=\d|other)\{(\w+)\}')
+        .allMatches(message)
+        .map((m) => m.group(1)!)
+        .toSet();
 
 void main() {
   final ja = _messages('ja');
@@ -127,5 +131,19 @@ void main() {
   test('知らないキーでも例外にならず、キーを返す', () {
     final l = lookupAppLocalizations(const Locale('ja'));
     expect(errorText(l, const TypleError('noSuchKey')), 'noSuchKey');
+  });
+
+  test('英語の単位は 1 のとき単数（1 run・1 day・1 word）', () {
+    final e = lookupAppLocalizations(const Locale('en'));
+    expect(e.dashboardWeekCountUnit(1), 'run');
+    expect(e.dashboardWeekCountUnit(2), 'runs');
+    expect(e.dashboardWeekStreakUnit(1), 'day');
+    expect(e.dashboardWeekStreakUnit(0), 'days');
+    expect(e.rankingsDetailStatsRunsUnit(1), 'run');
+    expect(e.practiceResultWordUnit(1), 'word');
+    expect(e.practiceResultWordUnit(5), 'words');
+    final j = lookupAppLocalizations(const Locale('ja'));
+    expect(j.dashboardWeekCountUnit(1), '回');
+    expect(j.dashboardWeekStreakUnit(3), '日');
   });
 }

@@ -1,7 +1,8 @@
 import 'dart:convert';
-import 'dart:typed_data';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:typle/lists/list_draft.dart';
 import 'package:typle/platform/file_open.dart';
@@ -202,6 +203,24 @@ void main() {
       final opener = _FakeOpener(null)
         ..error = const TypleError('importTooLarge');
       await expectReason(tester, opener, 'ファイルは1 MiB以内にしてください。');
+    });
+
+    testWidgets('選ぶ画面や読み込みが TypleError 以外で失敗しても理由を出して行と名前を変えない', (
+      tester,
+    ) async {
+      final opener = _FakeOpener(null)
+        ..error = PlatformException(code: 'read_failed');
+      await _open(tester, opener, path: '/lists/a/edit');
+      await _import(tester);
+      expect(find.textContaining('データを取得・保存できませんでした。'), findsOneWidget);
+      expect(_displays(tester), ['one', 'two']);
+      expect(_name(tester), 'Alpha');
+    });
+
+    testWidgets('ファイルの読み込みで FileSystemException が出ても理由を出す', (tester) async {
+      final opener = _FakeOpener(null)
+        ..error = const FileSystemException('cannot read');
+      await expectReason(tester, opener, 'データを取得・保存できませんでした。');
     });
 
     testWidgets('知らない拡張子は理由を出して行を変えない', (tester) async {

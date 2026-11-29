@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:typle/app/welcome_gate.dart';
 import 'package:typle/state/providers.dart';
 import 'package:typle/storage/memory_workspace_repository.dart';
 import 'package:typle/storage/settings_store.dart';
@@ -31,7 +32,60 @@ WordList _list(String id) => WordList(
   createdAt: '2026-01-01T00:00:00.000Z',
 );
 
+/// 読み込みが終わるまで revision が null の repo（ファイルの repo と同じ）。
+class _SlowLoad extends MemoryWorkspaceRepository {
+  _SlowLoad({this.fail = false}) : super(revision: 0);
+
+  final bool fail;
+  bool loaded = false;
+
+  @override
+  int? get revision => loaded ? super.revision : null;
+
+  @override
+  Future<WorkspaceDocument> load() async {
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    if (fail) {
+      throw const TypleError('localReadFailed');
+    }
+    loaded = true;
+    return super.load();
+  }
+}
+
 void main() {
+  test('最初の画面の前に読んでおくと、初回でもホームを経ずにツアーと分かる', () async {
+    SharedPreferences.setMockInitialValues({});
+    final store = SettingsStore(await SharedPreferences.getInstance());
+    final c = ProviderContainer.test(
+      overrides: [
+        workspaceRepositoryProvider.overrideWithValue(_SlowLoad()),
+        settingsStoreProvider.overrideWithValue(store),
+        defaultDeviceNameProvider.overrideWithValue('デフォルト'),
+      ],
+    );
+    final before = c.listen(shouldWelcomeProvider, (_, _) {});
+    expect(before.read(), false); // 読む前（ここで描くとホームが一瞬見える）
+    await preloadWorkspace(c);
+    expect(c.read(shouldWelcomeProvider), true);
+  });
+
+  test('読めなかったときも preloadWorkspace は投げず、失敗は状態に残る', () async {
+    SharedPreferences.setMockInitialValues({});
+    final store = SettingsStore(await SharedPreferences.getInstance());
+    final c = ProviderContainer.test(
+      overrides: [
+        workspaceRepositoryProvider.overrideWithValue(_SlowLoad(fail: true)),
+        settingsStoreProvider.overrideWithValue(store),
+        defaultDeviceNameProvider.overrideWithValue('デフォルト'),
+      ],
+    );
+    c.listen(workspaceProvider, (_, _) {});
+    await preloadWorkspace(c);
+    expect(c.read(workspaceProvider).hasError, true);
+    expect(c.read(shouldWelcomeProvider), false);
+  });
+
   test('保存したことがなく印もないとツアーを見せ、保存すると見せない', () async {
     final c = await make(MemoryWorkspaceRepository(revision: 0));
     expect(c.read(shouldWelcomeProvider), true);

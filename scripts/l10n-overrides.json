@@ -10,7 +10,11 @@
     "storage.local": "このアプリに保存",
     "settings.language.note": "選んだ言語はこのアプリに保存されます。",
     "errors.localReadFailed": "このアプリの保存データを読み込めません。元のデータは変更していません。",
-    "errors.localWriteFailed": "このアプリに保存できません。空き容量を確認して再試行してください。"
+    "errors.localWriteFailed": "このアプリに保存できません。空き容量を確認して再試行してください。",
+    "dashboard.week.countUnit": "{p0, plural, other{回}}",
+    "dashboard.week.streakUnit": "{p0, plural, other{日}}",
+    "rankings.detail.stats.runsUnit": "{p0, plural, other{回}}",
+    "practice.result.wordUnit": "{p0, plural, other{語}}"
   },
   "en": {
     "dashboard.sourceLocal": "Totals are based on the records saved in this app.",
@@ -24,6 +28,10 @@
     "settings.language.note": "The language you choose is saved in this app.",
     "errors.localReadFailed": "Cannot read the data saved in this app. The original data has not been changed.",
     "errors.localWriteFailed": "Cannot save in this app. Check the free space and try again.",
+    "dashboard.week.countUnit": "{p0, plural, =1{run} other{runs}}",
+    "dashboard.week.streakUnit": "{p0, plural, =1{day} other{days}}",
+    "rankings.detail.stats.runsUnit": "{p0, plural, =1{run} other{runs}}",
+    "practice.result.wordUnit": "{p0, plural, =1{word} other{words}}",
     "dashboard.week.times": "{p0, plural, =1{1 run} other{{p0} runs}}",
     "dashboard.next.words": "{p0, plural, =1{1 word} other{{p0} words}}",
     "dashboard.next.stale": "Not practiced for {p0, plural, =1{1 day} other{{p0} days}}",

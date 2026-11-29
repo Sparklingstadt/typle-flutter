@@ -125,6 +125,15 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
       if (mounted) {
         setState(() => _error = errorText(l, e));
       }
+    } on Exception catch (_) {
+      // 選ぶ画面や読み込みの失敗（PlatformException・FileSystemException など）。
+      // Swift 版の errorText と同じく、TypleError でなければ一般の失敗の文言にする。
+      if (mounted) {
+        setState(
+          () =>
+              _error = errorText(l, const TypleError('workspaceRequestFailed')),
+        );
+      }
     }
   }
 

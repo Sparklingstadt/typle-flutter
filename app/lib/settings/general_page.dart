@@ -90,7 +90,7 @@ class GeneralPage extends ConsumerWidget {
               child: TypleButton(
                 key: const Key('settings-packs-open'),
                 variant: TypleButtonVariant.outline,
-                onPressed: () => context.go('/welcome'),
+                onPressed: () => context.push('/welcome'),
                 child: Text(l.settingsPacksOpen),
               ),
             ),

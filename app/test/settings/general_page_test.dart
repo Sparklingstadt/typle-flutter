@@ -11,6 +11,10 @@ Future<void> _open(
   Map<String, Object> prefs = const {'typle-r:language': 'ja'},
 }) => pumpLists(tester, lists: const [], prefs: prefs, path: '/general');
 
+// push で重ねた画面は currentConfiguration.uri には出ないので、いちばん上の一致を見る。
+String _top() =>
+    router.routerDelegate.currentConfiguration.last.matchedLocation;
+
 void main() {
   testWidgets('表示言語を切り替えると、その場で文言が変わり保存される', (tester) async {
     await _open(tester);
@@ -104,7 +108,7 @@ void main() {
     await tester.tap(entry);
     await tester.pumpAndSettle();
     // ツアーは外側の画面。ホーム・練習ではないので移されない。
-    expect(location, '/welcome');
+    expect(_top(), '/welcome');
     expect(find.byKey(const Key('page-welcome')), findsOneWidget);
 
     Future<void> tap(String key) async {
@@ -123,5 +127,19 @@ void main() {
     final ids = savedLists.map((l) => l.id).toList();
     expect(ids.first, 'mine');
     expect(ids, ['mine', for (final l in pack.lists) l.id]);
+  });
+
+  testWidgets('一般から開いたツアーは、戻る操作で一般に戻る（アプリを閉じない）', (tester) async {
+    await pumpLists(tester, lists: [], path: '/general');
+    final entry = find.byKey(const Key('settings-packs-open'));
+    await tester.ensureVisible(entry);
+    await tester.tap(entry);
+    await tester.pumpAndSettle();
+    expect(_top(), '/welcome');
+    expect(router.canPop(), isTrue);
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(_top(), '/general');
+    expect(find.byKey(const Key('page-welcome')), findsNothing);
   });
 }

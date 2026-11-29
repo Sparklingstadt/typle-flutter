@@ -6,6 +6,7 @@ import 'package:typle/practice/practice_controller.dart';
 import 'package:typle/practice/widgets/target_text.dart';
 import 'package:typle/state/providers.dart';
 import 'package:typle/welcome/widgets/key_toggle.dart';
+import 'package:typle/welcome/widgets/step_dots.dart';
 import 'package:typle/welcome/widgets/typed_heading.dart';
 import 'package:typle_core/typle_core.dart';
 
@@ -60,6 +61,27 @@ void _reduceMotion(WidgetTester tester) {
 }
 
 void main() {
+  testWidgets('上の帯と「あとで」は安全領域（状態バーやノッチ）の内側に出る', (tester) async {
+    _reduceMotion(tester);
+    const inset = FakeViewPadding(top: 59, left: 59, right: 59, bottom: 34);
+    tester.view.padding = inset;
+    tester.view.viewPadding = inset;
+    addTearDown(tester.view.resetPadding);
+    addTearDown(tester.view.resetViewPadding);
+    await _open(tester);
+    await _pickInterest(tester, 'language/en');
+    final later = tester.getTopLeft(find.byKey(const Key('welcome-later')));
+    expect(later.dy, greaterThanOrEqualTo(59));
+    expect(
+      tester.getTopLeft(find.byType(StepDots)).dx,
+      greaterThanOrEqualTo(59),
+    );
+    expect(
+      tester.getTopRight(find.byKey(const Key('welcome-later'))).dx,
+      lessThanOrEqualTo(1400 - 59),
+    );
+  });
+
   testWidgets('ステップ1：関心を選ぶと入門パックと最初の単語が右に出る', (tester) async {
     _reduceMotion(tester);
     await _open(tester);

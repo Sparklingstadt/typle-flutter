@@ -223,60 +223,62 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
     return Scaffold(
       key: const Key('page-welcome'),
       backgroundColor: c.page,
-      body: Focus(
-        focusNode: _focus,
-        autofocus: true,
-        onKeyEvent: _onKey,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final wide = constraints.maxWidth >= _twoColumns;
-            final gutter = constraints.maxWidth >= 600 ? 32.0 : 20.0;
-            return SingleChildScrollView(
-              padding: EdgeInsets.symmetric(horizontal: gutter, vertical: 40),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1040),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _header(l),
-                      const SizedBox(height: 32),
-                      if (_error != null) ...[
-                        StatusMessage.error(
-                          _error!,
-                          key: const Key('welcome-status'),
-                        ),
+      body: SafeArea(
+        child: Focus(
+          focusNode: _focus,
+          autofocus: true,
+          onKeyEvent: _onKey,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final wide = constraints.maxWidth >= _twoColumns;
+              final gutter = constraints.maxWidth >= 600 ? 32.0 : 20.0;
+              return SingleChildScrollView(
+                padding: EdgeInsets.symmetric(horizontal: gutter, vertical: 40),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1040),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _header(l),
                         const SizedBox(height: 32),
+                        if (_error != null) ...[
+                          StatusMessage.error(
+                            _error!,
+                            key: const Key('welcome-status'),
+                          ),
+                          const SizedBox(height: 32),
+                        ],
+                        if (_step == _Step.start)
+                          _startStep(l)
+                        else if (wide)
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(child: _left(l)),
+                              const SizedBox(width: 40),
+                              SizedBox(
+                                width:
+                                    (constraints.maxWidth - gutter * 2) * 0.42 <
+                                        420
+                                    ? (constraints.maxWidth - gutter * 2) * 0.42
+                                    : 420,
+                                child: _panel(l),
+                              ),
+                            ],
+                          )
+                        else ...[
+                          _left(l),
+                          const SizedBox(height: 24),
+                          _panel(l),
+                        ],
                       ],
-                      if (_step == _Step.start)
-                        _startStep(l)
-                      else if (wide)
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(child: _left(l)),
-                            const SizedBox(width: 40),
-                            SizedBox(
-                              width:
-                                  (constraints.maxWidth - gutter * 2) * 0.42 <
-                                      420
-                                  ? (constraints.maxWidth - gutter * 2) * 0.42
-                                  : 420,
-                              child: _panel(l),
-                            ),
-                          ],
-                        )
-                      else ...[
-                        _left(l),
-                        const SizedBox(height: 24),
-                        _panel(l),
-                      ],
-                    ],
+                    ),
                   ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );

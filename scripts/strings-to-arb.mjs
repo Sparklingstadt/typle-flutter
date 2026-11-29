@@ -86,7 +86,8 @@ function convertIcu(value, where) {
   const numeric = new Set();
   for (const m of value.matchAll(/\{(\w+)\s*,\s*plural\s*,/g)) numeric.add(m[1]);
   const names = new Set();
-  for (const m of value.matchAll(/\{(\w+)\s*[,}]/g)) names.add(m[1]);
+  // plural/select の枝（`=1{run}`・`other{runs}`）は引数ではない。
+  for (const m of value.matchAll(/(?<!=\d|other|zero|one|two|few|many)\{(\w+)\s*[,}]/g)) names.add(m[1]);
   for (const n of numeric) names.add(n);
   return {
     text: value,

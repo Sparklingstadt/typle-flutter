@@ -16,18 +16,25 @@ class FilePickerOpener implements FileOpener {
 
   @override
   Future<({String name, Uint8List bytes})?> pickWordFile() async {
-    final file = await FilePicker.pickFile(
-      type: FileType.custom,
-      allowedExtensions: const ['csv', 'tsv', 'txt'],
-    );
-    if (file == null) {
-      return null;
+    try {
+      final file = await FilePicker.pickFile(
+        type: FileType.custom,
+        allowedExtensions: const ['csv', 'tsv', 'txt'],
+      );
+      if (file == null) {
+        return null;
+      }
+      final length = await file.length();
+      if (length != null && length > maxImportBytes) {
+        throw const TypleError('importTooLarge');
+      }
+      return (name: file.name, bytes: await file.readAsBytes());
+    } on TypleError {
+      rethrow;
+    } on Exception {
+      // PlatformException・FileSystemException など。画面には一般の失敗の文言を出す。
+      throw const TypleError('workspaceRequestFailed');
     }
-    final length = await file.length();
-    if (length != null && length > maxImportBytes) {
-      throw const TypleError('importTooLarge');
-    }
-    return (name: file.name, bytes: await file.readAsBytes());
   }
 }
 

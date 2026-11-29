@@ -275,7 +275,12 @@ List<Widget> _sections(
           _Stat(
             key: const Key('home-stat-count'),
             label: l.dashboardWeekCount,
-            parts: [('${summary.weekCount}', l.dashboardWeekCountUnit)],
+            parts: [
+              (
+                '${summary.weekCount}',
+                l.dashboardWeekCountUnit(summary.weekCount),
+              ),
+            ],
             delta: _weekDelta(
               l,
               summary.weekCount,
@@ -286,7 +291,9 @@ List<Widget> _sections(
           _Stat(
             key: const Key('home-stat-streak'),
             label: l.dashboardWeekStreak,
-            parts: [('${summary.streak}', l.dashboardWeekStreakUnit)],
+            parts: [
+              ('${summary.streak}', l.dashboardWeekStreakUnit(summary.streak)),
+            ],
             delta: summary.practicedToday
                 ? Delta(
                     icon: Icons.check,
