@@ -1,7 +1,9 @@
 import 'dart:math';
 
+import 'catalog_choices.dart';
 import 'followed_packs.dart';
 import 'packs.dart';
+import 'support.dart' show randomId;
 
 // 初めての人のツアー（typle-r の src/lib/welcome.ts と src/lib/interests.ts、v2.61.0 と v2.65.0）：興味を選び、
 // それぞれの入り口のパックをフォローし、練習を始める。
@@ -178,32 +180,22 @@ List<OfficialPack> starterPacks({List<OfficialPack>? official}) {
 }
 
 /// 選んだ公式パックを、渡した順に終わりにフォローしたライブラリ。もうフォローしているパックはそのまま。
-///
-/// 仮の形（計画5 のタスク6）：Swift は applyCatalogChoices を通す。タスク7 でそれに置き換える。
 Library followOfficialPacks(
   Library library,
   List<OfficialPack> entries, {
   List<OfficialPack>? official,
   DateTime? now,
   String Function()? newId,
-}) {
-  var next = library;
-  for (final entry in entries) {
-    final followed = next.packs.any(
-      (p) => p.isFollowed && p.origin?.catalogId == entry.catalogId,
-    );
-    if (!followed) {
-      next = followPack(
-        next,
-        official: official,
-        catalogId: entry.catalogId,
-        now: now,
-        newId: newId,
-      );
-    }
-  }
-  return next;
-}
+}) => applyCatalogChoices(
+  library,
+  [
+    for (final e in entries)
+      CatalogChoice(catalogId: e.catalogId, follow: true),
+  ],
+  official: official,
+  ids: (entry) => followIds(entry, packId: (newId ?? randomId)()),
+  now: now,
+);
 
 /// ツアーを見せるか：この端末にまだ何も保存がなく、ツアーを閉じていない（shouldWelcome）。
 bool shouldWelcome({required int? revision, required bool dismissed}) =>

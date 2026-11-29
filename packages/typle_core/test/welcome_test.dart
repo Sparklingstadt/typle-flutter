@@ -70,7 +70,6 @@ void main() {
     expect(shouldWelcome(revision: null, dismissed: false), isFalse);
   });
 
-  // followOfficialPacks はタスク7 で applyCatalogChoices の上に作り直す。
   test('testFollowOfficialPacksKeepsTheLibraryAndThePacksFollowedAlready', () {
     final mine = Library(
       packs: const [WordPack(id: 'own', name: 'Mine', createdAt: '2026-01-01')],

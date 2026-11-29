@@ -3,17 +3,21 @@ import 'package:collection/collection.dart';
 import 'dates.dart';
 import 'models.dart';
 import 'pack_editing.dart' show trimLevels;
+import 'pack_file.dart';
 import 'packs.dart';
 import 'support.dart';
 import 'word_lists.dart';
 
 // ライブラリがフォローする公式パック（typle-r の src/lib/followedPacks.ts）。フォローしているパックは公式パックと
 // 同じに保ち、そのリストは単語なしで保存して、読むときにカタログが単語を戻す。
-//
-// ここにあるのは、保存の形（Library）と移行・初めのライブラリが使う分だけ（計画5 のタスク6）。followIds・ownPacks・
-// [followPack] の id を渡す形はタスク7 で足す。
 
 bool isFollowed(WordPack pack) => pack.isFollowed;
+
+/// リストを入れられるパック：フォローしていないもの。
+List<WordPack> ownPacks(List<WordPack> packs) => [
+  for (final p in packs)
+    if (!p.isFollowed) p,
+];
 
 /// 保存する形のリスト：フォローしているパックのリストは単語なしで、`followOfficial` が戻す。
 Library withoutFollowedWords(Library library) {
@@ -106,26 +110,36 @@ Library followOfficial(Library library, {List<OfficialPack>? official}) {
 }
 
 /// 公式パックをフォローする：フォローしたパックとして終わりに足し（名前が重なれば（2）（3）…）、リストは公式の
-/// 順で、それからライブラリをカタログにそろえる。リストの id は Web 版と同じく `<pack id>:<official list id>`。
+/// 順で、それからライブラリをカタログにそろえる。リストの id は [ids]。渡さなければ、新しいパックの id（[newId]）で
+/// followIds が作る Web 版と同じ `<pack id>:<official list id>`。
 ///
-/// 仮の形（計画5 のタスク6）：Swift はパックファイルを足す addPackFile を通す。タスク7・9 でそれに置き換える。
+/// Swift は公式パックをパックファイルにして addPackFile で足す。パックファイルはタスク9 なので、ここでは addPackFile
+/// の検査と作り方のうち公式パックに要るもの（リストがあること・名前・リストの id の数・フォローの上限・リストの検証・
+/// レベルの整理）を書いた。カタログの大きさの検査（checkSizes）は、公式パックは超えないので書いていない。
 Library followPack(
   Library library, {
   List<OfficialPack>? official,
   required String catalogId,
+  NewPackIds? ids,
   DateTime? now,
   String Function()? newId,
 }) {
   final catalog = official ?? officialPacks();
   final entry = catalog.firstWhereOrNull((e) => e.catalogId == catalogId);
   if (entry == null) throw const TypleError('packDeleted');
+  final given = ids ?? followIds(entry, packId: (newId ?? randomId)());
+  if (entry.lists.isEmpty) throw const TypleError('packFileUnreadable');
+  if (given.lists.length != entry.lists.length) {
+    throw const TypleError('invalidWorkspace');
+  }
+  final wanted = jsTrim(entry.pack.name);
+  if (wanted.isEmpty) throw const TypleError('packNameRequired');
   if (followedPackCount(library.packs) >= maxFollowedPacks) {
     throw TypleError('followLimit', {'max': '$maxFollowedPacks'});
   }
-  final packId = (newId ?? randomId)();
   final createdAt = isoString(now ?? DateTime.now());
   final lists = <WordList>[];
-  for (final item in entry.lists) {
+  for (final (n, item) in entry.lists.indexed) {
     validateList(
       WordList(
         id: '',
@@ -137,12 +151,12 @@ Library followPack(
     );
     lists.add(
       WordList(
-        id: '$packId:${item.id}',
+        id: given.lists[n],
         name: jsTrim(item.name),
         words: item.words,
         createdAt: createdAt,
         levels: trimLevels(item.levels),
-        packId: packId,
+        packId: given.pack,
         writing: item.writing,
       ),
     );
@@ -154,8 +168,8 @@ Library followPack(
     tags: entry.pack.tags,
   );
   final pack = WordPack(
-    id: packId,
-    name: unique(names, jsTrim(entry.pack.name), limit: maxPackName),
+    id: given.pack,
+    name: unique(names, wanted, limit: maxPackName),
     createdAt: createdAt,
     description: description.isEmpty ? null : description,
     category: labels.category,
@@ -166,6 +180,7 @@ Library followPack(
       followed: true,
     ),
   );
+  // 新しいリストは終わりに、ファイルの順に。それぞれ公式のリストに結ぶ。
   final added = separateLevels(Library(lists: lists)).lists;
   return followOfficial(
     Library(
@@ -177,5 +192,15 @@ Library followPack(
       ],
     ),
     official: catalog,
+  );
+}
+
+/// フォローするパックの id：新しいパックの id と、リストの `<pack id>:<official list id>`（あとでカタログが足す
+/// リストに followOfficial が付ける id と同じ）。
+NewPackIds followIds(OfficialPack entry, {String? packId}) {
+  final id = packId ?? randomId();
+  return NewPackIds(
+    pack: id,
+    lists: [for (final l in entry.lists) '$id:${l.id}'],
   );
 }

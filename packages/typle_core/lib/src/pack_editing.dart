@@ -147,3 +147,20 @@ String _newPackId(Library library, String listId) {
   }
   return id;
 }
+
+/// パックを、そのリストと記録ごと消す。フォローしているパックなら、フォローを外す。
+Library deletePack(Library library, {required String packId}) {
+  _requirePack(library, packId);
+  return settle(
+    Library(
+      packs: [
+        for (final p in library.packs)
+          if (p.id != packId) p,
+      ],
+      lists: [
+        for (final l in library.lists)
+          if (l.packId != packId) l,
+      ],
+    ),
+  );
+}

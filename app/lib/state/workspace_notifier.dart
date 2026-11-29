@@ -35,8 +35,6 @@ class WorkspaceNotifier extends AsyncNotifier<WorkspaceDocument> {
 
   /// 選んだ公式パックをフォローする。最初の保存まではスターターパックを見せているだけなので、`replacing` なら
   /// それを捨てて、選んだパックだけをフォローする。
-  ///
-  /// 仮の形（計画5 のタスク6）：core の followOfficialPacks はタスク7 で applyCatalogChoices の上に作り直す。
   Future<void> addOfficialPacks(
     List<OfficialPack> entries, {
     required bool replacing,
