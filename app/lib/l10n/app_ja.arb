@@ -1572,5 +1572,11 @@
   "settingsAppearanceSystem": "システム",
   "settingsAppearanceLight": "ライト",
   "settingsAppearanceDark": "ダーク",
-  "settingsAppearanceCurrent": "使用中"
+  "settingsAppearanceCurrent": "使用中",
+  "practiceWritingModelDescription": "画面に書いた文字を読み取るには、この言語の手書きのモデルをダウンロードします。読み取りは端末の中で行います。",
+  "practiceWritingModelDownload": "モデルをダウンロード",
+  "practiceWritingModelDownloading": "ダウンロードしています…",
+  "practiceWritingModelFailed": "手書きのモデルを入れられないため、OS の手書き入力を使います。",
+  "practiceWritingModelRetry": "もう一度ダウンロード",
+  "errorsWritingModelUnavailable": "手書きのモデルをダウンロードできませんでした。ネットワークの接続と空き容量を確認してください。"
 }

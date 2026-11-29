@@ -2266,4 +2266,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAppearanceCurrent => 'In use';
+
+  @override
+  String get practiceWritingModelDescription =>
+      'To read what you write on the screen, download the handwriting model for this language. Reading happens on this device.';
+
+  @override
+  String get practiceWritingModelDownload => 'Download model';
+
+  @override
+  String get practiceWritingModelDownloading => 'Downloading…';
+
+  @override
+  String get practiceWritingModelFailed =>
+      'The handwriting model can’t be installed, so your system’s handwriting input is used instead.';
+
+  @override
+  String get practiceWritingModelRetry => 'Try downloading again';
+
+  @override
+  String get errorsWritingModelUnavailable =>
+      'Couldn’t download the handwriting model. Check your network connection and free storage.';
 }
