@@ -1,0 +1,28 @@
+{
+  "ja": {
+    "dashboard.sourceLocal": "この端末に保存された記録から集計しています。",
+    "devices.description": "練習に使う端末やキーボードを登録します。「練習する」で選ぶと、どの端末で練習したかが記録に残ります。",
+    "devices.empty.example": "例：Magic Keyboard（JIS）、HHKB（US）",
+    "devices.current.heading": "この端末で練習に使う端末",
+    "devices.current.changeLabel": "この端末で練習に使う端末を変更（現在：%@）",
+    "devices.dialog.namePlaceholder": "例：Magic Keyboard",
+    "devices.dialog.use": "この端末で練習に使う端末にする",
+    "storage.local": "この端末に保存",
+    "settings.language.note": "選んだ言語はこの端末に保存されます。",
+    "errors.localReadFailed": "この端末の保存データを読み込めません。元のデータは変更していません。",
+    "errors.localWriteFailed": "この端末に保存できません。空き容量を確認して再試行してください。"
+  },
+  "en": {
+    "dashboard.sourceLocal": "Totals are based on the records saved on this device.",
+    "devices.description": "Register the devices and keyboards you practise on. Choose one in “Practice” and your records will show which device you used.",
+    "devices.empty.example": "e.g. Magic Keyboard (JIS), HHKB (US)",
+    "devices.current.heading": "Device used for practice here",
+    "devices.current.changeLabel": "Change the device used for practice here (current: %@)",
+    "devices.dialog.namePlaceholder": "e.g. Magic Keyboard",
+    "devices.dialog.use": "Use this device for practice here",
+    "storage.local": "Saved on this device",
+    "settings.language.note": "The language you choose is saved on this device.",
+    "errors.localReadFailed": "Cannot read the data saved on this device. The original data has not been changed.",
+    "errors.localWriteFailed": "Cannot save on this device. Check the free space and try again."
+  }
+}
