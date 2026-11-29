@@ -14,6 +14,7 @@ import '../design/widgets/typle_button.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/error_text.g.dart';
 import '../l10n/format.dart';
+import '../platform/file_open.dart';
 import '../state/providers.dart';
 import 'editor_guard.dart';
 import 'list_draft.dart';
@@ -88,6 +89,76 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
         context.go('/lists');
       }
     }
+  }
+
+  /// 単語ファイルを選んで読む（Swift 版の `readFile`）。入力済みの行があれば置き換えか足すかを聞く。
+  Future<void> _import() async {
+    final l = AppLocalizations.of(context);
+    setState(() => _error = null);
+    try {
+      final picked = await ref.read(fileOpenerProvider).pickWordFile();
+      if (picked == null || !mounted) {
+        return;
+      }
+      final format = WordFileFormat.fromFileName(picked.name);
+      if (format == null) {
+        throw const TypleError('importFileType');
+      }
+      final words = parseWordData(picked.bytes, format);
+      if (_draft.name.trim().isEmpty) {
+        final dot = picked.name.lastIndexOf('.');
+        final base = dot > 0 ? picked.name.substring(0, dot) : picked.name;
+        _name.text = base;
+        _draft = _draft.copyWith(name: base);
+      }
+      var replacing = true;
+      if (_draft.rows.any((r) => ListDraft.filled(r.word))) {
+        final choice = await _askImport(words.length);
+        if (choice == null) {
+          setState(() {});
+          return;
+        }
+        replacing = choice;
+      }
+      _update(_draft.importWords(words, replacing: replacing));
+    } on TypleError catch (e) {
+      if (mounted) {
+        setState(() => _error = errorText(l, e));
+      }
+    }
+  }
+
+  /// 置き換えるなら true、足すなら false、取り消しなら null。
+  Future<bool?> _askImport(int count) {
+    final l = AppLocalizations.of(context);
+    final filled = _draft.filledCount;
+    return showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l.wordListsImportExisting),
+        content: Text(l.wordListsImportAppendHint(filled, count)),
+        actions: [
+          TypleButton(
+            key: const Key('import-cancel'),
+            variant: TypleButtonVariant.outline,
+            onPressed: () => Navigator.pop(context),
+            child: Text(l.commonFormCancel),
+          ),
+          TypleButton(
+            key: const Key('import-append'),
+            variant: TypleButtonVariant.outline,
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l.wordListsImportAdd(count)),
+          ),
+          TypleButton(
+            key: const Key('import-replace'),
+            variant: TypleButtonVariant.destructive,
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l.wordListsImportReplaceWith(count)),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _save() async {
@@ -473,17 +544,40 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-          child: Row(
+          child: Wrap(
+            spacing: 10,
+            runSpacing: 8,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text(
-                l.wordListsEditorWords,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    l.wordListsEditorWords,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  CountBadge('${rows.length} / $limit'),
+                ],
+              ),
+              TypleButton(
+                key: const Key('import-words'),
+                variant: TypleButtonVariant.outline,
+                size: TypleButtonSize.sm,
+                onPressed: followed ? null : _import,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.file_upload_outlined, size: 14),
+                    const SizedBox(width: 6),
+                    Text(l.wordListsImportOpen),
+                  ],
                 ),
               ),
-              const SizedBox(width: 10),
-              CountBadge('${rows.length} / $limit'),
             ],
           ),
         ),

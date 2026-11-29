@@ -101,6 +101,32 @@ class ListDraft {
     return copyWith(rows: next.isEmpty ? [emptyRow()] : next);
   }
 
+  /// 取り込んだ [words] を入れた下書き。[replacing] なら今の行を捨て、そうでなければ中身のある行の後ろに足す。
+  /// 合わせて [maxWords] を超えるなら `TypleError('importTooManyRows')`。
+  ListDraft importWords(List<Word> words, {required bool replacing}) {
+    final kept = replacing
+        ? const <DraftRow>[]
+        : rows.where((r) => filled(r.word)).toList();
+    if (kept.length + words.length > maxWords) {
+      throw const TypleError('importTooManyRows');
+    }
+    return copyWith(
+      rows: [
+        ...kept,
+        for (final word in words)
+          (
+            key: Object(),
+            word: Word(
+              display: word.display,
+              input: word.input == word.display ? '' : word.input,
+              annotation: word.annotation,
+              inputType: word.inputType,
+            ),
+          ),
+      ],
+    );
+  }
+
   /// 名前・単語・手書きの印が同じか（行のキーは見ない）。保存や読み込みのあとと比べて、変更の有無を決める。
   bool sameContent(ListDraft other) =>
       name == other.name &&
