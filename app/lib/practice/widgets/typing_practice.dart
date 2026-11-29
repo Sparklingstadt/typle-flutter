@@ -327,13 +327,31 @@ class TypingPractice extends ConsumerWidget {
                   ],
                 ),
               ),
-            GestureDetector(
-              key: const Key('simple-keys-all'),
-              behavior: HitTestBehavior.opaque,
+            Semantics(
+              button: true,
+              link: true,
+              excludeSemantics: true,
+              label: l.practiceWordSimpleKeysAll,
               onTap: () => context.go('/input'),
-              child: Text(
-                l.practiceWordSimpleKeysAll,
-                style: muted.copyWith(decoration: TextDecoration.underline),
+              child: GestureDetector(
+                key: const Key('simple-keys-all'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () => context.go('/input'),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minWidth: 44,
+                    minHeight: 44,
+                  ),
+                  child: Center(
+                    widthFactor: 1,
+                    child: Text(
+                      l.practiceWordSimpleKeysAll,
+                      style: muted.copyWith(
+                        decoration: TextDecoration.underline,
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
           ],

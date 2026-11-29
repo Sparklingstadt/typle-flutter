@@ -52,6 +52,12 @@ void main() {
     expect(s.writing, isFalse);
   });
 
+  test('知らない writingMode の値は Handwriting にしない', () async {
+    SharedPreferences.setMockInitialValues({'writingMode': 'pen'});
+    final s = SettingsStore(await SharedPreferences.getInstance());
+    expect(s.writing, isFalse);
+  });
+
   test('writingMethod は名前を保存し、知らない値は canvas', () async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();

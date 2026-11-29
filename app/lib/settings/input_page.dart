@@ -110,47 +110,55 @@ class _Setting extends StatelessWidget {
       title: heading,
       description: description,
       children: [
-        InkWell(
-          key: switchKey,
-          borderRadius: BorderRadius.circular(TypleRadius.lg),
+        Semantics(
+          container: true,
+          excludeSemantics: true,
+          toggled: value,
+          label: label,
+          hint: hint,
           onTap: () => onChanged(!value),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(TypleRadius.lg),
-              border: Border.all(color: c.border),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        label,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w500,
+          child: InkWell(
+            key: switchKey,
+            borderRadius: BorderRadius.circular(TypleRadius.lg),
+            onTap: () => onChanged(!value),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(TypleRadius.lg),
+                border: Border.all(color: c.border),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          label,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        hint,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: c.mutedForeground,
+                        const SizedBox(height: 2),
+                        Text(
+                          hint,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: c.mutedForeground,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                ExcludeSemantics(
-                  child: IgnorePointer(
-                    child: Switch(value: value, onChanged: onChanged),
+                  const SizedBox(width: 12),
+                  ExcludeSemantics(
+                    child: IgnorePointer(
+                      child: Switch(value: value, onChanged: onChanged),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

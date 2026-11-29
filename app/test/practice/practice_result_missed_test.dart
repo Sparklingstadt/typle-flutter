@@ -311,4 +311,185 @@ void main() {
     final meaning = tester.getRect(find.text('猫'));
     expect(how.left - meaning.left, greaterThan(400));
   });
+  testWidgets('375 px の幅（欄の幅 287）では縦の形になり、長い文字でもはみ出さない', (tester) async {
+    for (final writing in [false, true]) {
+      await pumpMissed(
+        tester,
+        width: 287,
+        words: const [
+          Word(
+            display: '長い見出しの単語です',
+            input: 'averyveryverylongwordthatkeepsgoing',
+            annotation: 'ここにはとても長い意味が入っていて、何行にも折り返す',
+          ),
+        ],
+        mistakes: [
+          WordMistake(
+            index: 0,
+            count: 12,
+            position: 3,
+            typed: writing ? 'これはとても長い読み取りの結果です' * 2 : 'x',
+          ),
+        ],
+        writing: writing,
+      );
+      expect(tester.takeException(), isNull, reason: 'writing $writing');
+      final row = tester.getRect(find.byKey(const Key('missed-row-0')));
+      expect(row.left, greaterThanOrEqualTo(0));
+      expect(row.right, lessThanOrEqualTo(287));
+      final count = tester.getRect(find.text('12回'));
+      final meaning = tester.getRect(find.text('ここにはとても長い意味が入っていて、何行にも折り返す'));
+      expect(count.right, lessThanOrEqualTo(287));
+      // 縦の形：意味は単語と回数の行の下に来る。
+      expect(meaning.top, greaterThanOrEqualTo(count.bottom - 1));
+      expect(meaning.left, lessThan(count.left));
+    }
+  });
+
+  testWidgets('復習の結果は、ベストになる記録があっても「自己ベスト更新」にしない', (tester) async {
+    final old = StoredRecord(
+      id: 'old',
+      time: 600000,
+      date: '2026-01-02T00:00:00.000Z',
+      mistakes: 0,
+      accuracy: 100,
+      wordCount: 3,
+    );
+    await pumpPractice(
+      tester,
+      lists: [
+        list('a', words, records: [old]),
+      ],
+    );
+    await typeWord(tester, 'cat');
+    await typeWord(tester, 'dog');
+    await typeWord(tester, 'owl');
+    await settle(tester);
+    expect(state().record, isNotNull);
+    // 普通の練習なら、遅い記録より速いのでベスト。
+    expect(find.text('自己ベスト更新'), findsOneWidget);
+
+    final saved = container.read(workspaceProvider).value!.lists.first;
+    Future<void> show(ReviewKind? review) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('ja'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: PracticeResult(
+                list: saved,
+                session: state().session,
+                device: state().device,
+                record: state().record,
+                saveState: SaveState.saved,
+                saveError: null,
+                onRestart: () {},
+                onRetry: () {},
+                onChooseList: () {},
+                onViewRecords: () {},
+                onReview: (_) {},
+                review: review,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    await show(null);
+    expect(find.text('自己ベスト更新'), findsOneWidget);
+    for (final kind in ReviewKind.values) {
+      await show(kind);
+      expect(find.text('自己ベスト更新'), findsNothing, reason: '$kind');
+    }
+  });
+
+  testWidgets('復習の途中でリストを切り替えると、復習は終わりそのリスト全体の練習になる', (tester) async {
+    await pumpPractice(
+      tester,
+      lists: [
+        list('a', words),
+        list('b', [word('bee'), word('ant')]),
+      ],
+    );
+    await typeWord(tester, 'cxat');
+    await typeWord(tester, 'dog');
+    await typeWord(tester, 'owl');
+    await settle(tester);
+    await tester.tap(reviewButton);
+    await settle(tester);
+    expect(state().review, ReviewKind.missed);
+    await typeWord(tester, 'c');
+    expect(state().running, isTrue);
+
+    await tester.tap(find.byKey(const ValueKey('aside-b')));
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('switch-confirm')));
+    await settle(tester);
+    expect(state().listId, 'b');
+    expect(state().review, isNull);
+    expect(state().reviewWords, isNull);
+    expect(banner, findsNothing);
+    expect(state().session.input, '');
+    expect(find.text('1 / 2 語'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('復習の途中でほかの画面から練習を頼まれると、復習は終わる', (tester) async {
+    await pumpPractice(
+      tester,
+      lists: [
+        list('a', words),
+        list('b', [word('bee'), word('ant')]),
+      ],
+    );
+    await typeWord(tester, 'cxat');
+    await typeWord(tester, 'dog');
+    await typeWord(tester, 'owl');
+    await settle(tester);
+    await tester.tap(reviewButton);
+    await settle(tester);
+    expect(state().review, ReviewKind.missed);
+
+    // 練習中でなければ確認なしで、同じリストでもリスト全体に戻る。
+    container.read(practiceRequestProvider.notifier).request('a');
+    await settle(tester);
+    expect(state().listId, 'a');
+    expect(state().review, isNull);
+    expect(state().reviewWords, isNull);
+    expect(banner, findsNothing);
+
+    await unmount(tester);
+  });
+  testWidgets('復習の練習中にほかの画面から別のリストを頼まれると、確認のあとで復習は終わる', (tester) async {
+    await pumpPractice(
+      tester,
+      lists: [
+        list('a', words),
+        list('b', [word('bee'), word('ant')]),
+      ],
+    );
+    await typeWord(tester, 'cxat');
+    await typeWord(tester, 'dog');
+    await typeWord(tester, 'owl');
+    await settle(tester);
+    await tester.tap(reviewButton);
+    await settle(tester);
+    await typeWord(tester, 'c');
+    expect(state().running, isTrue);
+
+    container.read(practiceRequestProvider.notifier).request('b');
+    await settle(tester);
+    expect(find.text('練習を中断しますか？'), findsOneWidget);
+    expect(state().review, ReviewKind.missed);
+    await tester.tap(find.byKey(const Key('switch-confirm')));
+    await settle(tester);
+    expect(state().listId, 'b');
+    expect(state().review, isNull);
+    expect(state().reviewWords, isNull);
+    expect(banner, findsNothing);
+    await unmount(tester);
+  });
 }

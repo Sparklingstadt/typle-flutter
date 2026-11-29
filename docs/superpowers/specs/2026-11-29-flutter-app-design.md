@@ -138,8 +138,12 @@ typle-flutter/
 
 - アプリの Application Support（`path_provider` の `getApplicationSupportDirectory`）の `workspace.json`。形は Web 版のブラウザー保存・Swift 版と同じ。
 - 読めないファイルは上書きせずエラーを出す。保存できるのは 1 MiB まで。書き込みは一時ファイルに書いてから置き換える。
-- 一度も保存していない端末では入門の公式パック3つを出し、最初の保存でそれを自分のリストとして保存する（Swift 版と同じ）。
-- Swift 版で UserDefaults に置いているもの（`typle-r:welcome-dismissed`・`writingMode`・`writingMethod`・表示言語）は `shared_preferences` に同じキーで置く。
+- 一度も保存していない端末では、入門の公式パック3つを**フォローした状態**を出し、最初の保存がそれを残す（`startingLibrary`。Swift 版と同じ）。フォロー中のパックのリストは、単語を保存せず `words: []` で保存する（単語は公式パックの最新を毎回読む）。`packs` のない旧ファイルは `migrateLists` で、パックを持つ形に移す。
+- `workspace.json` は v0.68 の形：`lists`・`packs`（公式パックのフォローと自分のパック）・`interests`（選んだ関心）。記録は間違えた単語（`missed`）を、リストは苦手な単語の復習の結果（`weakReview`）を持つ。知らないキーは、パックだけ保存で消さない（リストは Swift の `WordList` と同じく落とす）。
+- Swift 版で UserDefaults に置いているもの（`typle-r:welcome-dismissed`・`writingMode`・`writingMethod`・表示言語）は `shared_preferences` に同じキーで置く。v0.68 で次を足した（Web 版・Swift 版と同じ名前）。
+  - `typle-r:simple-special-input`：bool、既定 false（特殊文字の簡易入力）
+  - `typle-r:ignore-case`：bool、既定 false（大文字・小文字を区別しない）
+  - `typle-r:practice-mode`：`"recall"`（思い出して打つ）。オフのときはキーを消す。
 
 ## 練習欄（いちばんの難所）
 
@@ -236,6 +240,30 @@ iPad Pro 13-inch (M5) シミュレーター（iOS 27.2）と Pixel 8 エミュ�
 | モデルのダウンロード | OK | OK |
 | OS の手書き入力（iPad はスクリブル） | OK | OK |
 | 一時停止 | OK | OK |
+
+### 計画6の確かめ（入力の設定・思い出して打つ・復習・苦手な単語）
+
+自動で確かめたもの（2026-11-30、Flutter 3.47.9）：
+
+- `cd packages/typle_core && dart test`：296 件通過（4 件はスキップ）。
+- `cd app && flutter test`：433 件すべて通過。
+- `flutter analyze`（ルート）：問題なし。
+- `dart format --output=none --set-exit-if-changed packages/typle_core app/lib app/test app/integration_test`：変更なし。
+- `cd app && flutter build apk --debug`：成功。
+- `cd app && flutter build ios --simulator --no-codesign`：成功。
+- 結合テスト `integration_test/welcome_tour_test.dart`（2 件）：iPad Pro 13-inch (M5) シミュレーターと Android エミュレーター（API 37）で、1 台ずつ通った。
+- 後回しにしたテストを足した。足したテストは、振る舞いを外すと落ちることを確かめた（入力の設定のスイッチの読み上げ・「すべての対応表」の読み上げと 44pt・ラテン文字の対応表・キリル文字・かなでは簡易入力を出さない・Backspace の案内がない（ja・en）・間違えた単語の表の狭い幅・復習は自己ベストにしない・リストの切り替えとほかの画面からの依頼で復習が終わる・Handwriting の苦手な単語の復習は `weakReview` を残さない・保存のあいだにやり直したら結果を出さない）。
+
+実機・シミュレーターでの目での確かめ：
+
+| 確かめること | iPad | Android |
+|---|---|---|
+| 入力の設定（簡易入力・大文字小文字）が練習中の次の 1 キーから効く | 未確認 | 未確認 |
+| 簡易入力の対応表と「すべての対応表」のリンク | 未確認 | 未確認 |
+| 思い出して打つ（隠れた文字・答えを見る・ベストが別） | 未確認 | 未確認 |
+| 間違えた単語の表と「間違えた n 語だけ練習する」 | 未確認 | 未確認 |
+| ホームの苦手な単語と「苦手な単語だけ練習」 | 未確認 | 未確認 |
+| 375 pt 幅（スマホ）での結果の表とホームの苦手な単語 | 未確認 | 未確認 |
 
 ## Handwriting
 

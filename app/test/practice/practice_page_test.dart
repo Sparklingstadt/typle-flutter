@@ -32,11 +32,12 @@ Future<void> pumpPractice(
   double height = 900,
   List<WordList>? lists,
   String location = '/practice',
+  String language = 'ja',
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = Size(width, height);
   addTearDown(tester.view.reset);
-  SharedPreferences.setMockInitialValues({'typle-r:language': 'ja'});
+  SharedPreferences.setMockInitialValues({'typle-r:language': language});
   final store = SettingsStore(await SharedPreferences.getInstance());
   container = ProviderContainer(
     overrides: [
@@ -469,6 +470,74 @@ void main() {
     await tester.pump();
     expect(container.read(practiceProvider).mode, PracticeMode.normal);
     expect(find.byKey(const Key('simple-keys')), findsOneWidget);
+    await unmount(tester);
+  });
+  testWidgets('簡易入力：キリル文字の単語は ш → sh を出し、かなの単語では何も出ない', (tester) async {
+    await pumpPractice(
+      tester,
+      width: 1400,
+      lists: [
+        list('a', ['шар']),
+        list('b', ['かな']),
+      ],
+    );
+    await container.read(settingsProvider.notifier).setSimpleSpecialInput(true);
+    await tester.pump();
+    expect(find.byKey(const Key('simple-keys')), findsOneWidget);
+    final handle = tester.ensureSemantics();
+    expect(find.bySemanticsLabel('ш, sh'), findsOneWidget);
+    handle.dispose();
+    await tester.tap(find.byKey(const ValueKey('aside-b')));
+    await tester.pumpAndSettle();
+    expect(container.read(practiceProvider).listId, 'b');
+    expect(find.byKey(const Key('simple-keys')), findsNothing);
+    await unmount(tester);
+  });
+
+  testWidgets('英語表示でも Backspace の案内は出ず、簡易入力の文言は英語', (tester) async {
+    await pumpPractice(
+      tester,
+      width: 1400,
+      language: 'en',
+      lists: [
+        list('a', ['café']),
+      ],
+    );
+    expect(find.text('Backspace'), findsNothing);
+    expect(find.text('Delete one character'), findsNothing);
+    expect(find.text('Esc'), findsWidgets);
+    await container.read(settingsProvider.notifier).setSimpleSpecialInput(true);
+    await tester.pump();
+    expect(find.text('Simple input'), findsOneWidget);
+    expect(find.text('Full table'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('「すべての対応表」は、押せるリンクとして読み上げられ、44pt の押す範囲がある', (tester) async {
+    await pumpPractice(
+      tester,
+      width: 1400,
+      lists: [
+        list('a', ['café']),
+      ],
+    );
+    await container.read(settingsProvider.notifier).setSimpleSpecialInput(true);
+    await tester.pump();
+    final handle = tester.ensureSemantics();
+    final link = find.byKey(const Key('simple-keys-all'));
+    expect(
+      tester.getSemantics(link),
+      isSemantics(
+        label: 'すべての対応表',
+        isButton: true,
+        isLink: true,
+        hasTapAction: true,
+      ),
+    );
+    final size = tester.getSize(link);
+    expect(size.width, greaterThanOrEqualTo(44));
+    expect(size.height, greaterThanOrEqualTo(44));
+    handle.dispose();
     await unmount(tester);
   });
 }

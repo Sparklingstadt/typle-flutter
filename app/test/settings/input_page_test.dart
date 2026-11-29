@@ -107,6 +107,81 @@ void main() {
     expect(find.textContaining('Á → A'), findsOneWidget);
   });
 
+  testWidgets('ラテン文字の対応表：すべての基底の行と、基底のない文字は入れない', (tester) async {
+    await _open(tester);
+    const rows = {
+      'a': 'à á â ã ä å ā ă ą ǎ',
+      'c': 'ç ć ĉ ċ č',
+      'd': 'ď',
+      'e': 'è é ê ë ē ĕ ė ę ě',
+      'g': 'ĝ ğ ġ ģ',
+      'h': 'ĥ',
+      'i': 'ì í î ï ĩ ī ĭ į',
+      'j': 'ĵ',
+      'k': 'ķ',
+      'l': 'ĺ ļ ľ',
+      'n': 'ń ņ ň ñ',
+      'o': 'ò ó ô õ ö ō ŏ ő ǒ',
+      'r': 'ŕ ŗ ř',
+      's': 'ś ŝ ş š ș',
+      't': 'ţ ť ț',
+      'u': 'ù ú û ü ũ ū ŭ ů ű ų ǔ',
+      'w': 'ŵ',
+      'y': 'ý ÿ ŷ',
+      'z': 'ź ż ž',
+    };
+    for (final e in rows.entries) {
+      final row = find.byKey(Key('simple-latin-${e.key}'));
+      expect(row, findsOneWidget, reason: e.key);
+      expect(
+        find.descendant(of: row, matching: find.text(e.value)),
+        findsOneWidget,
+        reason: e.key,
+      );
+      expect(
+        find.descendant(of: row, matching: find.text(e.key)),
+        findsOneWidget,
+        reason: e.key,
+      );
+    }
+    final latinRows = find.byWidgetPredicate(
+      (w) =>
+          w.key is ValueKey<String> &&
+          (w.key! as ValueKey<String>).value.startsWith('simple-latin-'),
+    );
+    expect(latinRows, findsNWidgets(rows.length));
+    for (final bare in ['ł', 'ø', 'đ', 'ı']) {
+      expect(find.textContaining(bare), findsNothing, reason: bare);
+    }
+  });
+
+  testWidgets('スイッチの行は、オン・オフを読み上げに伝え、押すと切り替わる', (tester) async {
+    await _open(tester);
+    final handle = tester.ensureSemantics();
+    final row = find.byKey(const Key('input-ignore-case'));
+    expect(
+      tester.getSemantics(row),
+      isSemantics(
+        label: '大文字・小文字を区別しない',
+        hasToggledState: true,
+        isToggled: false,
+        hasTapAction: true,
+      ),
+    );
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(
+      tester.getSemantics(row),
+      isSemantics(
+        label: '大文字・小文字を区別しない',
+        hasToggledState: true,
+        isToggled: true,
+        hasTapAction: true,
+      ),
+    );
+    handle.dispose();
+  });
+
   testWidgets('かなのローマ字の対応表', (tester) async {
     await _open(tester);
     for (final kana in [
