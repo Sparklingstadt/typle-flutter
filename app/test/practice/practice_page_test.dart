@@ -458,11 +458,16 @@ void main() {
       ],
     );
     await container.read(settingsProvider.notifier).setSimpleSpecialInput(true);
-    await container.read(settingsProvider.notifier).setRecall(true);
     await tester.pump();
+    expect(find.byKey(const Key('simple-keys')), findsOneWidget);
+    // 出すかどうかはその回のモードで決まる。思い出して打つのボタンで、その回から隠れる。
+    await tester.tap(find.byKey(const Key('toggle-recall')));
+    await tester.pump();
+    expect(container.read(practiceProvider).mode, PracticeMode.recall);
     expect(find.byKey(const Key('simple-keys')), findsNothing);
-    await container.read(settingsProvider.notifier).setRecall(false);
+    await tester.tap(find.byKey(const Key('toggle-recall')));
     await tester.pump();
+    expect(container.read(practiceProvider).mode, PracticeMode.normal);
     expect(find.byKey(const Key('simple-keys')), findsOneWidget);
     await unmount(tester);
   });

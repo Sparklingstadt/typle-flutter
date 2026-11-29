@@ -114,9 +114,18 @@ class _PracticePageState extends ConsumerState<PracticePage> {
 
   bool get _writing => ref.read(settingsProvider).writing;
 
-  /// リストを練習するモード：印があって Handwriting を選んでいれば writing。
-  PracticeMode _modeFor(WordList? list, {bool? writing}) =>
-      practiceMode(list, writing: writing ?? _writing);
+  bool get _recall => ref.read(settingsProvider).recall;
+
+  /// リストを練習するモード：印があって Handwriting を選んでいれば writing、そうでなければ選んだとおり
+  /// recall か normal（Swift 版の `WritingChoice.mode(for:)`）。
+  PracticeMode _modeFor(WordList? list, {bool? writing, bool? recall}) =>
+      currentMode(
+        writing:
+            practiceMode(list, writing: writing ?? _writing) ==
+            PracticeMode.writing,
+        started: false,
+        chosen: (recall ?? _recall) ? PracticeMode.recall : PracticeMode.normal,
+      );
 
   /// リストを選んで、そのリストのモードと言語で始める。
   void _select(String? id) {
@@ -127,12 +136,12 @@ class _PracticePageState extends ConsumerState<PracticePage> {
   }
 
   /// 同じリストで、今のモードで最初から。前の回のあいだに付け外した印は、次の回から効く。
-  void _restartRun({bool? writing}) {
+  void _restartRun({bool? writing, bool? recall}) {
     final list = _current(_lists);
     ref
         .read(practiceProvider.notifier)
         .restart(
-          mode: _modeFor(list, writing: writing),
+          mode: _modeFor(list, writing: writing, recall: recall),
           language: list?.writing?.language,
         );
   }
@@ -215,6 +224,16 @@ class _PracticePageState extends ConsumerState<PracticePage> {
     }
     _restartRun(writing: writing);
     await ref.read(settingsProvider.notifier).setWriting(writing);
+  }
+
+  /// 思い出して打つはリストを最初からやり直す。練習中は切り替えられない（Swift 版の `switchRecall`）。
+  Future<void> _switchRecall() async {
+    if (ref.read(practiceProvider).running) {
+      return;
+    }
+    final recall = !_recall;
+    _restartRun(recall: recall);
+    await ref.read(settingsProvider.notifier).setRecall(recall);
   }
 
   Future<void> _requestMethod(WritingMethod method) async {
@@ -469,6 +488,9 @@ class _PracticePageState extends ConsumerState<PracticePage> {
             onOpenPicker: () => _openPicker(lists),
             onRestart: _restartRun,
             onToggleLiveStats: state.finished ? null : _requestFocus,
+            mode: state.mode,
+            recall: ref.watch(settingsProvider.select((s) => s.recall)),
+            onSwitchRecall: _switchRecall,
           ),
           Divider(color: c.border),
           PracticeModeBar(
@@ -523,6 +545,10 @@ class _PracticePageState extends ConsumerState<PracticePage> {
                     controller.enter(value, list: list, now: _now()),
                 onEscape: _restartRun,
                 onComposingChange: controller.setComposing,
+                onReveal: () {
+                  controller.reveal(list: list, now: _now());
+                  _requestFocus();
+                },
               ),
             if (liveStats)
               Padding(
@@ -532,12 +558,15 @@ class _PracticePageState extends ConsumerState<PracticePage> {
                   showsSpeed: !writingShown,
                 ),
               ),
-            Divider(color: c.border),
-            UpcomingWords(
-              words: list.words,
-              index: state.session.index,
-              onToggle: _requestFocus,
-            ),
+            // 次の単語は、思い出して打つでは答えが分かるので出さない。
+            if (state.mode != PracticeMode.recall) ...[
+              Divider(color: c.border),
+              UpcomingWords(
+                words: list.words,
+                index: state.session.index,
+                onToggle: _requestFocus,
+              ),
+            ],
           ],
         ],
       ),

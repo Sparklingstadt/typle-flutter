@@ -94,6 +94,26 @@ class PracticeResult extends StatelessWidget {
                       color: c.foreground,
                     ),
                   ),
+                  if (mode == PracticeMode.recall)
+                    Pill(
+                      key: const Key('result-mode-recall'),
+                      fill: c.primary.withValues(alpha: 0.1),
+                      children: [
+                        Icon(
+                          Icons.psychology_outlined,
+                          size: 14,
+                          color: c.primary,
+                        ),
+                        Text(
+                          l.practiceRecallResultHeading,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: c.primary,
+                          ),
+                        ),
+                      ],
+                    ),
                   if (writing)
                     Pill(
                       key: const Key('result-mode-writing'),

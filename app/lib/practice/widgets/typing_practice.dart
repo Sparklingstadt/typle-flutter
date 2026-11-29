@@ -35,6 +35,7 @@ class TypingPractice extends ConsumerWidget {
     required this.onCommit,
     required this.onEscape,
     required this.onComposingChange,
+    this.onReveal,
   });
 
   final WordList list;
@@ -47,6 +48,9 @@ class TypingPractice extends ConsumerWidget {
   final String Function(String committed) onCommit;
   final VoidCallback onEscape;
   final void Function(bool composing) onComposingChange;
+
+  /// 思い出して打つの「答えを見る」。
+  final VoidCallback? onReveal;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -67,6 +71,8 @@ class TypingPractice extends ConsumerWidget {
       typed: session.romajiTyped,
       pending: session.pendingKana,
     );
+    // 思い出して打つかはその回のモードで決める。練習中に選び直しても、その回の見た目は変わらない。
+    final recall = state.mode == PracticeMode.recall;
     return Column(
       children: [
         Stack(
@@ -79,7 +85,9 @@ class TypingPractice extends ConsumerWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (word.annotation.isNotEmpty) ...[
+                      if (recall)
+                        ..._recallPrompt(l, c, word, comparison)
+                      else if (word.annotation.isNotEmpty) ...[
                         Text(
                           word.annotation,
                           textAlign: TextAlign.center,
@@ -87,7 +95,9 @@ class TypingPractice extends ConsumerWidget {
                         ),
                         const SizedBox(height: 14),
                       ],
-                      if (word.display == word.input)
+                      if (recall)
+                        const SizedBox.shrink()
+                      else if (word.display == word.input)
                         TargetText(
                           comparison: comparison,
                           size: practiceWordSize(word.display),
@@ -169,7 +179,8 @@ class TypingPractice extends ConsumerWidget {
                   onComposingChange: onComposingChange,
                 ),
               ),
-              if (guide != null) ...[
+              // かなはローマ字で打つ：打ったキーに合わせた綴りを見せる。思い出して打つでは答えが分かるので出さない。
+              if (!recall && guide != null) ...[
                 const SizedBox(height: 10),
                 Semantics(
                   label: '${l.practiceWordRomaji} ${guide.typed}${guide.rest}',
@@ -201,13 +212,75 @@ class TypingPractice extends ConsumerWidget {
               const SizedBox(height: 10),
               _feedback(l, c, comparison),
               // 簡易入力がオンのとき、アクセント付きやキリル文字を打つキー。思い出して打つでは出さない。
-              if (settings.simpleSpecialInput && !settings.recall)
+              if (settings.simpleSpecialInput && !recall)
                 _simpleKeys(context, l, c, simpleInputKeys(word.input)),
             ],
           ),
         ),
       ],
     );
+  }
+
+  /// 思い出して打つのヒント：答えを抜いた注釈と、打つ文字と違うときだけの表示。元の注釈は出さない。
+  /// 答えは打つか見せるまで隠す（Swift 版の `recallPromptView`）。
+  List<Widget> _recallPrompt(
+    AppLocalizations l,
+    TypleColors c,
+    Word word,
+    InputComparison comparison,
+  ) {
+    final prompt = recallPrompt(word);
+    final hint = recallDisplayHint(word);
+    return [
+      if (prompt.isNotEmpty) ...[
+        Text(
+          prompt,
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 16, color: c.foreground),
+        ),
+        const SizedBox(height: 14),
+      ],
+      if (hint.isNotEmpty) ...[
+        Text(
+          hint,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 26,
+            fontWeight: FontWeight.w500,
+            color: c.foreground,
+          ),
+        ),
+        const SizedBox(height: 14),
+      ],
+      if (prompt.isEmpty && hint.isEmpty) ...[
+        Text(
+          l.practiceRecallNoHint,
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 14, color: c.mutedForeground),
+        ),
+        const SizedBox(height: 14),
+      ],
+      TargetText(
+        comparison: comparison,
+        size: practiceWordSize(word.input),
+        concealed: !state.session.revealed,
+      ),
+      const SizedBox(height: 14),
+      TypleButton(
+        key: const Key('recall-reveal'),
+        variant: TypleButtonVariant.outline,
+        size: TypleButtonSize.sm,
+        onPressed: state.session.revealed ? null : onReveal,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.visibility_outlined, size: 14),
+            const SizedBox(width: 6),
+            Text(l.practiceRecallReveal),
+          ],
+        ),
+      ),
+    ];
   }
 
   Widget _simpleKeys(

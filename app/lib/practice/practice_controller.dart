@@ -55,7 +55,7 @@ class PracticeState {
   /// やり直した回数。単語を区別する鍵に使う。
   final int restartCount;
 
-  /// 練習のしかた。手書きのときだけ `writing`。
+  /// 練習のしかた：手書きなら `writing`、思い出して打つなら `recall`。
   final PracticeMode mode;
 
   /// 手書きで読み取る言語。
@@ -185,6 +185,15 @@ class PracticeController extends Notifier<PracticeState> {
     return next.input;
   }
 
+  /// 思い出して打つで、今の単語の残りを見せる。残りの文字を試行とミスに 1 回だけ数え、打つ前なら時計を動かす
+  /// （Swift 版の `PracticeModel.reveal`）。
+  void reveal({required WordList list, required double now}) {
+    if (state.record != null || state.finished) {
+      return;
+    }
+    _applySession(revealAnswer(state.session, list.words, now));
+  }
+
   // 手書き（Swift 版の `PracticeModel` の Handwriting）。
 
   bool get _writingActive =>
@@ -197,7 +206,7 @@ class PracticeController extends Notifier<PracticeState> {
     if (!_writingActive) {
       return;
     }
-    _applyWriting(startWriting(state.session, now: now));
+    _applySession(startWriting(state.session, now: now));
   }
 
   /// 書いたものを判定する。黙った読み取り（explicit: false）は、合ったときだけ次へ進む。
@@ -259,10 +268,10 @@ class PracticeController extends Notifier<PracticeState> {
     if (state.mode != PracticeMode.writing) {
       return;
     }
-    _applyWriting(pauseSession(state.session, now));
+    _applySession(pauseSession(state.session, now));
   }
 
-  void _applyWriting(TypingSession next) {
+  void _applySession(TypingSession next) {
     final starting = state.session.startedAt == null && next.startedAt != null;
     state = state.copyWith(
       session: next,
@@ -297,7 +306,15 @@ class PracticeController extends Notifier<PracticeState> {
         words: list.words,
         id: randomId(),
         device: device,
-        mode: state.mode,
+        // 始めた回は始めたときのモードのまま。途中で思い出して打つを選び直しても、記録のモードは変わらない。
+        mode: currentMode(
+          writing: state.mode == PracticeMode.writing,
+          started: true,
+          runMode: state.mode,
+          chosen: ref.read(settingsProvider).recall
+              ? PracticeMode.recall
+              : PracticeMode.normal,
+        ),
       );
     } on TypleError {
       return;

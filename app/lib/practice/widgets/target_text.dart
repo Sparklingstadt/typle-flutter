@@ -5,11 +5,18 @@ import '../../design/typle_colors.dart';
 
 /// 打つ文字を、打った分だけ色分けして見せる（Web 版の TargetText）。合っていれば緑、次の文字には下線、
 /// 最初の間違いから先は赤、残りは灰色。余分に打った文字は取り消し線で後ろに付ける。
+/// `concealed`（思い出して打つ）では、まだ打っていない文字を「＿」にして、答えの長さだけを見せる。
 class TargetText extends StatelessWidget {
-  const TargetText({super.key, required this.comparison, required this.size});
+  const TargetText({
+    super.key,
+    required this.comparison,
+    required this.size,
+    this.concealed = false,
+  });
 
   final InputComparison comparison;
   final double size;
+  final bool concealed;
 
   @override
   Widget build(BuildContext context) {
@@ -19,19 +26,25 @@ class TargetText extends StatelessWidget {
       fontWeight: FontWeight.w500,
       height: 1.25,
     );
+    final characters = comparison.characters;
+    final shown = concealed
+        ? concealCharacters(characters, comparison.states)
+        : characters;
+    // 隠した答えは見えるとおりに読み上げ、答えを明かさない。
     return Semantics(
-      label: comparison.characters.join(),
+      label: shown.join(),
       excludeSemantics: true,
       child: Wrap(
         alignment: WrapAlignment.center,
         runSpacing: size * 0.15,
         children: [
-          for (var i = 0; i < comparison.characters.length; i++)
-            _character(
-              comparison.characters[i],
-              comparison.states[i],
-              style,
-              c,
+          for (var i = 0; i < characters.length; i++)
+            // 「＿」には少し間をあけ、隠れた答えの文字数を数えられるようにする。
+            Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: shown[i] == characters[i] ? 0 : size * 0.08,
+              ),
+              child: _character(shown[i], comparison.states[i], style, c),
             ),
           for (final extra in comparison.extra)
             DecoratedBox(
