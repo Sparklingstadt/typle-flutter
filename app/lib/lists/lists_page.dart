@@ -121,7 +121,10 @@ class _ListsPageState extends ConsumerState<ListsPage> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final c = TypleColors.of(context);
-    final lists = ref.watch(workspaceProvider).value?.lists ?? const [];
+    final document = ref.watch(workspaceProvider).value;
+    final lists = document?.lists ?? const [];
+    // 上限（maxLists）が数えるのは自作のリストだけ。フォローしているパックのリストは数えない（Swift と同じ）。
+    final ownCount = document == null ? 0 : ownListCount(document.library);
     final all = listOverviews(lists);
     final items = sortOverviews([
       for (final o in all)
@@ -155,12 +158,12 @@ class _ListsPageState extends ConsumerState<ListsPage> {
                   ),
                 ),
                 const SizedBox(width: 10),
-                CountBadge('${lists.length} / $maxLists'),
+                CountBadge('$ownCount / $maxLists'),
                 const Spacer(),
                 TypleButton(
                   key: const Key('lists-create'),
                   size: TypleButtonSize.lg,
-                  onPressed: lists.length >= maxLists
+                  onPressed: ownCount >= maxLists
                       ? null
                       : () => context.go('/lists/new'),
                   child: Row(
@@ -283,7 +286,7 @@ class _ListsPageState extends ConsumerState<ListsPage> {
                       _ListRow(
                         key: ValueKey(item.id),
                         item: item,
-                        full: lists.length >= maxLists,
+                        full: ownCount >= maxLists,
                         onPractice: () => _practice(item.id),
                         onDuplicate: () => _duplicate(item.list),
                         onExport: (origin) => _export(item.list, origin),

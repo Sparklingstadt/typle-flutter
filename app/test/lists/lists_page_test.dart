@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:typle/design/widgets/typle_button.dart';
 import 'package:typle/practice/practice_controller.dart';
 import 'package:typle_core/typle_core.dart';
 
@@ -183,5 +184,40 @@ void main() {
     await pumpLists(tester, lists: _lists, width: 375);
     expect(tester.takeException(), isNull);
     expect(find.text('Alpha'), findsOneWidget);
+  });
+
+  // 上限（maxLists）が数えるのは自作のリストだけ（core の ownListCount と Swift の画面と同じ）。
+  testWidgets('フォローしているリストは上限に数えない：作成とコピーができ、件数は自作の数', (tester) async {
+    var library = Library.empty;
+    var n = 0;
+    for (final entry in officialPacks()) {
+      if (library.lists.length >= maxLists) {
+        break;
+      }
+      library = followPack(
+        library,
+        catalogId: entry.catalogId,
+        newId: () => 'f${n++}',
+      );
+    }
+    expect(library.lists.length, greaterThanOrEqualTo(maxLists));
+    expect(ownListCount(library), 0);
+    library = saveViewList(library, _lists.first, editing: false);
+    await pumpLists(tester, library: library, height: 4000);
+    expect(savedLists.length, greaterThan(maxLists));
+    expect(find.text('1 / $maxLists'), findsOneWidget);
+    final create = tester.widget<TypleButton>(
+      find.byKey(const Key('lists-create')),
+    );
+    expect(create.onPressed, isNotNull);
+    await tester.ensureVisible(find.byKey(const Key('menu-a')));
+    await _openMenu(tester, 'a');
+    final copy = tester.widget<PopupMenuItem<String>>(
+      find.ancestor(
+        of: find.text('複製'),
+        matching: find.byType(PopupMenuItem<String>),
+      ),
+    );
+    expect(copy.enabled, isTrue);
   });
 }
