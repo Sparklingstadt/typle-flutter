@@ -1,0 +1,365 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:typle_core/typle_core.dart';
+
+import '../../design/typle_colors.dart';
+import '../../design/widgets/badge.dart';
+import '../../design/widgets/callout.dart';
+import '../../design/widgets/status_message.dart';
+import '../../design/widgets/typle_button.dart';
+import '../../l10n/app_localizations.dart';
+import '../../l10n/error_text.g.dart';
+import '../../l10n/format.dart';
+import '../practice_controller.dart';
+
+/// 終えた練習の結果（Web 版の PracticeResult）。順位はベスト記録と同じ順なので、1 位だけを更新として
+/// 見せる。比べるのは同じ語数の記録だけ。Enter か Esc でもう一度。
+class PracticeResult extends StatelessWidget {
+  const PracticeResult({
+    super.key,
+    required this.list,
+    required this.session,
+    required this.device,
+    required this.record,
+    required this.saveState,
+    required this.saveError,
+    required this.onRestart,
+    required this.onRetry,
+    required this.onChooseList,
+    required this.onViewRecords,
+  });
+
+  final WordList list;
+  final TypingSession session;
+  final PracticeDevice? device;
+  final StoredRecord? record;
+  final SaveState saveState;
+  final TypleError? saveError;
+  final VoidCallback onRestart;
+  final VoidCallback onRetry;
+  final VoidCallback onChooseList;
+  final VoidCallback onViewRecords;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final c = TypleColors.of(context);
+    final result = sessionResult(session);
+    final compared = compareRun(
+      record,
+      list.records,
+      wordCount: list.words.length,
+      saved: saveState == SaveState.saved,
+      mode: PracticeMode.normal,
+    );
+    final kind = compared.kind;
+    final isBest = kind is BestRun;
+    final faster = kind is BestRun && kind.difference < 0;
+    final speed = typingSpeed(session, 0);
+    return Focus(
+      autofocus: true,
+      onKeyEvent: (node, event) {
+        if (event is KeyDownEvent &&
+            (event.logicalKey == LogicalKeyboardKey.enter ||
+                event.logicalKey == LogicalKeyboardKey.numpadEnter ||
+                event.logicalKey == LogicalKeyboardKey.escape)) {
+          onRestart();
+          return KeyEventResult.handled;
+        }
+        return KeyEventResult.ignored;
+      },
+      child: Semantics(
+        container: true,
+        label: l.practiceResultCompleted(list.name),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Wrap(
+                spacing: 12,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    l.practiceResultTitle,
+                    style: TextStyle(
+                      fontSize: 26,
+                      fontWeight: FontWeight.w700,
+                      color: c.foreground,
+                    ),
+                  ),
+                  if (isBest)
+                    Pill(
+                      fill: c.amberSoft,
+                      children: [
+                        Icon(
+                          Icons.emoji_events_outlined,
+                          size: 14,
+                          color: c.amber,
+                        ),
+                        Text(
+                          l.practiceResultNewBest,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: c.amber,
+                          ),
+                        ),
+                      ],
+                    ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  const gap = 12.0;
+                  final columns = constraints.maxWidth >= 560 ? 4 : 2;
+                  final width =
+                      (constraints.maxWidth - gap * (columns - 1)) / columns;
+                  Widget tile(
+                    String term,
+                    String value,
+                    String unit,
+                    String note, {
+                    bool good = false,
+                    IconData? icon,
+                    Key? key,
+                  }) => SizedBox(
+                    width: width,
+                    child: _Tile(
+                      key: key,
+                      term: term,
+                      value: value,
+                      unit: unit,
+                      note: note,
+                      good: good,
+                      icon: icon,
+                    ),
+                  );
+                  return Wrap(
+                    spacing: gap,
+                    runSpacing: gap,
+                    children: [
+                      tile(
+                        l.practiceResultTime,
+                        formatSeconds(result.time),
+                        l.practiceResultSeconds,
+                        _note(l, kind),
+                        good: isBest,
+                        icon: faster ? Icons.trending_down : null,
+                        key: const Key('result-time'),
+                      ),
+                      tile(
+                        l.practiceResultAccuracy,
+                        formatNumber(result.accuracy, digits: 2),
+                        '%',
+                        l.practiceResultMistakes(result.mistakes),
+                        key: const Key('result-accuracy'),
+                      ),
+                      tile(
+                        l.practiceResultSpeed,
+                        speed == null ? '—' : '$speed',
+                        l.practiceResultSpeedUnit,
+                        l.practiceResultCorrect(
+                          session.attempts - session.mistakes,
+                        ),
+                        key: const Key('result-speed'),
+                      ),
+                      tile(
+                        l.practiceResultWords,
+                        '${list.words.length}',
+                        l.practiceResultWordUnit,
+                        formatDevice(l, device),
+                        icon: Icons.keyboard_outlined,
+                      ),
+                    ],
+                  );
+                },
+              ),
+              const SizedBox(height: 20),
+              _saveStatus(l, c, compared.rank),
+              const SizedBox(height: 20),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  TypleButton(
+                    key: const Key('result-again'),
+                    size: TypleButtonSize.lg,
+                    onPressed: onRestart,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.replay, size: 16),
+                        const SizedBox(width: 8),
+                        Text(l.practiceResultAgain),
+                        const SizedBox(width: 8),
+                        const Kbd('Enter'),
+                      ],
+                    ),
+                  ),
+                  TypleButton(
+                    key: const Key('result-choose-list'),
+                    variant: TypleButtonVariant.outline,
+                    size: TypleButtonSize.lg,
+                    onPressed: onChooseList,
+                    child: Text(l.practiceResultChooseList),
+                  ),
+                  TypleButton(
+                    key: const Key('result-view-records'),
+                    variant: TypleButtonVariant.ghost,
+                    size: TypleButtonSize.lg,
+                    onPressed: onViewRecords,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(l.practiceResultViewRecords),
+                        const SizedBox(width: 6),
+                        const Icon(Icons.arrow_forward, size: 14),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _saveStatus(AppLocalizations l, TypleColors c, int rank) {
+    switch (saveState) {
+      case SaveState.failed:
+        return Callout(
+          tone: CalloutTone.destructive,
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                StatusMessage.error(l.practiceResultSaveFailed),
+                if (saveError != null) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    errorText(l, saveError!),
+                    style: TextStyle(fontSize: 12, color: c.mutedForeground),
+                  ),
+                ],
+                const SizedBox(height: 10),
+                TypleButton(
+                  key: const Key('result-retry'),
+                  variant: TypleButtonVariant.outline,
+                  onPressed: onRetry,
+                  child: Text(l.practiceResultRetry),
+                ),
+              ],
+            ),
+          ),
+        );
+      case SaveState.idle:
+      case SaveState.saving:
+        return Row(
+          children: [
+            Icon(Icons.sync, size: 14, color: c.mutedForeground),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                l.practiceResultSaving,
+                style: TextStyle(fontSize: 14, color: c.mutedForeground),
+              ),
+            ),
+          ],
+        );
+      case SaveState.saved:
+        return StatusMessage.success(l.practiceResultSaved(rank));
+    }
+  }
+
+  String _note(AppLocalizations l, RunComparisonKind kind) {
+    switch (kind) {
+      case BehindRun(:final previous):
+        final time = formatSeconds(previous.time);
+        final accuracy = previous.accuracy;
+        return accuracy == null
+            ? l.practiceResultBehindNoAccuracy(time)
+            : l.practiceResultBehind(time, formatNumber(accuracy, digits: 2));
+      case BestRun(:final difference):
+        return difference < 0
+            ? l.practiceResultFaster(formatSeconds(-difference))
+            : l.practiceResultBestByAccuracy;
+      case FirstAtCount():
+        return l.practiceResultFirstAtCount(list.words.length);
+      case FirstForList():
+        return l.practiceResultFirstForList;
+    }
+  }
+}
+
+class _Tile extends StatelessWidget {
+  const _Tile({
+    super.key,
+    required this.term,
+    required this.value,
+    required this.unit,
+    required this.note,
+    this.good = false,
+    this.icon,
+  });
+
+  final String term;
+  final String value;
+  final String unit;
+  final String note;
+  final bool good;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = TypleColors.of(context);
+    final noteColor = good ? c.success : c.mutedForeground;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(TypleRadius.xl),
+        border: Border.all(color: c.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(term, style: TextStyle(fontSize: 12, color: c.mutedForeground)),
+          const SizedBox(height: 2),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: ValueWithUnit(value: value, unit: unit, size: 28),
+          ),
+          const SizedBox(height: 2),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (icon != null) ...[
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Icon(icon, size: 11, color: noteColor),
+                ),
+                const SizedBox(width: 4),
+              ],
+              Expanded(
+                child: Text(
+                  note,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: good ? FontWeight.w500 : FontWeight.w400,
+                    color: noteColor,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

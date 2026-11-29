@@ -1,0 +1,1548 @@
+{
+  "@@locale": "ja",
+  "commonClearSearch": "検索をクリア",
+  "commonClose": "閉じる",
+  "commonDeleteConfirm": "削除する",
+  "commonFormAdd": "追加する",
+  "commonFormCancel": "キャンセル",
+  "commonFormSave": "変更を保存",
+  "commonLoading": "読み込み中…",
+  "commonOn": "オン",
+  "commonOff": "オフ",
+  "commonRetry": "再試行",
+  "dashboardTitle": "練習の状況",
+  "dashboardSourceLocal": "このアプリに保存された記録から集計しています。",
+  "dashboardPractice": "練習する",
+  "dashboardCreate": "リストを作成",
+  "dashboardWeekTitle": "今週のまとめ",
+  "dashboardWeekDescription": "{p0}〜{p1}の記録です。増減は、先週の同じ曜日・時刻までの記録と比べています。",
+  "@dashboardWeekDescription": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardWeekCount": "今週の練習",
+  "dashboardWeekCountUnit": "回",
+  "dashboardWeekStreak": "連続練習",
+  "dashboardWeekStreakUnit": "日",
+  "dashboardWeekAccuracy": "平均正確率（直近{p0}回）",
+  "@dashboardWeekAccuracy": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardWeekTime": "今週の練習時間",
+  "dashboardWeekPractisedToday": "今日も練習済み",
+  "dashboardWeekStreakNext": "今日練習すると{p0}日目",
+  "@dashboardWeekStreakNext": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardWeekNoComparison": "比べる記録がまだありません",
+  "dashboardWeekNoAccuracy": "正確率のある記録がありません",
+  "dashboardWeekTimes": "{p0}回",
+  "@dashboardWeekTimes": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardWeekSameAsLastWeek": "先週と同じ",
+  "dashboardWeekMoreThanLastWeek": "先週より {p0}多い",
+  "@dashboardWeekMoreThanLastWeek": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardWeekLessThanLastWeek": "先週より {p0}少ない",
+  "@dashboardWeekLessThanLastWeek": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardChangeSame": "{p0}{p1}と同じ",
+  "@dashboardChangeSame": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardChangeDifferent": "{p0}{p1}より {p2}",
+  "@dashboardChangeDifferent": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      },
+      "p2": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardChangeLatest": "最新の記録は、",
+  "dashboardChangeRecentAverage": "直近{p0}回の平均は、",
+  "@dashboardChangeRecentAverage": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardChangePreviousLatest": "その前の記録",
+  "dashboardChangePreviousAverage": "その前の{p0}回",
+  "@dashboardChangePreviousAverage": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardChangeSlower": "{p0} 秒遅い",
+  "@dashboardChangeSlower": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardChangeFaster": "{p0} 秒速い",
+  "@dashboardChangeFaster": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardChangePointsUp": "+{p0}pt",
+  "@dashboardChangePointsUp": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardChangePointsDown": "−{p0}pt",
+  "@dashboardChangePointsDown": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardNextTitle": "次に練習するリスト",
+  "dashboardNextDescription": "まだ練習していないリスト、{p0}日以上練習していないリスト、直近の正確率が{p1}%未満のリストを最大3件表示します。",
+  "@dashboardNextDescription": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      },
+      "p1": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardNextAllPractised": "どのリストも最近練習できています。",
+  "dashboardNextWords": "{p0} 単語",
+  "@dashboardNextWords": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardNextLastPracticed": "最終練習 {p0}",
+  "@dashboardNextLastPracticed": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardNextNoRecords": "記録なし",
+  "dashboardNextNew": "まだ練習していません",
+  "dashboardNextStale": "{p0}日間練習していません",
+  "@dashboardNextStale": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardNextLowAccuracy": "直近{p0}回の正確率 {p1}%",
+  "@dashboardNextLowAccuracy": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardNextPractice": "練習する",
+  "dashboardTrendsTitle": "リスト別の推移",
+  "dashboardTrendsDescription": "1単語あたりの秒数（低いほど速い）と正確率を、直近20回まで表示します。所要時間を単語数で割っているので、リストを編集した前後でも比べられます。",
+  "dashboardTrendsSummary": "{p0}回 · 最終練習 {p1}",
+  "@dashboardTrendsSummary": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardTrendsNeedTwo": "記録が2回以上になると推移を表示します。",
+  "dashboardTrendsPractice": "練習する",
+  "dashboardTrendsSpeed": "1単語あたりの秒数",
+  "dashboardTrendsAccuracy": "正確率",
+  "dashboardTrendsSeconds": "{p0} 秒",
+  "@dashboardTrendsSeconds": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardTrendsLatest": "最新",
+  "dashboardTrendsNoChart": "この項目のある記録が2回以上になると表示します。",
+  "dashboardTrendsBest": "ベスト記録：正確率 {p0}・{p1} 秒（{p2}）",
+  "@dashboardTrendsBest": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      },
+      "p2": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardTrendsNotRecorded": "未記録",
+  "homeWelcomeTitle": "自分の単語で、タイピング練習。",
+  "homeWelcomeDescription": "公式パックで練習を始めるか、覚えたい単語のリストを作成しましょう。",
+  "devicesTitle": "端末",
+  "devicesDescription": "練習に使うキーボードを端末として登録します。「練習する」で選ぶと、どの端末で練習したかが記録に残ります。",
+  "devicesUsage": "練習 {p0}回 · 最終 {p1}",
+  "@devicesUsage": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesNeverUsed": "まだ練習していません",
+  "devicesListHeading": "登録済みの端末",
+  "devicesCount": "{p0}台",
+  "@devicesCount": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "devicesAdd": "端末を追加",
+  "devicesInUse": "使用中",
+  "devicesDefaultDetail": "登録しなくても使える端末です。名前の変更と削除はできません。",
+  "devicesEditLabel": "{p0} を編集",
+  "@devicesEditLabel": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesDeleteLabel": "{p0} を削除",
+  "@devicesDeleteLabel": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesAdded": "端末「{p0}」を追加しました。",
+  "@devicesAdded": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesSaved": "端末「{p0}」を保存しました。",
+  "@devicesSaved": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesDeleted": "端末「{p0}」を削除しました。",
+  "@devicesDeleted": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesDeleteTitle": "端末「{p0}」を削除しますか？",
+  "@devicesDeleteTitle": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesDeleteRemoval": "一覧から「{p0}」を削除します。",
+  "@devicesDeleteRemoval": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesDeleteRecords": "この端末で練習した{p0}回分の記録は削除されず、練習した時点の端末名のまま残ります。",
+  "@devicesDeleteRecords": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "devicesDeleteNoRecords": "この端末で練習した記録はありません。",
+  "devicesEmptyTitle": "端末はまだ登録されていません",
+  "devicesEmptyDescription": "登録した端末を「練習する」で選ぶと、どの端末で練習したかが記録に残り、端末ごとの記録を見比べられます。",
+  "devicesEmptyExample": "例：Magic Keyboard（JIS）、HHKB（US）",
+  "devicesCurrentHeading": "練習に使う端末",
+  "devicesCurrentChange": "変更",
+  "devicesCurrentChangeLabel": "練習に使う端末を変更（現在：{p0}）",
+  "@devicesCurrentChangeLabel": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesCurrentPractice": "練習する",
+  "devicesCurrentNoteSelected": "「練習する」で練習すると、この端末が記録に残ります。保存先ごとに覚えます。",
+  "devicesCurrentNoteUnselected": "未選択のときは、練習記録に端末を残しません。保存先ごとに覚えます。",
+  "devicesChoiceNotSelected": "未選択",
+  "devicesNone": "未選択（端末を記録しない）",
+  "devicesDialogAddTitle": "端末を追加",
+  "devicesDialogEditTitle": "端末を編集",
+  "devicesDialogAddDescription": "練習に使う端末を登録します。",
+  "devicesDialogEditDescription": "表示する名前と配列・メモを変更します。",
+  "devicesDialogName": "端末名",
+  "devicesDialogNamePlaceholder": "例：Magic Keyboard",
+  "devicesDialogNameHelp": "練習画面の端末メニューと練習記録に表示されます。",
+  "devicesDialogLayout": "配列・メモ",
+  "devicesDialogOptional": "（任意）",
+  "devicesDialogLayoutPlaceholder": "例：JIS、US",
+  "devicesDialogLayoutHelp": "配列や設定の違いを書いておくと、記録を見比べるときの目印になります。",
+  "devicesDialogUse": "練習に使う端末にする",
+  "devicesDialogUseHelp": "「練習する」で練習したとき、この端末が記録に残ります。",
+  "formatDefaultDevice": "デフォルト",
+  "formatNoDevice": "未記録",
+  "formatNoDeviceRecorded": "端末の記録なし",
+  "formatDeviceWithLayout": "{p0}（{p1}）",
+  "@formatDeviceWithLayout": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "formatDateWithWeekday": "{p0}（{p1}）",
+  "@formatDateWithWeekday": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "formatHoursUnit": "時間",
+  "formatMinutesUnit": "分",
+  "formatSecondsUnit": "秒",
+  "formatUnitSpace": "",
+  "formatTimeSeparator": "",
+  "formatToday": "今日",
+  "formatYesterday": "昨日",
+  "listsCopySuffix": "（コピー）",
+  "listsCopySuffixNumbered": "（コピー{p0}）",
+  "@listsCopySuffixNumbered": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "navOpenMenu": "メニューを開く",
+  "navCloseMenu": "メニューを閉じる",
+  "navHelp": "ヘルプ",
+  "navGroupsPractice": "練習",
+  "navGroupsWordLists": "単語リスト",
+  "navGroupsSettings": "設定",
+  "navLinksHome": "ホーム",
+  "navLinksPlay": "練習する",
+  "navLinksRecords": "練習記録",
+  "navLinksRankings": "ベスト記録",
+  "navLinksEdit": "単語リスト",
+  "navLinksCreate": "リストを作成",
+  "navLinksGeneral": "一般",
+  "navLinksDevices": "端末",
+  "navLinksGuide": "使い方",
+  "navLinksAbout": "Typleについて",
+  "navThemeLabel": "ダークモード",
+  "navThemeToLight": "ライトモードに切り替え",
+  "navThemeToDark": "ダークモードに切り替え",
+  "storageLocal": "このアプリに保存",
+  "practiceEmpty": "単語がありません。単語リストを作成してください。",
+  "practiceStatsLabel": "練習中の記録",
+  "practiceStatsElapsed": "経過",
+  "practiceStatsSpeed": "速度",
+  "practiceStatsSpeedUnit": "打/分",
+  "practiceStatsAccuracy": "正確率",
+  "practiceStatsMistakes": "ミス",
+  "practiceProgressLabel": "単語の進捗",
+  "practiceProgressValue": "{p0} / {p1} 語",
+  "@practiceProgressValue": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      },
+      "p1": {
+        "type": "int"
+      }
+    }
+  },
+  "practiceFeedbackMismatch": "{p0}文字目から違います。Backspace で直してください。",
+  "@practiceFeedbackMismatch": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "practiceFeedbackComposing": "変換中の文字は、確定してから判定します",
+  "practiceFeedbackBackspace": "1文字戻る",
+  "practiceFeedbackRestart": "最初からやり直す",
+  "practiceHeaderSwitchList": "単語リストを切り替える（現在: {p0}）",
+  "@practiceHeaderSwitchList": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceHeaderWordCount": "{p0}語",
+  "@practiceHeaderWordCount": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "practiceHeaderRestart": "最初からやり直す",
+  "practiceHeaderRestartShort": "やり直す",
+  "practiceHeaderLiveStats": "練習中の記録を表示",
+  "practiceWordTypeThis": "入力する文字",
+  "practiceWordResume": "タップまたは任意のキーで再開",
+  "practiceWordPlaceholder": "ここに入力",
+  "practiceUpcomingNext": "次の単語",
+  "practiceUpcomingLast": "これが最後の単語です",
+  "practiceUpcomingMore": "ほか {p0} 語",
+  "@practiceUpcomingMore": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "practiceUpcomingShowAll": "すべての単語を表示",
+  "practiceUpcomingDone": "（完了）",
+  "practiceUpcomingCurrent": "（入力中）",
+  "practiceAsideLists": "単語リスト",
+  "practiceAsideCreate": "作成",
+  "practiceAsideAllLists": "すべてのリストから選ぶ",
+  "practiceAsideBest": "ベスト記録",
+  "practiceAsideBestOrder": "正確率が高い順・同じなら速い順",
+  "practiceAsideBestOrderAtCount": "正確率が高い順・同じなら速い順・今の{p0}語の記録",
+  "@practiceAsideBestOrderAtCount": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "practiceAsideAllBest": "すべてのベスト記録",
+  "practicePickerTitle": "単語リストを選ぶ",
+  "practicePickerDescription": "練習の途中で別のリストを選ぶと、中断してよいか確認します。",
+  "practicePickerFilter": "リスト名で絞り込む",
+  "practicePickerNoMatch": "一致するリストがありません。",
+  "practiceSwitchTitle": "練習を中断しますか？",
+  "practiceSwitchDescription": "「{p0}」の進捗（{p1} / {p2} 語）は記録されません。「{p3}」に切り替えます。",
+  "@practiceSwitchDescription": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "int"
+      },
+      "p2": {
+        "type": "int"
+      },
+      "p3": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceSwitchContinue": "練習を続ける",
+  "practiceSwitchConfirm": "中断して切り替える",
+  "practiceDeviceHeading": "使用端末（練習の開始前だけ変更できます）",
+  "practiceDeviceLabel": "使用端末：{p0}",
+  "@practiceDeviceLabel": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceDeviceManage": "端末を管理",
+  "practiceResultTitle": "おつかれさまでした！",
+  "practiceResultNewBest": "自己ベスト更新",
+  "practiceResultCompleted": "練習完了：{p0}",
+  "@practiceResultCompleted": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceResultTime": "所要時間",
+  "practiceResultSeconds": "秒",
+  "practiceResultAccuracy": "正確率",
+  "practiceResultMistakes": "ミス {p0} 文字",
+  "@practiceResultMistakes": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "practiceResultSpeed": "速度",
+  "practiceResultSpeedUnit": "打/分",
+  "practiceResultCorrect": "{p0} 文字",
+  "@practiceResultCorrect": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "practiceResultWords": "単語",
+  "practiceResultWordUnit": "語",
+  "practiceResultFirstAtCount": "今の{p0}語では最初の記録",
+  "@practiceResultFirstAtCount": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "practiceResultFirstForList": "このリストの最初の記録",
+  "practiceResultFaster": "ベスト比 −{p0} 秒",
+  "@practiceResultFaster": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceResultBestByAccuracy": "正確率でベストを更新",
+  "practiceResultBehind": "ベストは {p0} 秒・{p1}%",
+  "@practiceResultBehind": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceResultBehindNoAccuracy": "ベストは {p0} 秒・正確率未記録",
+  "@practiceResultBehindNoAccuracy": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceResultSaveFailed": "記録を保存できませんでした。結果はこの画面に残っています。通信状態を確認して再試行してください。",
+  "practiceResultRetry": "記録の保存を再試行",
+  "practiceResultSaved": "練習記録を保存しました。このリストの {p0} 位です。",
+  "@practiceResultSaved": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "practiceResultSaving": "記録を保存しています…",
+  "practiceResultAgain": "もう一度",
+  "practiceResultChooseList": "別のリストを選ぶ",
+  "practiceResultViewRecords": "記録を見る",
+  "practiceBestEmpty": "まだ記録がありません。最後まで打つと、ここに上位5件が表示されます。",
+  "practiceBestSeconds": "{p0} 秒",
+  "@practiceBestSeconds": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceBestNoAccuracy": "未記録",
+  "practiceOptionsWithBest": "{p0}語 · ベスト {p1} 秒",
+  "@practiceOptionsWithBest": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceOptionsNoRecord": "{p0}語 · 記録なし",
+  "@practiceOptionsNoRecord": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "rankingsTitle": "ベスト記録",
+  "rankingsIntro": "単語リストごとの自己ベストです。リストを選ぶと、上位の記録と所要時間の推移を表示します。",
+  "rankingsFilterDevice": "端末",
+  "rankingsFilterAllDevices": "すべての端末",
+  "rankingsOrderAccuracy": "正確率を優先",
+  "rankingsOrderSpeed": "速さを優先",
+  "rankingsOrderNotesAccuracy": "正確率が高い順。同じ正確率なら速い順",
+  "rankingsOrderNotesSpeed": "速い順。同じ時間なら正確率が高い順",
+  "rankingsFallback": "今の{p0}語の記録がないため、すべての記録を比べています。",
+  "@rankingsFallback": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "rankingsListSearch": "リストを検索",
+  "rankingsListNoDeviceRecords": "この端末の記録がないリスト（{p0}）",
+  "@rankingsListNoDeviceRecords": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "rankingsListNoRecords": "まだ記録のないリスト（{p0}）",
+  "@rankingsListNoRecords": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "rankingsListWords": "{p0}語",
+  "@rankingsListWords": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "rankingsListNoMatch": "「{p0}」に一致するリストはありません。",
+  "@rankingsListNoMatch": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "rankingsListImproved": "更新",
+  "rankingsListRuns": "{p0}回",
+  "@rankingsListRuns": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "rankingsListSortLabel": "並び順：{p0}",
+  "@rankingsListSortLabel": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "rankingsListSortsRecent": "最近練習した順",
+  "rankingsListSortsName": "名前順",
+  "rankingsListSortsCount": "記録が多い順",
+  "rankingsDetailBack": "リスト一覧",
+  "rankingsDetailWords": "{p0}語",
+  "@rankingsDetailWords": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "rankingsDetailRecords": "記録 {p0}回",
+  "@rankingsDetailRecords": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "rankingsDetailLastPracticed": "最終練習 {p0}",
+  "@rankingsDetailLastPracticed": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "rankingsDetailViewRecords": "記録を見る",
+  "rankingsDetailPractice": "このリストを練習",
+  "rankingsDetailNotPractisedTitle": "まだ練習していません",
+  "rankingsDetailNotPractisedDescription": "最後まで打つと、このリストの自己ベストと上位の記録がここに並びます。",
+  "rankingsDetailStatsBest": "自己ベスト",
+  "rankingsDetailStatsBestNote": "{p0} · {p1}",
+  "@rankingsDetailStatsBestNote": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "rankingsDetailStatsRecentAverage": "直近{p0}回の平均",
+  "@rankingsDetailStatsRecentAverage": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "rankingsDetailStatsSameAsBest": "ベストと同じ",
+  "rankingsDetailStatsBehindBest": "ベストより {p0} 秒遅い",
+  "@rankingsDetailStatsBehindBest": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "rankingsDetailStatsAccuracy": "平均正確率",
+  "rankingsDetailStatsRecent": "直近{p0}回",
+  "@rankingsDetailStatsRecent": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "rankingsDetailStatsRuns": "練習回数",
+  "rankingsDetailStatsRunsUnit": "回",
+  "rankingsDetailStatsAtCount": "今の{p0}語で練習",
+  "@rankingsDetailStatsAtCount": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "rankingsDetailTrendTitle": "所要時間の推移",
+  "rankingsDetailTrendRecent": "直近{p0}回",
+  "@rankingsDetailTrendRecent": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "rankingsDetailTrendNeedTwo": "2回以上練習すると推移を表示します。",
+  "rankingsDetailTopTitle": "上位の記録",
+  "rankingsDetailTopAccuracy": "正確率を優先",
+  "rankingsDetailTopSpeed": "速さを優先",
+  "rankingsDetailTopShown": "{p0} / {p1}件",
+  "@rankingsDetailTopShown": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      },
+      "p1": {
+        "type": "int"
+      }
+    }
+  },
+  "rankingsDetailTopShowTop": "上位{p0}件だけ表示",
+  "@rankingsDetailTopShowTop": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "rankingsDetailTopShowAll": "すべて表示（{p0}件）",
+  "@rankingsDetailTopShowAll": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "rankingsDetailColumnsRank": "順位",
+  "rankingsDetailColumnsDevice": "端末",
+  "rankingsDetailColumnsDate": "日時",
+  "recordsTitle": "練習記録",
+  "recordsIntro": "これまでの練習を新しい順に表示します。リストごとの上位はベスト記録、推移はホームで見られます。",
+  "recordsFilterList": "リスト",
+  "recordsFilterAllLists": "すべてのリスト",
+  "recordsFilterDevice": "端末",
+  "recordsFilterAllDevices": "すべての端末",
+  "recordsFilterClear": "絞り込みを解除",
+  "recordsFilterCount": "{p0}件",
+  "@recordsFilterCount": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "recordsFilterFilteredCount": "{p0}件 / 全{p1}件",
+  "@recordsFilterFilteredCount": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      },
+      "p1": {
+        "type": "int"
+      }
+    }
+  },
+  "recordsFilterMenuAll": "すべて",
+  "recordsFilterMenuOption": "{p0}（{p1}）",
+  "@recordsFilterMenuOption": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "int"
+      }
+    }
+  },
+  "recordsColumnsTime": "時刻",
+  "recordsColumnsListDevice": "リスト・端末",
+  "recordsColumnsDuration": "所要時間",
+  "recordsColumnsAccuracy": "正確率",
+  "recordsColumnsPerWord": "1語あたり",
+  "recordsColumnsMistakes": "ミス",
+  "recordsDayHeading": "{p0}・{p1}",
+  "@recordsDayHeading": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "recordsDaySummary": "{p0}回・{p1}",
+  "@recordsDaySummary": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "recordsNote": "単語数・端末名は練習した時点のものです。",
+  "recordsRecallBadge": "思い出す",
+  "recordsRowBest": "ベスト",
+  "recordsRowWords": "{p0}語",
+  "@recordsRowWords": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "recordsRowPerWordUnit": "秒/語",
+  "recordsRowDeleteLabel": "{p0}（{p1}）の記録を削除",
+  "@recordsRowDeleteLabel": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "recordsDeleteTitle": "この練習記録を削除しますか？",
+  "recordsDeleteDescription": "「{p0}」の記録を1件削除します。",
+  "@recordsDeleteDescription": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "recordsDeleteDone": "「{p0}」の練習記録（{p1}）を削除しました。",
+  "@recordsDeleteDone": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "recordsEmptyTitle": "まだ練習記録がありません",
+  "recordsEmptyDescription": "「練習する」でリストを最後まで入力すると、所要時間・正確率・ミス・使った端末がここに残ります。",
+  "recordsEmptyPractice": "練習する",
+  "recordsFilteredEmptyTitle": "条件に合う記録はありません",
+  "recordsFilteredEmptyDescription": "リストや端末の条件を変えてください。",
+  "settingsTitle": "一般",
+  "settingsDescription": "Typleの表示と保存先に関する設定です。",
+  "settingsLanguageHeading": "表示言語",
+  "settingsLanguageDescription": "画面に表示する言語を選びます。単語リストの内容や練習記録は変わりません。",
+  "settingsLanguageNote": "選んだ言語はこのアプリに保存されます。",
+  "settingsLanguageCurrent": "使用中",
+  "settingsLanguageNamesJa": "日本語",
+  "settingsLanguageNamesEn": "English",
+  "settingsLanguagesJa": "日本語",
+  "settingsLanguagesEn": "英語",
+  "wordListsPageTitle": "単語リスト",
+  "wordListsPageDescription": "練習に使う単語リストを作成・編集します。CSVで書き出すと、別の端末やアカウントで読み込めます。",
+  "wordListsPageNotFound": "開こうとした単語リストは見つかりません。削除された可能性があります。",
+  "wordListsPageEditTitle": "単語リストを編集",
+  "wordListsPageCreateTitle": "単語リストを作成",
+  "wordListsPageEditDescription": "{p0}語 · {p1}",
+  "@wordListsPageEditDescription": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "wordListsPageCreated": "「{p0}」を作成しました。",
+  "@wordListsPageCreated": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "wordListsPageDeleted": "「{p0}」を削除しました。",
+  "@wordListsPageDeleted": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "wordListsManagerHeading": "保存済みのリスト",
+  "wordListsManagerCreate": "新しいリストを作成",
+  "wordListsManagerSearch": "リスト名・単語で検索",
+  "wordListsManagerCountFiltered": "{p0}件 / 全{p1}件",
+  "@wordListsManagerCountFiltered": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      },
+      "p1": {
+        "type": "int"
+      }
+    }
+  },
+  "wordListsManagerCount": "{p0}件",
+  "@wordListsManagerCount": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "wordListsManagerNoMatch": "「{p0}」に一致するリストはありません。リスト名と単語から探します。",
+  "@wordListsManagerNoMatch": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "wordListsManagerCsvNote": "CSVエクスポートは表示する単語・入力する文字・補足を保存します（練習記録は含みません）。作成・編集画面の「CSV・TSVを読み込む」で使えます。",
+  "wordListsDeleteTitle": "「{p0}」を削除しますか？",
+  "@wordListsDeleteTitle": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "wordListsDeleteWithRecords": "単語リストと、このリストの練習記録をすべて削除します。",
+  "wordListsDeleteListOnly": "単語リストを削除します。",
+  "wordListsOrderLabel": "並び順",
+  "wordListsOrderAdded": "追加した順",
+  "wordListsOrderPracticed": "最近練習した順",
+  "wordListsOrderName": "名前順",
+  "wordListsOrderWords": "単語が多い順",
+  "wordListsEmptyTitle": "単語リストはまだありません",
+  "wordListsEmptyDescription": "練習したい単語と、正解として入力する文字を登録します。CSV・TSVファイルから読み込むこともできます。",
+  "wordListsRowSeparator": "・",
+  "wordListsRowMore": "{p0} ほか{p1}語",
+  "@wordListsRowMore": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "int"
+      }
+    }
+  },
+  "wordListsRowWordCount": "{p0}語",
+  "@wordListsRowWordCount": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "wordListsRowNotPracticed": "まだ練習していません",
+  "wordListsRowPracticed": "練習 {p0}回 · 最終 {p1}",
+  "@wordListsRowPracticed": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "wordListsRowPracticeList": "{p0} を練習",
+  "@wordListsRowPracticeList": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "wordListsRowEdit": "編集",
+  "wordListsRowOfficial": "公式",
+  "wordListsRowEditList": "{p0} を編集",
+  "@wordListsRowEditList": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "wordListsRowMoreFor": "{p0} のその他の操作",
+  "@wordListsRowMoreFor": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "wordListsRowPracticeThis": "このリストを練習",
+  "wordListsRowRankings": "ベスト記録を見る",
+  "wordListsRowRecords": "練習記録を見る",
+  "wordListsRowExport": "CSVエクスポート",
+  "wordListsRowCopy": "複製",
+  "wordListsRowDelete": "削除",
+  "wordListsWordRowDrag": "単語 {p0} をドラッグして並べ替え",
+  "@wordListsWordRowDrag": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "wordListsEditorBack": "単語リスト",
+  "wordListsEditorDescription": "タイピングで表示する単語と、正解として入力する文字を登録します。",
+  "wordListsEditorDisplayRequired": "表示する単語を入力するか、この行を削除してください（空の行は保存できません）。",
+  "wordListsEditorInputBlank": "入力する文字が空白だけです。空欄にすると表示する単語と同じになります。",
+  "wordListsEditorName": "単語リスト名",
+  "wordListsEditorNameHelp": "練習画面と単語リスト一覧に表示されます。",
+  "wordListsEditorWords": "単語",
+  "wordListsEditorDisplay": "表示する単語",
+  "wordListsEditorInput": "入力する文字",
+  "wordListsEditorInputHint": "空欄なら表示と同じ",
+  "wordListsEditorAnnotationOptional": "補足（任意）",
+  "wordListsEditorDisplayLabel": "表示する単語 {p0}",
+  "@wordListsEditorDisplayLabel": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "wordListsEditorDisplayPlaceholder": "単語を入力",
+  "wordListsEditorInputLabel": "入力する文字 {p0}",
+  "@wordListsEditorInputLabel": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "wordListsEditorAnnotationLabel": "補足 {p0}",
+  "@wordListsEditorAnnotationLabel": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "wordListsEditorAnnotationPlaceholder": "読み・意味など",
+  "wordListsEditorWordActions": "単語 {p0} の操作",
+  "@wordListsEditorWordActions": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "wordListsEditorMoveUp": "上へ移動",
+  "wordListsEditorMoveDown": "下へ移動",
+  "wordListsEditorMoveFirst": "先頭へ移動",
+  "wordListsEditorMoveLast": "末尾へ移動",
+  "wordListsEditorDeleteWord": "この単語を削除",
+  "wordListsEditorDeleteWordN": "単語 {p0} を削除",
+  "@wordListsEditorDeleteWordN": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "wordListsEditorAddWord": "単語を追加",
+  "wordListsEditorShortcutNext": "次の欄へ（最後の単語では行を追加）",
+  "wordListsEditorShortcutSave": "保存",
+  "wordListsEditorShortcutDrag": "ドラッグで並べ替え",
+  "wordListsEditorRecount": "単語数が{p0}語から{p1}語に変わります。{p0}語で練習した記録（{p2}件）は残りますが、ベスト記録の順位には含まれなくなります。",
+  "@wordListsEditorRecount": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      },
+      "p1": {
+        "type": "int"
+      },
+      "p2": {
+        "type": "int"
+      }
+    }
+  },
+  "wordListsEditorErrorCount": "{p0}件のエラーがあります",
+  "@wordListsEditorErrorCount": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "wordListsEditorUnsaved": "未保存の変更があります",
+  "wordListsEditorNoChanges": "変更はありません",
+  "wordListsEditorWordTotal": "・ {p0}語",
+  "@wordListsEditorWordTotal": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "wordListsEditorSave": "保存",
+  "wordListsEditorDiscardTitle": "保存していない変更があります",
+  "wordListsEditorDiscardDescription": "このまま移動すると、入力した内容は失われます。",
+  "wordListsEditorKeepEditing": "編集を続ける",
+  "wordListsEditorDiscard": "破棄して移動",
+  "wordListsImportOpen": "CSV・TSVを読み込む",
+  "wordListsImportExisting": "入力済みの単語の扱い",
+  "wordListsImportAppendHint": "入力済みの{p0}語のあとに{p1}語を追加できます。",
+  "@wordListsImportAppendHint": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      },
+      "p1": {
+        "type": "int"
+      }
+    }
+  },
+  "wordListsImportAdd": "{p0}語を追加",
+  "@wordListsImportAdd": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "wordListsImportReplaceWith": "{p0}語で置き換える",
+  "@wordListsImportReplaceWith": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "errorsWorkspaceRequestFailed": "データを取得・保存できませんでした。",
+  "errorsInvalidServerData": "サーバーからのデータが不正です。",
+  "errorsLoginRequired": "ログインしてください。",
+  "errorsDatabaseUnavailable": "DBに接続できません。しばらくしてから再試行してください。",
+  "errorsForbiddenRequest": "許可されていないリクエストです。",
+  "errorsEmptyRequest": "データがありません。",
+  "errorsWorkspaceTooLarge": "保存データは1MB以内にしてください。",
+  "errorsLoginAccountChanged": "ログインアカウントが変わりました。画面を開き直してください。",
+  "errorsInvalidWorkspace": "保存データの形式やサイズを確認してください。",
+  "errorsConflict": "別の画面で更新されています。最新データを読み込んでから再試行してください。",
+  "errorsWorkspaceSaveFailed": "保存できませんでした。入力内容を残したまま再試行できます。",
+  "errorsGuestReadFailed": "ブラウザーの保存データを読み込めません。元のデータは変更していません。",
+  "errorsGuestQuotaExceeded": "保存できるデータ量を超えています。単語リストや記録を整理してください。",
+  "errorsGuestWriteFailed": "ブラウザーに保存できません。空き容量や保存設定を確認して再試行してください。",
+  "errorsLoadFailed": "読み込みに失敗しました。",
+  "errorsSaveFailed": "保存に失敗しました。もう一度お試しください。",
+  "errorsListNameRequired": "単語リスト名を入力してください。",
+  "errorsListNameDuplicate": "同じ名前の単語リストがあります。別の名前を指定してください。",
+  "errorsWordsRequired": "単語を1つ以上追加してください。",
+  "errorsWordFieldsRequired": "表示する単語と入力する文字をすべて入力してください。",
+  "errorsSavedDataUnreadable": "保存データの形式を読み取れません。",
+  "errorsSavedDataCorrupted": "保存データが壊れています。元のデータは変更していません。",
+  "errorsListDeleted": "この単語リストは削除されています。画面を開き直してください。",
+  "errorsPackFollowed": "公式パックの単語リストは編集・削除できません。複製すると自分のリストとして編集できます。",
+  "errorsListLimit": "単語リストは{max}件まで保存できます。",
+  "@errorsListLimit": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "errorsImportFileType": "CSVまたはTSVファイルを選択してください。",
+  "errorsImportFileEncoding": "UTF-8形式で保存したファイルを選択してください。",
+  "errorsImportTooLarge": "ファイルは1 MiB以内にしてください。",
+  "errorsImportQuote": "{line}行目の引用符の形式が正しくありません。",
+  "@errorsImportQuote": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "errorsImportHeaderRequired": "見出しに input と display が必要です。annotation は省略できます。",
+  "errorsImportHeaderDuplicate": "見出しのカラム名が重複しています。",
+  "errorsImportHeaderUnknown": "カラム名は input、display、annotation を使用してください。",
+  "errorsImportNoRows": "単語を1行以上追加してください。",
+  "errorsImportTooManyRows": "単語は1リストにつき1,000件までです。",
+  "errorsImportColumnCount": "{line}行目のカラム数が見出しと一致しません。",
+  "@errorsImportColumnCount": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "errorsImportFieldRequired": "{line}行目の input と display は必須です。",
+  "@errorsImportFieldRequired": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "errorsImportFieldTooLong": "{line}行目が文字数の上限を超えています（input・display: 1,000文字、annotation: 2,000文字）。",
+  "@errorsImportFieldTooLong": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "errorsDeviceDataInvalid": "端末データの形式を確認してください。",
+  "errorsDeviceNameRequired": "端末名を入力してください。",
+  "errorsDeviceNameTooLong": "端末名は{max}文字以内で入力してください。",
+  "@errorsDeviceNameTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "errorsDeviceLayoutTooLong": "配列・メモは{max}文字以内で入力してください。",
+  "@errorsDeviceLayoutTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "errorsDeviceDeleted": "この端末は別の画面で削除されています。",
+  "errorsDeviceNameDuplicate": "「{name}」はすでに登録されています。別の名前にしてください。",
+  "@errorsDeviceNameDuplicate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "errorsDeviceLimit": "端末は{max}台まで登録できます。使わなくなった端末を削除してから追加してください。",
+  "@errorsDeviceLimit": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "errorsPracticeIncomplete": "練習が完了していません。",
+  "errorsRecordListDeleted": "単語リストが削除されているため、記録を保存できません。",
+  "errorsLocalReadFailed": "このアプリの保存データを読み込めません。元のデータは変更していません。",
+  "errorsLocalWriteFailed": "このアプリに保存できません。空き容量を確認して再試行してください。",
+  "practiceModeLabel": "練習の方法",
+  "practiceModeTyping": "タイピング",
+  "practiceModeWriting": "Handwriting",
+  "practiceWritingMethodLabel": "書き方",
+  "practiceWritingCanvas": "画面に書く",
+  "practiceWritingSystem": "OS の手書き入力",
+  "practiceWritingUnsupported": "この端末はこの言語の手書きを読み取れないため、OS の手書き入力を使います。",
+  "practiceWritingCopyThis": "書き写す単語：{p0}",
+  "@practiceWritingCopyThis": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceWritingCanvasLabel": "手書きの欄",
+  "practiceWritingInput": "ここに手書きで入力",
+  "practiceWritingUndo": "1画戻す",
+  "practiceWritingClear": "消す",
+  "practiceWritingCheck": "判定",
+  "practiceWritingSkip": "飛ばす",
+  "practiceWritingRead": "「{p0}」と読めました",
+  "@practiceWritingRead": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceWritingUnreadable": "読み取れませんでした",
+  "practiceWritingCanvasHint": "見本を書き写してください。手を止めると読み取り、合っていれば次の単語に進みます。",
+  "practiceWritingSystemHint": "スクリブルなどの手書きで入力してください。合っていれば次の単語に進みます。",
+  "practiceModeSwitchConfirm": "中断して切り替える",
+  "practiceModeSwitchDescription": "「{p0}」の進捗（{p1} / {p2} 語）は記録されません。練習の方法を切り替えます。",
+  "@practiceModeSwitchDescription": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "int"
+      },
+      "p2": {
+        "type": "int"
+      }
+    }
+  },
+  "practiceResultWritingMistakes": "ミス {p0} 回",
+  "@practiceResultWritingMistakes": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "rankingsModeLabel": "練習のモード",
+  "rankingsModeNormal": "通常",
+  "rankingsModeRecall": "思い出す",
+  "rankingsModeWriting": "Handwriting",
+  "recordsWritingBadge": "Handwriting",
+  "wordListsEditorWritingToggle": "手書き練習（Typle Handwriting）に使う",
+  "wordListsEditorWritingToggleHelp": "このリストを手書きで練習できるようにします。認識する言語は手書きの文字を読み取るときに使います。",
+  "wordListsEditorWritingLanguage": "認識する言語",
+  "homeHelpTitle": "はじめての方へ",
+  "homeHelpGuideTitle": "使い方",
+  "homeHelpGuideText": "練習の始め方、単語リストの作り方、記録の見方（Web 版のページ）",
+  "homeHelpAboutTitle": "Typleについて",
+  "homeHelpAboutText": "できること、データの保存先、バージョン（Web 版のページ）",
+  "homePreviewTitle": "練習を続けると、ここに練習の状況が表示されます",
+  "homePreviewBadge": "見本",
+  "homePreviewText": "下は見本のデータです。練習すると、今週のまとめ・次に練習するリスト・リスト別の推移が、あなたの記録から表示されます。",
+  "tourStep": "ステップ {p0} / {p1}",
+  "@tourStep": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      },
+      "p1": {
+        "type": "int"
+      }
+    }
+  },
+  "tourLater": "あとで",
+  "tourNext": "次へ",
+  "tourInterestsHeading": "何を打てるようになりたい？",
+  "tourInterestsText": "選ぶたびに、右に最初の練習が並びます。",
+  "tourPacksHeading": "この{p0}つから始めよう",
+  "@tourPacksHeading": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "tourPacksHeadingOne": "この1つから始めよう",
+  "tourPacksText": "選んだパックのリストで、練習を始めます。ほかの公式パックは「一般」の設定からいつでも追加できます。",
+  "tourPacksTextAdd": "選んだパックのリストを、単語リストに追加します。",
+  "tourPacksKeys": "1〜{p0} キーで切り替え、← キーで関心に戻る",
+  "@tourPacksKeys": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "tourPacksAdd": "追加する",
+  "tourPacksAdding": "追加しています…",
+  "tourPacksBack": "戻る",
+  "tourPacksSelect": "{p0} を選ぶ",
+  "@tourPacksSelect": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "tourPacksStats": "{p0}リスト・{p1}語",
+  "@tourPacksStats": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      },
+      "p1": {
+        "type": "int"
+      }
+    }
+  },
+  "tourPacksFirst": "最初のリスト：{p0}",
+  "@tourPacksFirst": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "tourPanelTitle": "あなたの最初の練習",
+  "tourPanelEmpty": "関心を選ぶと、ここに練習が並びます。",
+  "tourStartHeading": "準備ができました",
+  "tourStartText": "「{p0}」の最初の単語から打ってみましょう。ほかのリストは「練習する」の画面から選べます。",
+  "@tourStartText": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "tourStartButton": "練習を始める",
+  "interestsParentLanguage": "語学",
+  "interestsParentProgramming": "プログラミング",
+  "interestsNameZh": "中国語",
+  "interestsNameRu": "ロシア語",
+  "interestsNameKo": "韓国語",
+  "interestsNameEn": "英語",
+  "interestsNameEs": "スペイン語",
+  "interestsNameFr": "フランス語",
+  "interestsNameDe": "ドイツ語",
+  "interestsNameCs": "チェコ語",
+  "interestsNameJa": "日本語",
+  "interestsNameGo": "Go",
+  "interestsNameKotlin": "Kotlin",
+  "interestsNameJava": "Java",
+  "interestsNameTypescript": "TypeScript",
+  "interestsNamePhp": "PHP",
+  "interestsNameRuby": "Ruby",
+  "interestsNameSql": "SQL",
+  "interestsNameLinux": "Linux",
+  "interestsNameVim": "Vim",
+  "interestsNameTest": "テスト",
+  "interestsNameNode": "Node.js",
+  "interestsNameShell": "シェル",
+  "interestsNameCloud": "クラウド",
+  "settingsPacksHeading": "公式パック",
+  "settingsPacksDescription": "関心を選んで、入門の公式パックのリストを単語リストに追加します（はじめにのツアー）。",
+  "settingsPacksOpen": "関心から公式パックを追加",
+  "settingsRomajiHeading": "日本語のローマ字入力",
+  "settingsRomajiDescription": "かなを入力する単語は、日本語入力をオフにしてローマ字で入力できます。し → shi・si、しゃ → sha・sya のように、よく使うつづりはどれも正解になります。日本語入力で確定したかなも正解になります。練習中は入力欄の下にローマ字の例が出ます。",
+  "settingsRomajiKana": "かな",
+  "settingsRomajiKeys": "入力するキー",
+  "settingsRomajiSyllabicN": "ん：次が子音（な行・や行を除く）のときは n 1つでも入力できます（かんじ → kanji）。",
+  "settingsRomajiSmallTsu": "っ：次のかなの子音を重ねても入力できます（きって → kitte、まっちゃ → maccha）。",
+  "practiceWordRomaji": "ローマ字",
+  "settingsAppearanceHeading": "外観",
+  "settingsAppearanceDescription": "画面の明るさを選びます。「システム」はOSの設定に合わせます。",
+  "settingsAppearanceSystem": "システム",
+  "settingsAppearanceLight": "ライト",
+  "settingsAppearanceDark": "ダーク",
+  "settingsAppearanceCurrent": "使用中"
+}

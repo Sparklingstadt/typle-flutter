@@ -1,0 +1,59 @@
+import 'package:shared_preferences/shared_preferences.dart';
+
+enum Appearance { system, light, dark }
+
+enum AppLanguage { ja, en }
+
+/// 設定の保存。キーは Swift 版・Web 版と同じ。
+class SettingsStore {
+  final SharedPreferences _prefs;
+
+  SettingsStore(this._prefs);
+
+  static const _languageKey = 'typle-r:language';
+  static const _themeKey = 'typle-r:theme';
+  static const _liveStatsHiddenKey = 'typle-r:live-stats-hidden';
+  static const _deviceKey = 'typle-r:device:flutter:local';
+
+  /// ないときは null（呼ぶ側が端末の言語にする）。
+  AppLanguage? get language {
+    final value = _prefs.getString(_languageKey);
+    for (final l in AppLanguage.values) {
+      if (l.name == value) {
+        return l;
+      }
+    }
+    return null;
+  }
+
+  Future<void> setLanguage(AppLanguage value) =>
+      _prefs.setString(_languageKey, value.name);
+
+  Appearance get appearance {
+    final value = _prefs.getString(_themeKey);
+    for (final a in Appearance.values) {
+      if (a.name == value) {
+        return a;
+      }
+    }
+    return Appearance.system;
+  }
+
+  Future<void> setAppearance(Appearance value) =>
+      _prefs.setString(_themeKey, value.name);
+
+  bool get liveStatsVisible => !(_prefs.getBool(_liveStatsHiddenKey) ?? false);
+
+  Future<void> setLiveStatsVisible(bool visible) =>
+      _prefs.setBool(_liveStatsHiddenKey, !visible);
+
+  String? get deviceId => _prefs.getString(_deviceKey);
+
+  Future<void> setDeviceId(String? id) async {
+    if (id == null) {
+      await _prefs.remove(_deviceKey);
+    } else {
+      await _prefs.setString(_deviceKey, id);
+    }
+  }
+}

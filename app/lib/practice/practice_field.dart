@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -6,9 +8,13 @@ import 'input_gate.dart';
 /// 練習欄。変換中の文字は判定せず、確定したものだけを [onCommit] に渡す。
 /// [onCommit] は判定したあとの判定済みの入力を同期で返し、欄はすぐそれに戻す（次の更新が来るまで
 /// 待たない）。判定が入力を変えなくても（間違いなど）戻す。[judged] が親から変わったときは、変換中でも
-/// 欄をそれに合わせ、変換は捨てる。
+/// 欄をそれに合わせ、変換は捨てる。[wordKey] が変わったときも同じ。Return は [onReturn] の1つの経路
+/// （IME の done → `onSubmitted`）だけで受け、変換中は呼ばない。
 class PracticeField extends StatefulWidget {
   final String judged;
+
+  /// 練習中の単語を区別する値。変わったら、[judged] が同じでも欄を戻して変換を捨てる。
+  final Object? wordKey;
   final String Function(String committed) onCommit;
   final VoidCallback onEscape;
   final VoidCallback? onReturn;
@@ -22,6 +28,7 @@ class PracticeField extends StatefulWidget {
   const PracticeField({
     super.key,
     required this.judged,
+    this.wordKey,
     required this.onCommit,
     required this.onEscape,
     this.onReturn,
@@ -43,10 +50,22 @@ class _PracticeFieldState extends State<PracticeField> {
   /// 判定済みの入力。[onCommit] の戻り値か、親から渡された [PracticeField.judged]。
   late String _judged;
   bool _wasComposing = false;
-  bool _resetting = false;
 
-  /// 実機の Return を Focus で処理した時刻。同じ押下が onSubmitted にも来て二重に呼ばないため。
-  DateTime? _returnHandledAt;
+  /// 欄を戻して捨てた変換の文字列（捨てた欄の全体と、[_judged] に変換中の部分を足したもの）。
+  /// 入力方式がこれをそのまま送り直す・確定してくるときは、新しい語の入力として判定しない。
+  /// 送り直しは戻した直後に来るので、[_discardedWindow] だけ待つ。それ以降は、同じ文字を打ち直した
+  /// ものとして普通に判定する（内容では送り直しと打ち直しを区別できない）。
+  Set<String>? _discarded;
+  Timer? _discardedTimer;
+  static const _discardedWindow = Duration(milliseconds: 300);
+
+  void _clearDiscarded() {
+    _discarded = null;
+    _discardedTimer?.cancel();
+    _discardedTimer = null;
+  }
+
+  bool _resetting = false;
 
   /// 直前に見た欄の文字列。選択だけが変わったときは判定しない。
   late String _lastText;
@@ -61,6 +80,7 @@ class _PracticeFieldState extends State<PracticeField> {
 
   @override
   void dispose() {
+    _discardedTimer?.cancel();
     _controller.removeListener(_changed);
     _controller.dispose();
     super.dispose();
@@ -71,7 +91,8 @@ class _PracticeFieldState extends State<PracticeField> {
     super.didUpdateWidget(oldWidget);
     // 直前の判定の戻り値と同じなら、ただの反映。違えば親が判定済みの入力を変えた（やり直し・
     // 別の語など）ので、変換中でも欄を戻して変換を捨てる。古い入力が新しい語に判定されないように。
-    if (widget.judged != _judged) {
+    // 単語だけが変わった（judged は同じ）ときも同じ。両方変わっても戻すのは1回。
+    if (widget.judged != _judged || widget.wordKey != oldWidget.wordKey) {
       _judged = widget.judged;
       _resetField();
       return;
@@ -82,6 +103,17 @@ class _PracticeFieldState extends State<PracticeField> {
   /// 変換中でも欄を [_judged] に戻し、変換を捨てる。
   void _resetField() {
     final wasComposing = _wasComposing;
+    if (wasComposing) {
+      final value = _controller.value;
+      _discarded = {
+        value.text,
+        _judged + value.composing.textInside(value.text),
+      };
+      _discardedTimer?.cancel();
+      _discardedTimer = Timer(_discardedWindow, _clearDiscarded);
+    } else {
+      _clearDiscarded();
+    }
     _resetting = true;
     _lastText = _judged;
     _wasComposing = false;
@@ -124,6 +156,26 @@ class _PracticeFieldState extends State<PracticeField> {
     }
     final composing = _composing;
     final text = _controller.text;
+    final discarded = _discarded;
+    if (discarded != null) {
+      if (discarded.contains(text)) {
+        // 捨てた変換の送り直し（変換中のまま待つ）か確定。判定に渡さず、確定なら欄を戻す。
+        _lastText = text;
+        if (composing != _wasComposing) {
+          _wasComposing = composing;
+          widget.onComposingChange(composing);
+        }
+        if (!composing) {
+          _clearDiscarded();
+          _syncToJudged();
+        }
+        return;
+      }
+      // 選択だけの変化（欄が判定済みの入力のまま）では、まだ捨てた変換を待つ。
+      if (text != _judged) {
+        _clearDiscarded();
+      }
+    }
     if (text == _lastText && composing == _wasComposing) {
       return;
     }
@@ -157,18 +209,13 @@ class _PracticeFieldState extends State<PracticeField> {
       canRequestFocus: false,
       skipTraversal: true,
       onKeyEvent: (node, event) {
-        // 変換中の Esc・Return は入力方式のもの。握りつぶさず渡す。
+        // 変換中の Esc は入力方式のもの。握りつぶさず渡す。Return は扱わない（onSubmitted に
+        // IME の確定の動作として来る。ハードウェアの Return も同じ経路）。
         if (_composing || event is! KeyDownEvent) {
           return KeyEventResult.ignored;
         }
         if (event.logicalKey == LogicalKeyboardKey.escape) {
           widget.onEscape();
-          return KeyEventResult.handled;
-        }
-        if (event.logicalKey == LogicalKeyboardKey.enter &&
-            widget.onReturn != null) {
-          _returnHandledAt = DateTime.now();
-          widget.onReturn!();
           return KeyEventResult.handled;
         }
         return KeyEventResult.ignored;
@@ -181,12 +228,6 @@ class _PracticeFieldState extends State<PracticeField> {
         // 既定の done は欄のフォーカスを外すので、練習中は保つ。
         onEditingComplete: () {},
         onSubmitted: (_) {
-          final at = _returnHandledAt;
-          if (at != null &&
-              DateTime.now().difference(at) <
-                  const Duration(milliseconds: 100)) {
-            return;
-          }
           if (!_composing) {
             widget.onReturn?.call();
           }
