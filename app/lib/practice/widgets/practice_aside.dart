@@ -132,7 +132,9 @@ class PracticeAside extends StatelessWidget {
                 key: const Key('aside-all-best'),
                 variant: TypleButtonVariant.ghost,
                 size: TypleButtonSize.sm,
-                onPressed: () => context.go('/rankings?list=${list.id}'),
+                onPressed: () => context.go(
+                  '/rankings?list=${Uri.encodeQueryComponent(list.id)}',
+                ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [

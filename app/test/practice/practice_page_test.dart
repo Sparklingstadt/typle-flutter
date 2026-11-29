@@ -231,6 +231,24 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('「すべてのベスト」はリストの id を URL に載せられる形にして開く', (tester) async {
+    await pumpPractice(
+      tester,
+      width: 1400,
+      lists: [
+        list('a b&c', ['one']),
+      ],
+    );
+    await tester.tap(find.byKey(const Key('aside-all-best')));
+    await tester.pumpAndSettle();
+    expect(router.routerDelegate.currentConfiguration.uri.path, '/rankings');
+    expect(
+      router.routerDelegate.currentConfiguration.uri.queryParameters['list'],
+      'a b&c',
+    );
+    await unmount(tester);
+  });
+
   testWidgets('リストがなければ作成へ案内する', (tester) async {
     await pumpPractice(tester, width: 1400, lists: const []);
     expect(find.byKey(const Key('page-practice')), findsOneWidget);
