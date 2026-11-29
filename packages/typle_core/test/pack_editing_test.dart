@@ -986,6 +986,14 @@ void main() {
     expect([for (final l in packChoices(item)) l.id], ['a', 'b', 'x', 'y']);
   });
 
+  // WordListOptions の levelName：レベルがあれば「・」でつなぎ、なければリストの名前。
+  test('testLevelName', () {
+    expect(levelName(list('a', 'Greetings', 'p')), 'Greetings');
+    expect(levelName(list('b', 'Words', 'p', levels: ['初級'])), '初級');
+    expect(levelName(list('c', 'Words', 'p', levels: ['A1', 'A2'])), 'A1・A2');
+    expect(levelName(list('d', 'Words', 'p', levels: [])), 'Words');
+  });
+
   test('testMatchingPacks', () {
     final overviews = packOverviews(sample());
     List<String> found(String? category, String query) => [

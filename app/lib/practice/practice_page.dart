@@ -388,11 +388,16 @@ class _PracticePageState extends ConsumerState<PracticePage> {
     final current = _current(lists);
     setState(() => _paused = true);
     String? chosen;
+    final library = ref.read(workspaceProvider).value?.library;
+    if (library == null) {
+      return;
+    }
     await showListPicker(
       context,
-      lists: lists,
+      library: library,
       selectedId: current?.id,
       writing: _writing,
+      recall: _recall,
       onSelect: (id) => chosen = id,
     );
     if (!mounted) {
@@ -500,17 +505,37 @@ class _PracticePageState extends ConsumerState<PracticePage> {
         children: [
           Text(l.practiceEmpty, style: const TextStyle(fontSize: 16)),
           const SizedBox(height: 12),
-          TypleButton(
-            key: const Key('empty-create'),
-            onPressed: () => context.go('/create'),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.add, size: 16),
-                const SizedBox(width: 6),
-                Text(l.navLinksCreate),
-              ],
-            ),
+          // Web 版は文の中の「公式パックをフォロー」「新しいパックを作り」がリンク。ここでは下のボタンにする。
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              TypleButton(
+                key: const Key('empty-catalog'),
+                onPressed: () => context.go('/packs/catalog'),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.collections_bookmark_outlined, size: 16),
+                    const SizedBox(width: 6),
+                    Text(l.wordListsEmptyCatalogLink),
+                  ],
+                ),
+              ),
+              TypleButton(
+                key: const Key('empty-create'),
+                variant: TypleButtonVariant.outline,
+                onPressed: () => context.go('/packs/create'),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.add, size: 16),
+                    const SizedBox(width: 6),
+                    Text(l.navLinksCreate),
+                  ],
+                ),
+              ),
+            ],
           ),
         ],
       ),

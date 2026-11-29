@@ -8,13 +8,13 @@ import '../lists/catalog_page.dart';
 import '../lists/list_editor_page.dart';
 import '../lists/pack_editor_page.dart';
 import '../lists/packs_page.dart';
+import '../lists/words_page.dart';
 import '../practice/practice_page.dart';
 import '../records/rankings_page.dart';
 import '../records/records_page.dart';
 import '../settings/general_page.dart';
 import '../settings/input_page.dart';
 import '../settings/interests_page.dart';
-import '../shell/placeholder_page.dart';
 import '../shell/shell_scaffold.dart';
 import '../welcome/welcome_page.dart';
 
@@ -132,10 +132,9 @@ GoRouter createRouter({
             routes: [
               GoRoute(
                 path: '/words',
-                builder: (context, state) => const PlaceholderPage(
-                  pageKey: Key('page-words'),
-                  title: 'words',
-                ),
+                // `list` は見るリストの id。なければ先頭のリスト。
+                builder: (context, state) =>
+                    WordsPage(listId: state.uri.queryParameters['list']),
               ),
             ],
           ),

@@ -147,6 +147,12 @@ List<WordList> packChoices(PackOverview item) {
   return [...lists.where(hasLevels), ...lists.whereNot(hasLevels)];
 }
 
+/// パックの中でのリストの名前（typle-r の levelName）：レベル、なければリストの名前。
+String levelName(WordList list) {
+  final levels = list.levels ?? const <String>[];
+  return levels.isEmpty ? list.name : levels.join('・');
+}
+
 /// [category]（null ならどの category も）のパックのうち、[query] が見つけるもの。渡された順で。
 List<PackOverview> matchingPacks(
   List<PackOverview> items, {
