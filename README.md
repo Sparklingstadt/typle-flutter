@@ -69,7 +69,6 @@ cd app && flutter test integration_test/welcome_tour_test.dart -d <デバイスI
 flutter devices                                                                  # デバイス ID の一覧
 ```
 
-CI の Android エミュレーターでは、DDS が不安定になるのを避けて `--no-dds` を付けて流します。
 
 ## CI
 
