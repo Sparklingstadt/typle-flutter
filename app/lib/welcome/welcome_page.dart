@@ -114,7 +114,12 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
     try {
       await ref
           .read(workspaceProvider.notifier)
-          .addOfficialPacks(choices, replacing: _replacing ?? false);
+          .addOfficialPacks(
+            choices,
+            replacing: _replacing ?? false,
+            // 初めてのツアーは選んだ関心も保存する（Web 版・Swift と同じ）。
+            interests: _replacing == true ? _chosen : null,
+          );
       await ref.read(settingsProvider.notifier).dismissWelcome();
       if (!mounted) {
         return;
@@ -348,7 +353,7 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (final child in option.children) _interestToggle(l, child),
+              for (final child in option.children) _interestToggle(l, child.id),
             ],
           ),
         ],

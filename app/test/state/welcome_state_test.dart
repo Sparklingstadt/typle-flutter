@@ -140,6 +140,25 @@ void main() {
     ]);
   });
 
+  // Swift の AppModel.addOfficialPacks(interests:)：初めてのツアーは選んだ関心も保存する。
+  test('interests を渡すと関心を並べ直して一緒に保存し、渡さなければ変えない', () async {
+    final c = await make(MemoryWorkspaceRepository(revision: 0));
+    final notifier = c.read(workspaceProvider.notifier);
+    final chosen = [officialPacks().first];
+    await notifier.addOfficialPacks(chosen, replacing: false);
+    expect(c.read(workspaceProvider).value!.interests, defaultInterests);
+    await notifier.addOfficialPacks(
+      chosen,
+      replacing: true,
+      interests: ['programming/go', 'x/y', 'programming'],
+    );
+    expect(c.read(workspaceProvider).value!.interests, [
+      'programming',
+      'programming/go',
+      'x/y',
+    ]);
+  });
+
   test('replacing: false は後ろにフォローを足し、同じパックは増えない', () async {
     final c = await make(MemoryWorkspaceRepository());
     final notifier = c.read(workspaceProvider.notifier);

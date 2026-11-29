@@ -165,5 +165,21 @@ void main() {
         'a${'😀' * 39}.csv',
       );
     });
+
+    // Swift にはテストがない：同じ名前に別の拡張子（パックファイルの `typle-pack.json`）。
+    test('wordFilename は拡張子を選べる', () {
+      expect(
+        wordFilename('Linux', extension: 'typle-pack.json'),
+        'Linux.typle-pack.json',
+      );
+      expect(
+        wordFilename('...', extension: 'typle-pack.json'),
+        'word-list.typle-pack.json',
+      );
+      expect(
+        wordFilename('nul', extension: 'typle-pack.json'),
+        '_nul.typle-pack.json',
+      );
+    });
   });
 }

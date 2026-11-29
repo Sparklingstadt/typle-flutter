@@ -2,54 +2,12 @@ import 'dart:math';
 
 import 'catalog_choices.dart';
 import 'followed_packs.dart';
+import 'interests.dart';
 import 'packs.dart';
 import 'support.dart' show randomId;
 
-// 初めての人のツアー（typle-r の src/lib/welcome.ts と src/lib/interests.ts、v2.61.0 と v2.65.0）：興味を選び、
+// 初めての人のツアー（typle-r の src/lib/welcome.ts、v2.61.0 と v2.65.0）：関心を選び（interests.dart）、
 // それぞれの入り口のパックをフォローし、練習を始める。
-
-/// 選べる興味（INTEREST_OPTIONS）。親（語学・プログラミング）とその子を、見せる順に。
-class InterestOption {
-  final String id;
-  final List<String> children;
-
-  const InterestOption({required this.id, required this.children});
-}
-
-const interestOptions = [
-  InterestOption(
-    id: 'language',
-    children: [
-      'language/zh',
-      'language/ru',
-      'language/ko',
-      'language/en',
-      'language/es',
-      'language/fr',
-      'language/de',
-      'language/cs',
-      'language/ja',
-    ],
-  ),
-  InterestOption(
-    id: 'programming',
-    children: [
-      'programming/go',
-      'programming/kotlin',
-      'programming/java',
-      'programming/typescript',
-      'programming/php',
-      'programming/ruby',
-      'programming/sql',
-      'programming/linux',
-      'programming/vim',
-      'programming/test',
-      'programming/node',
-      'programming/shell',
-      'programming/cloud',
-    ],
-  ),
-];
 
 /// 子の興味 -> 始めやすいカタログのパック（WELCOME_PACKS）。
 const welcomePackIds = {
@@ -100,9 +58,9 @@ List<OfficialPack> welcomePacks(
   final wanted = <String>[];
   for (final option in interestOptions) {
     for (final child in option.children) {
-      final catalogId = welcomePackIds[child];
+      final catalogId = welcomePackIds[child.id];
       if (catalogId != null &&
-          interests.contains(child) &&
+          interests.contains(child.id) &&
           !wanted.contains(catalogId)) {
         wanted.add(catalogId);
       }
@@ -114,31 +72,33 @@ List<OfficialPack> welcomePacks(
   ];
 }
 
-bool hasChildInterest(List<String> interests) =>
-    interestOptions.any((option) => option.children.any(interests.contains));
+bool hasChildInterest(List<String> interests) => interestOptions.any(
+  (option) => option.children.any((c) => interests.contains(c.id)),
+);
 
-/// ツアーは親を見出しに見せる：子を選ぶと親も選ばれ、最後の子を外すと親も外れる。結果は normalizeInterests と同じく
-/// 選択肢の順。
+/// ツアーは親を見出しに見せる：子を選ぶと親も選ばれ、最後の子を外すと親も外れる。知らない id は残る。
+/// （関心の画面の toggleInterest は、先に親を選ぶ。）
 List<String> toggleWelcomeInterest(List<String> interests, String childId) {
   final option = interestOptions
-      .where((o) => o.children.contains(childId))
+      .where((o) => o.children.any((c) => c.id == childId))
       .firstOrNull;
-  if (option == null) {
-    return interests;
+  if (option == null) return interests;
+  if (!interests.contains(childId)) {
+    return normalizeInterests([...interests, option.id, childId]);
   }
-  final next = interests.toSet();
-  if (next.contains(childId)) {
-    next.remove(childId);
-    if (!option.children.any(next.contains)) {
-      next.remove(option.id);
-    }
-  } else {
-    next.add(childId);
-    next.add(option.id);
-  }
-  return [
-    for (final o in interestOptions) ...[o.id, ...o.children],
-  ].where(next.contains).toList();
+  final rest = [
+    for (final i in interests)
+      if (i != childId) i,
+  ];
+  final keepsChild = option.children.any((c) => rest.contains(c.id));
+  return normalizeInterests(
+    keepsChild
+        ? rest
+        : [
+            for (final i in rest)
+              if (i != option.id) i,
+          ],
+  );
 }
 
 /// 興味が変わったあとのチェック：残るパックはチェックを保ち、新しいパックはチェック済みで出る。

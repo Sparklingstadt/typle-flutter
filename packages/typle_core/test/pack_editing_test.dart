@@ -6,8 +6,7 @@ import 'package:typle_core/typle_core.dart';
 import 'support/packs.dart';
 
 /// typle-ipad の PackEditingTests.swift（typle-r の tests/packEditing.test.cjs と、packOverview・packPractice・
-/// practiceView）。copyPack の分（testOwnPacksStillEditBesideFollowedOnesAndDeletePackUnfollows の後半）は、
-/// copyPack を足すタスク9 の pack_file_test で写す。
+/// practiceView）。
 void main() {
   Library sample() => Library(
     packs: [
@@ -763,7 +762,25 @@ void main() {
       deletePack(lib, packId: 'f').lists.any((l) => l.packId == 'f'),
       isFalse,
     );
-    // フォローしているパックのコピー（copyPack）の分はタスク9 で写す。
+    // フォローしているパックのコピーは、origin のない自分のパック。
+    final copied = copyPack(
+      lib,
+      packId: 'f',
+      ids: const NewPackIds(pack: 'c', lists: ['c1', 'c2']),
+      suffix: (n) => '（$n）',
+    );
+    expect(copied.packs.firstWhere((p) => p.id == 'c').origin, isNull);
+    final lists = copied.lists.where((l) => l.packId == 'c').toList();
+    expect(lists.length, 2);
+    expect(lists.every((l) => l.origin == null), isTrue);
+    expect(
+      updatePack(
+        copied,
+        packId: 'c',
+        const PackInput(name: 'mine'),
+      ).packs.firstWhere((p) => p.id == 'c').name,
+      'mine',
+    );
   });
 
   test('testSaveListInPackSetsAndRemovesWriting', () {

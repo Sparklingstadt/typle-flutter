@@ -7,11 +7,28 @@ void main() {
     final ids = {for (final p in officialPacks()) p.catalogId};
     for (final option in interestOptions) {
       for (final child in option.children) {
-        final catalogId = welcomePackIds[child];
-        expect(catalogId, isNotNull, reason: child);
-        expect(ids.contains(catalogId), isTrue, reason: child);
+        final catalogId = welcomePackIds[child.id];
+        expect(catalogId, isNotNull, reason: child.id);
+        expect(ids.contains(catalogId), isTrue, reason: child.id);
+        // そのパックは、勧める関心に合う。
+        final entry = officialPacks()
+            .where((p) => p.catalogId == catalogId)
+            .firstOrNull;
+        expect(
+          matchesInterests(
+            category: entry?.pack.category,
+            tags: entry?.pack.tags,
+            [option.id, child.id],
+          ),
+          isTrue,
+          reason: child.id,
+        );
       }
     }
+    expect(welcomePackIds.keys.toSet(), {
+      for (final o in interestOptions)
+        for (final c in o.children) c.id,
+    });
     for (final catalogId in starterCatalogIds) {
       expect(ids.contains(catalogId), isTrue, reason: catalogId);
     }
@@ -97,6 +114,14 @@ void main() {
           .every((l) => l.words.every((w) => isRomajiTarget(w.input))),
       isTrue,
     );
+  });
+
+  test('testToggleWelcomeInterestKeepsUnknownIds', () {
+    expect(toggleWelcomeInterest(['x/y'], 'language/en'), [
+      'language',
+      'language/en',
+      'x/y',
+    ]);
   });
 
   test('testSampleListsFillTheWeekOnAnyDay', () {

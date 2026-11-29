@@ -34,13 +34,19 @@ class WorkspaceNotifier extends AsyncNotifier<WorkspaceDocument> {
       (await _apply((d) => d.copyWith(library: transform(d.library)))).library;
 
   /// 選んだ公式パックをフォローする。最初の保存まではスターターパックを見せているだけなので、`replacing` なら
-  /// それを捨てて、選んだパックだけをフォローする。
+  /// それを捨てて、選んだパックだけをフォローする。[interests] を渡せば（初めてのツアー）、並べ直して一緒に保存する。
   Future<void> addOfficialPacks(
     List<OfficialPack> entries, {
     required bool replacing,
-  }) => updateLibrary(
-    (library) =>
-        core.followOfficialPacks(replacing ? Library.empty : library, entries),
+    List<String>? interests,
+  }) => _apply(
+    (d) => d.copyWith(
+      library: core.followOfficialPacks(
+        replacing ? Library.empty : d.library,
+        entries,
+      ),
+      interests: interests == null ? null : normalizeInterests(interests),
+    ),
   );
 
   /// リストの編集画面が渡す形（パックのラベルつき）のリストを保存する。フォローしているパックのリストは拒む

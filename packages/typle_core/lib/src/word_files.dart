@@ -57,7 +57,14 @@ bool _isDotOrSpace(int rune) => rune == 0x2E || rune == 0x20;
 /// wordFilename（src/lib/wordFormat.ts）：どの OS でも保存できる、リストの単語のファイル名。パスに使えない文字と
 /// 制御文字は `_` にする。両端の点と空白は落とす。80 UTF-16 単位で切る（JavaScript の `slice` と同じ。ただし
 /// 文字は割らない：JavaScript は半分残す）。空なら `word-list`。Windows の装置名（`CON` など）は前に `_` を置く。
-String wordFilename(String name, {required WordFileFormat format}) {
+///
+/// 拡張子は [format] か [extension] のどちらか 1 つで決める。[extension] はパックファイルの `typle-pack.json`
+/// など（downloadPackFile）。Swift は `wordFilename(_:format:)` と `wordFilename(_:extension:)` の 2 つ。
+String wordFilename(String name, {WordFileFormat? format, String? extension}) {
+  if ((format == null) == (extension == null)) {
+    throw ArgumentError('pass either format or extension');
+  }
+  final ext = extension ?? format!.value;
   var runes = [
     for (final r in name.runes) r < 32 || _unsafe.contains(r) ? 0x5F : r,
   ];
@@ -83,7 +90,7 @@ String wordFilename(String name, {required WordFileFormat format}) {
     kept.removeLast();
   }
   final base = kept.isEmpty ? 'word-list' : String.fromCharCodes(kept);
-  return '${_reserved.hasMatch(base) ? '_' : ''}$base.${format.value}';
+  return '${_reserved.hasMatch(base) ? '_' : ''}$base.$ext';
 }
 
 /// UTF-8 の単語ファイルを読む。ほかの文字コードと、上限を超える大きさは断る。

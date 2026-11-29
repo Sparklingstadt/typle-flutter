@@ -6,7 +6,7 @@ import 'package:typle_core/typle_core.dart';
 import 'support/packs.dart';
 
 /// typle-ipad の FollowedPackTests.swift（typle-r の tests/followedPacks.test.cjs と tests/fixtures/follow、
-/// packCatalog.test.cjs）。interests.test.cjs の分は interests の計画5 のテストにある。
+/// packCatalog.test.cjs）。関心の分（interests.test.cjs）は interests_test.dart に写した。
 void main() {
   final now = parseDate('2026-10-26T00:00:00Z')!;
   const nowText = '2026-10-26T00:00:00.000Z';
@@ -492,5 +492,39 @@ void main() {
     );
     expect([for (final p in lib.packs) p.id], ['id0', 'id1']);
     expect(lib.lists.first.id, 'id0:${entries[0].lists[0].id}');
+  });
+
+  // Swift にはない：followPack は Swift と同じく addPackFile を通るので、保存の大きさの検査（checkSizes）も当たる。
+  test('followPack は addPackFile の大きさの検査を通る', () {
+    final big = OfficialPack(
+      catalogId: 'big',
+      version: 1,
+      pack: OfficialPackInfo(
+        id: 'big',
+        name: 'Big',
+        description: 'x' * 501,
+        createdAt: '2026-01-01T00:00:00.000Z',
+      ),
+      lists: const [
+        OfficialPackList(
+          id: 'l',
+          name: 'L',
+          words: [Word(display: 'a', input: 'a')],
+          createdAt: '2026-01-01T00:00:00.000Z',
+        ),
+      ],
+    );
+    expect(
+      thrownKey(
+        () => followPack(
+          Library.empty,
+          official: [big],
+          catalogId: 'big',
+          ids: const NewPackIds(pack: 'f', lists: ['f:l']),
+          now: now,
+        ),
+      ),
+      'invalidPackFile',
+    );
   });
 }

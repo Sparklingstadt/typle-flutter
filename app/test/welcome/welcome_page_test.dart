@@ -139,6 +139,12 @@ void main() {
     final en = _pack(_enId);
     // 初めのパックを入れ替えて、選んだパックのフォローだけになる。
     expect(savedOrigins, [for (final l in en.lists) l.id]);
+    // 初めてのツアーは選んだ関心も保存する。
+    expect(container.read(workspaceProvider).value!.interests, [
+      'language',
+      'language/zh',
+      'language/en',
+    ]);
     expect(container.read(settingsProvider).welcomeDismissed, isTrue);
     expect(find.byKey(const Key('welcome-start')), findsOneWidget);
     expect(find.byKey(const Key('welcome-add')), findsNothing);
@@ -350,6 +356,11 @@ void main() {
     // 保存で revision が上がっても、開いたときの判断のまま。
     expect(savedLists.first.id, 'mine');
     expect(savedOrigins, containsAll(_pack(_enId).lists.map((l) => l.id)));
+    // 保存のある人のツアーは関心を変えない。
+    expect(
+      container.read(workspaceProvider).value!.interests,
+      defaultInterests,
+    );
     expect(find.byKey(const Key('welcome-start')), findsOneWidget);
   });
 
