@@ -112,8 +112,9 @@ class TypingSession {
 TypingSession pauseSession(TypingSession session, double now) {
   if (session.startedAt == null ||
       session.finishedAt != null ||
-      session.pausedAt != null)
+      session.pausedAt != null) {
     return session;
+  }
   return session.copyWith(pausedAt: now);
 }
 
@@ -266,10 +267,12 @@ TypingSession typeInput(
   String value,
   double now,
 ) {
-  if (session.finishedAt != null || session.index >= words.length)
+  if (session.finishedAt != null || session.index >= words.length) {
     return session;
-  if (isRomajiTarget(words[session.index].input))
+  }
+  if (isRomajiTarget(words[session.index].input)) {
     return _typeRomaji(session, words, value, now);
+  }
   final target = codePoints(words[session.index].input);
   final previous = codePoints(session.input);
   final next = codePoints(value);
@@ -493,8 +496,9 @@ InputComparison compareInput({required String target, required String typed}) {
       break;
     }
   }
-  if (errorIndex == null && actual.length > characters.length)
+  if (errorIndex == null && actual.length > characters.length) {
     errorIndex = characters.length;
+  }
   final states = [
     for (var index = 0; index < characters.length; index++)
       if (index < actual.length)

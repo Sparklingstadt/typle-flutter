@@ -225,8 +225,9 @@ KanaStep? feedKana(
     if (complete != null) {
       final count = complete.kana.runes.length;
       final next = feedKana(chars, position + count, pending: '', key: key);
-      if (next == null)
+      if (next == null) {
         return KanaStep(committed: complete.kana, pending: '', ok: false);
+      }
       return KanaStep(
         committed: complete.kana + next.committed,
         pending: next.pending,
@@ -258,8 +259,9 @@ bool isRomajiTarget(String target) {
   final chars = codePoints(target);
   for (var index = 0; index < chars.length; index++) {
     final v = scalars[index];
-    if (!((v >= 0x20 && v <= 0x7E) || kanaCandidates(chars, index) != null))
+    if (!((v >= 0x20 && v <= 0x7E) || kanaCandidates(chars, index) != null)) {
       return false;
+    }
   }
   return true;
 }
