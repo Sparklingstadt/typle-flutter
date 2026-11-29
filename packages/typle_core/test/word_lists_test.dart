@@ -1,8 +1,6 @@
 import 'package:test/test.dart';
 import 'package:typle_core/typle_core.dart';
 
-import 'support/account.dart';
-
 const _words = [Word(display: 'a', input: 'a')];
 
 WordList _list(
@@ -106,72 +104,8 @@ void main() {
     expect(copy.records, isEmpty);
   });
 
-  test('testCategoryAndTags', () {
-    const answer =
-        '{"lists":[{"id":"x","name":"X","category":"プログラミング","tags":["Go","CLI"],"createdAt":"2026-01-01","words":[{"display":"a","input":"a","annotation":""}],"records":[]},'
-        '{"id":"y","name":"Y","createdAt":"2026-01-01","words":[{"display":"a","input":"a","annotation":""}],"records":[]}],"devices":[],"revision":1,"accountId":"github:1"}';
-    final decoded = decodeAccountWorkspace(answer);
-    expect(decoded.lists[0].category, 'プログラミング');
-    expect(decoded.lists[0].tags, ['Go', 'CLI']);
-    final body = encodeAccountWorkspace(decoded).toString();
-    expect(body.contains('tags: [Go, CLI]'), isTrue, reason: body);
-    expect('category'.allMatches(body).length, 1, reason: body);
-    final edited = decoded.lists[0].copyWith(
-      category: ' 語学 ',
-      tags: [' Go', 'go', ''],
-    );
-    final saved = saveList(decoded.lists, edited, editing: true);
-    expect(saved[0].category, '語学');
-    expect(saved[0].tags, ['Go']);
-    final copy = duplicateList(
-      saved,
-      id: 'x',
-      copyId: 'z',
-      suffix: (_) => '（コピー）',
-    ).copy;
-    expect(copy.tags, ['Go']);
-    expect(matchesQuery(saved[0], '語学'), isTrue);
-    // 公式のリストは、公式パックのラベルを持つ（typle-r v0.101.1 から）。
-    expect(
-      officialLists()
-          .where((l) => l.category != null && (l.tags ?? []).isNotEmpty)
-          .length,
-      320,
-    );
-    expect(
-      () => validateLists([
-        WordList(
-          id: 'a',
-          name: 'A',
-          words: _words,
-          createdAt: 'x',
-          tags: ['t' * 51],
-        ),
-      ]),
-      throwsA(anything),
-    );
-  });
-
-  test('testGroupAndLevels', () {
-    const answer =
-        '{"lists":[{"id":"x","name":"X","group":"Linuxコマンド","levels":["基本","初級"],"createdAt":"2026-01-01","words":[{"display":"a","input":"a","annotation":""}],"records":[]}],"devices":[],"revision":1,"accountId":"github:1"}';
-    final decoded = decodeAccountWorkspace(answer);
-    expect(decoded.lists[0].group, 'Linuxコマンド');
-    expect(decoded.lists[0].levels, ['基本', '初級']);
-    expect(decoded.lists[0].toJson()['levels'], ['基本', '初級']);
-    expect(
-      duplicateList(
-        decoded.lists,
-        id: 'x',
-        copyId: 'z',
-        suffix: (_) => '（コピー）',
-      ).copy.group,
-      isNull,
-    );
-    // 公式のリストは公式パックから来るので group は持たず、レベルはリストに残る。
-    expect(officialLists().where((l) => l.group != null).length, 0);
-    expect(officialLists().where((l) => l.levels != null).length, 302);
-  });
+  // testCategoryAndTags と testGroupAndLevels は v0.68 で保存の形（Library）の上になった：
+  // workspace_migration_test.dart。
 
   group('ListSearchTests（matchesName）', () {
     final list = WordList(

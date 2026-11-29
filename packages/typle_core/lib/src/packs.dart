@@ -2,107 +2,564 @@ import 'dart:convert';
 
 import 'package:collection/collection.dart';
 
-import 'dates.dart';
 import 'models.dart';
 import 'resources/catalog_json.g.dart';
 import 'support.dart';
 import 'word_lists.dart';
 import 'writing.dart' show WritingMark;
 
-// 単語パック（src/lib/wordPacks.ts）と、アカウントがフォローする公式パック（typle-r の src/lib/followedPacks.ts）。
-// アプリが見せるのはアカウントのリストで、パックではない。パックは読んだままの形で持って（保存で変えない）、
-// フォローしているパックのリストの単語をカタログから戻し、そのリストは単語なしで保存する（typle-r v2.1.0 から）。
+// 単語パック（typle-r の src/lib/wordPacks.ts）：どのリストも 1 つのパックに入り、パックは 1 つ以上のリストを持つ。
+// リストはパックのラベル（group・category・tags）なしで保存し、viewLists が画面のためにそれを戻す。
 
 const maxPackName = 200;
+const maxPackDescription = 500;
 
 const _deepEq = DeepCollectionEquality();
+const _stringsEq = ListEquality<String>();
 
-/// 保存された単語パック。読むのは id・name・origin だけで、残り（Typle が知らない項目も）は保存されたまま持つ。
-/// 値は JSON の形のまま（Swift の JSONValue は Dart の `Object?`）。
-class WordPack {
-  final Map<String, Object?> fields;
+/// パックがもとにした公式パック。`followed` がないのは v0.98.0 より前の写しで、followOfficial が消す。
+class PackOrigin {
+  final String catalogId;
+  final int version;
+  final bool followed;
 
-  WordPack._(this.fields);
-
-  factory WordPack.fromJson(Map<String, Object?> json) {
-    final fields = Map<String, Object?>.of(json);
-    if (fields['id'] is! String ||
-        (fields['id'] as String).isEmpty ||
-        fields['name'] is! String ||
-        fields['createdAt'] is! String) {
-      throw const FormatException('A pack needs an id, a name and createdAt');
-    }
-    return WordPack._(fields);
-  }
-
-  /// アプリが作るパック。ラベルが空なら書き出さない。
-  factory WordPack.create({
-    required String id,
-    required String name,
-    required String createdAt,
-    String? category,
-    List<String>? tags,
-    String? description,
-    ({String catalogId, int version})? origin,
-  }) {
-    final pack = WordPack._({'id': id, 'name': name, 'createdAt': createdAt})
-        .withLabels(category: category, tags: tags, description: description);
-    if (origin == null) {
-      return pack;
-    }
-    return WordPack._({
-      ...pack.fields,
-      'origin': {
-        'catalogId': origin.catalogId,
-        'version': origin.version,
-        'followed': true,
-      },
-    });
-  }
-
-  String get id => fields['id'] as String;
-  String get name => fields['name'] as String;
-
-  /// フォローしている公式パックの id（isFollowed in src/lib/followedPacks.ts）。
-  String? get followedCatalogId {
-    final origin = fields['origin'];
-    if (origin is Map && origin['followed'] == true) {
-      final id = origin['catalogId'];
-      return id is String ? id : null;
-    }
-    return null;
-  }
-
-  /// ラベルを置き直す。空のものは、Web 版の保存と同じく書き出さない。
-  WordPack withLabels({
-    String? category,
-    List<String>? tags,
-    String? description,
-  }) {
-    final next = Map<String, Object?>.of(fields);
-    for (final key in ['description', 'category', 'tags']) {
-      next.remove(key);
-    }
-    if (description != null && description.isNotEmpty) {
-      next['description'] = description;
-    }
-    if (category != null && category.isNotEmpty) {
-      next['category'] = category;
-    }
-    if (tags != null && tags.isNotEmpty) {
-      next['tags'] = List<String>.of(tags);
-    }
-    return WordPack._(next);
-  }
-
-  Map<String, Object?> toJson() => Map<String, Object?>.of(fields);
+  const PackOrigin({
+    required this.catalogId,
+    required this.version,
+    this.followed = true,
+  });
 
   @override
   bool operator ==(Object other) =>
-      other is WordPack && _deepEq.equals(other.fields, fields);
+      other is PackOrigin &&
+      other.catalogId == catalogId &&
+      other.version == version &&
+      other.followed == followed;
 
   @override
-  int get hashCode => _deepEq.hash(fields);
+  int get hashCode => Object.hash(catalogId, version, followed);
+
+  @override
+  String toString() => 'PackOrigin($catalogId, $version, followed: $followed)';
+}
+
+const Object _unset = Object();
+
+/// 保存された単語パック（WordPack）。Typle が知らない項目は [extra] に持ち、保存で落とさない。
+class WordPack {
+  final String id;
+  final String name;
+  final String? description;
+  final String? category;
+  final List<String>? tags;
+  final PackOrigin? origin;
+  final String createdAt;
+
+  /// 知らない項目。値は JSON の形のまま（Swift の JSONValue は Dart の `Object?`）。
+  final Map<String, Object?> extra;
+
+  const WordPack({
+    required this.id,
+    required this.name,
+    required this.createdAt,
+    this.description,
+    this.category,
+    this.tags,
+    this.origin,
+    this.extra = const {},
+  });
+
+  static const _known = {
+    'id',
+    'name',
+    'description',
+    'category',
+    'tags',
+    'origin',
+    'createdAt',
+  };
+
+  /// decodePacks：null で保存された description・tags と origin.followed は「なし」。ほかの型違いは
+  /// [FormatException]。
+  factory WordPack.fromJson(Map<String, Object?> json) {
+    Never corrupted() => throw const FormatException('Invalid pack');
+    String? optionalString(String key, {required bool nullable}) {
+      if (!json.containsKey(key)) return null;
+      final value = json[key];
+      if (value == null && nullable) return null;
+      if (value is String) return value;
+      corrupted();
+    }
+
+    final id = json['id'];
+    final name = json['name'];
+    final createdAt = json['createdAt'];
+    if (id is! String ||
+        id.isEmpty ||
+        name is! String ||
+        createdAt is! String) {
+      corrupted();
+    }
+    final List<String>? tags;
+    final rawTags = json['tags'];
+    if (rawTags == null) {
+      tags = null;
+    } else if (rawTags is List) {
+      tags = [for (final tag in rawTags) tag is String ? tag : corrupted()];
+    } else {
+      corrupted();
+    }
+    final PackOrigin? origin;
+    if (!json.containsKey('origin')) {
+      origin = null;
+    } else {
+      final value = json['origin'];
+      if (value is! Map) corrupted();
+      final catalogId = value['catalogId'];
+      final version = value['version'];
+      if (catalogId is! String || version is! num) corrupted();
+      final whole = integralOrNull(version);
+      if (whole == null || whole.abs() >= 1e15) corrupted();
+      final followed = value['followed'];
+      if (followed != null && followed != true) corrupted();
+      origin = PackOrigin(
+        catalogId: catalogId,
+        version: whole,
+        followed: followed == true,
+      );
+    }
+    return WordPack(
+      id: id,
+      name: name,
+      createdAt: createdAt,
+      description: optionalString('description', nullable: true),
+      category: optionalString('category', nullable: false),
+      tags: tags,
+      origin: origin,
+      extra: {
+        for (final e in json.entries)
+          if (!_known.contains(e.key)) e.key: e.value,
+      },
+    );
+  }
+
+  Map<String, Object?> toJson() => {
+    ...extra,
+    'id': id,
+    'name': name,
+    if (description != null) 'description': description,
+    if (category != null) 'category': category,
+    if (tags != null) 'tags': tags,
+    if (origin != null)
+      'origin': {
+        'catalogId': origin!.catalogId,
+        'version': origin!.version,
+        if (origin!.followed) 'followed': true,
+      },
+    'createdAt': createdAt,
+  };
+
+  /// フォローしている公式パック。変えられるのはカタログだけ（src/lib/followedPacks.ts の isFollowed）。
+  bool get isFollowed => origin?.followed == true;
+
+  WordPack copyWith({
+    String? id,
+    String? name,
+    Object? description = _unset,
+    Object? category = _unset,
+    Object? tags = _unset,
+    Object? origin = _unset,
+    String? createdAt,
+    Map<String, Object?>? extra,
+  }) => WordPack(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    createdAt: createdAt ?? this.createdAt,
+    description: identical(description, _unset)
+        ? this.description
+        : description as String?,
+    category: identical(category, _unset) ? this.category : category as String?,
+    tags: identical(tags, _unset) ? this.tags : tags as List<String>?,
+    origin: identical(origin, _unset) ? this.origin : origin as PackOrigin?,
+    extra: extra ?? this.extra,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is WordPack &&
+      other.id == id &&
+      other.name == name &&
+      other.description == description &&
+      other.category == category &&
+      _stringsEq.equals(other.tags, tags) &&
+      other.origin == origin &&
+      other.createdAt == createdAt &&
+      _deepEq.equals(other.extra, extra);
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    name,
+    description,
+    category,
+    tags == null ? null : _stringsEq.hash(tags!),
+    origin,
+    createdAt,
+    _deepEq.hash(extra),
+  );
+
+  @override
+  String toString() => 'WordPack(${jsonEncode(toJson())})';
+}
+
+/// 保存の形：リストは packId を持ち、group・category・tags を持たない。
+class Library {
+  final List<WordPack> packs;
+  final List<WordList> lists;
+
+  const Library({this.packs = const [], this.lists = const []});
+
+  static const empty = Library();
+
+  @override
+  bool operator ==(Object other) =>
+      other is Library &&
+      const ListEquality<WordPack>().equals(other.packs, packs) &&
+      const ListEquality<WordList>().equals(other.lists, lists);
+
+  @override
+  int get hashCode => Object.hash(
+    const ListEquality<WordPack>().hash(packs),
+    const ListEquality<WordList>().hash(lists),
+  );
+
+  @override
+  String toString() =>
+      'Library(packs: ${packs.map((p) => p.id).toList()}, lists: ${lists.map((l) => l.id).toList()})';
+}
+
+String nameKey(String name) => jsTrim(name).toLowerCase();
+
+/// 練習の画面がパックのリストを選ぶレベル：レベル、なければ名前。
+List<String> levelPath(WordList list) {
+  final levels = list.levels;
+  if (levels != null && levels.isNotEmpty) return levels;
+  return [list.name];
+}
+
+/// 二つの経路が同じか、片方がもう片方の始まりか。そうなら一方のリストに届かない。
+bool pathsOverlap(List<String> a, List<String> b) {
+  final (short, long) = a.length <= b.length ? (a, b) : (b, a);
+  for (var i = 0; i < short.length; i++) {
+    if (short[i] != long[i]) return false;
+  }
+  return true;
+}
+
+/// 両端の空白と改行と「・」を落としたレベル。
+String _bare(String level) {
+  bool strip(int c) => c == 0x30FB || jsTrim(String.fromCharCode(c)).isEmpty;
+  var start = 0;
+  var end = level.length;
+  while (start < end && strip(level.codeUnitAt(start))) {
+    start++;
+  }
+  while (end > start && strip(level.codeUnitAt(end - 1))) {
+    end--;
+  }
+  return level.substring(start, end);
+}
+
+String? _joinLevels(List<String> levels) {
+  final joined = _bare(
+    fit(
+      levels.map(_bare).where((l) => l.isNotEmpty).join('・'),
+      '',
+      limit: maxLevel,
+    ),
+  );
+  return joined.isEmpty ? null : joined;
+}
+
+/// collapseLevels：v0.97.0 より前のアプリが保存した複数のレベルを「・」でつないで 1 つにする。何も残らなければなし。
+WordList collapseLevels(WordList list) {
+  if ((list.levels?.length ?? 0) <= 1) return list;
+  final joined = _joinLevels(list.levels!);
+  return list.copyWith(levels: joined == null ? null : [joined]);
+}
+
+/// パックファイルのリストを取り込むときのレベル（trimLevels のあと collapseLevels）。なければ null。
+String? importedLevel(List<String>? levels) {
+  final kept = [
+    for (final l in levels ?? const <String>[])
+      if (jsTrim(l).isNotEmpty) jsTrim(l),
+  ];
+  return kept.length > 1 ? _joinLevels(kept) : kept.firstOrNull;
+}
+
+/// 古いアプリが重ねてしまったリストに届くようにする：同じパックの前のリストと経路が同じリストは、レベル（なければ
+/// 名前）に（2）（3）…を付ける。複数のレベルは先に 1 つにする。
+Library separateLevels(Library library) {
+  final lists = library.lists.map(collapseLevels).toList();
+  final names = <String, Set<String>>{};
+  for (final list in lists) {
+    names.putIfAbsent(list.packId ?? '', () => {}).add(nameKey(list.name));
+  }
+  final accepted = <String, List<List<String>>>{};
+  final result = <WordList>[];
+  for (final list in lists) {
+    final packId = list.packId ?? '';
+    final paths = accepted[packId] ?? const <List<String>>[];
+    final hasLevels = (list.levels ?? const []).isNotEmpty;
+    final base = levelPath(list);
+    final path = List<String>.of(base);
+    bool nameTaken() =>
+        !hasLevels &&
+        nameKey(path[0]) != nameKey(list.name) &&
+        (names[packId] ?? const <String>{}).contains(nameKey(path[0]));
+    var count = 2;
+    while (paths.any((p) => pathsOverlap(p, path)) || nameTaken()) {
+      path[0] = fit(
+        base[0],
+        '（$count）',
+        limit: hasLevels ? maxLevel : maxListName,
+      );
+      count += 1;
+    }
+    accepted.putIfAbsent(packId, () => []).add(path);
+    if (path[0] == base[0]) {
+      result.add(list);
+      continue;
+    }
+    if (hasLevels) {
+      result.add(list.copyWith(levels: path));
+    } else {
+      names.putIfAbsent(packId, () => {}).add(nameKey(path[0]));
+      result.add(list.copyWith(name: path[0]));
+    }
+  }
+  return Library(packs: library.packs, lists: result);
+}
+
+/// パックのものであるラベルを除いたリスト。
+WordList withoutLabels(WordList list) =>
+    list.copyWith(group: null, category: null, tags: null);
+
+/// グループのタグはパックが持てる数を超えることがある。初めのものを残す。
+({String? category, List<String>? tags}) labelsOf({
+  String? category,
+  List<String>? tags,
+}) {
+  final labels = normalizeLabels(category: category, tags: tags);
+  return (category: labels.category, tags: labels.tags?.take(maxTags).toList());
+}
+
+/// 古いアプリが保存したデータを、持ち方の規則に合わせる：どのリストも 1 つのパックに入り、空のパックはなく、
+/// 名前は重ならない。
+Library repairLibrary(Library library) {
+  final packs = List<WordPack>.of(library.packs);
+  final index = <String, int>{};
+  for (final (position, pack) in packs.indexed) {
+    index.putIfAbsent(pack.id, () => position);
+  }
+  // 正しいパックのないリストは、自分のパックを持つか、前の変換がそれのために作ったパックに入る。
+  final placed = <WordList>[];
+  for (final list in library.lists) {
+    final packId = list.packId;
+    if (packId != null && index.containsKey(packId)) {
+      placed.add(list);
+      continue;
+    }
+    final id = 'pack-${list.id}';
+    if (!index.containsKey(id)) {
+      packs.add(
+        WordPack(id: id, name: jsTrim(list.name), createdAt: list.createdAt),
+      );
+      index[id] = packs.length - 1;
+    }
+    placed.add(list.copyWith(packId: id));
+  }
+  // 古いアプリがリストに残したラベルは、パックにラベルがないときだけパックへ移る。
+  final lists = <WordList>[];
+  for (final list in placed) {
+    final position = index[list.packId!]!;
+    final pack = packs[position];
+    if ((pack.category ?? '').isEmpty && (pack.tags ?? const []).isEmpty) {
+      final labels = normalizeLabels(category: list.category, tags: list.tags);
+      var next = pack;
+      if (labels.category != null) {
+        next = next.copyWith(category: labels.category);
+      }
+      if (labels.tags != null) {
+        next = next.copyWith(tags: labels.tags);
+      }
+      packs[position] = next;
+    }
+    lists.add(withoutLabels(list));
+  }
+  final used = {for (final l in lists) ?l.packId};
+  final names = <String>{};
+  final kept = [
+    for (final pack in packs)
+      if (used.contains(pack.id))
+        pack.copyWith(
+          name: unique(names, jsTrim(pack.name), limit: maxPackName),
+        ),
+  ];
+  final listNames = <String, Set<String>>{};
+  final named = [
+    for (final list in lists)
+      list.copyWith(
+        name: unique(
+          listNames.putIfAbsent(list.packId!, () => {}),
+          jsTrim(list.name),
+          limit: maxListName,
+        ),
+      ),
+  ];
+  return separateLevels(Library(packs: kept, lists: named));
+}
+
+/// 保存されたパックがないとき [packs] は null：どのリストも、パックのないリストと同じく自分のパックを持つ。
+Library normalizeLibrary({
+  required List<WordList> lists,
+  List<WordPack>? packs,
+}) => repairLibrary(Library(packs: packs ?? const [], lists: lists));
+
+/// 保存の形でないライブラリ（invalidWorkspace）、レベルが 2 つ以上のリスト（tooManyLevels）、練習の画面で届かない
+/// リスト（levelsConflict）を拒む。
+void validateLibrary(Library library) {
+  const invalid = TypleError('invalidWorkspace');
+  final ids = <String>{};
+  final names = <String>{};
+  for (final pack in library.packs) {
+    final name = nameKey(pack.name);
+    if (pack.id.isEmpty ||
+        ids.contains(pack.id) ||
+        name.isEmpty ||
+        pack.name.length > maxPackName ||
+        names.contains(name) ||
+        (pack.description?.length ?? 0) > maxPackDescription ||
+        (pack.category?.length ?? 0) > maxCategory ||
+        (pack.tags?.length ?? 0) > maxTags ||
+        (pack.tags ?? const []).any((t) => t.length > maxTag)) {
+      throw invalid;
+    }
+    ids.add(pack.id);
+    names.add(name);
+  }
+  final listNames = <String, Set<String>>{};
+  for (final list in library.lists) {
+    final packId = list.packId ?? '';
+    final name = nameKey(list.name);
+    if (list.packId == null ||
+        !ids.contains(packId) ||
+        (listNames[packId] ?? const <String>{}).contains(name) ||
+        list.group != null ||
+        list.category != null ||
+        list.tags != null) {
+      throw invalid;
+    }
+    listNames.putIfAbsent(packId, () => {}).add(name);
+  }
+  if (ids.length != listNames.length) throw invalid;
+  final paths = <String, List<List<String>>>{};
+  for (final list in library.lists) {
+    if ((list.levels?.length ?? 0) > maxLevels) {
+      throw const TypleError('tooManyLevels');
+    }
+    final packId = list.packId!;
+    if ((paths[packId] ?? const <List<String>>[]).any(
+      (p) => pathsOverlap(p, levelPath(list)),
+    )) {
+      throw const TypleError('levelsConflict');
+    }
+    paths.putIfAbsent(packId, () => []).add(levelPath(list));
+  }
+}
+
+/// 画面が見る形：どのリストもパックの category と tags を持ち、パックが 2 つ以上のリストを持つかリストがレベルを
+/// 持つとき group（パックの名前）を持つ。
+List<WordList> viewLists(Library library) {
+  final byId = <String, WordPack>{};
+  for (final pack in library.packs) {
+    byId.putIfAbsent(pack.id, () => pack);
+  }
+  final counts = <String, int>{};
+  for (final list in library.lists) {
+    counts.update(list.packId ?? '', (c) => c + 1, ifAbsent: () => 1);
+  }
+  return [
+    for (final list in library.lists)
+      if (list.packId case final packId? when byId.containsKey(packId))
+        _withPackLabels(list, byId[packId]!, counts[packId] ?? 0)
+      else
+        list,
+  ];
+}
+
+WordList _withPackLabels(WordList list, WordPack pack, int count) {
+  var next = list;
+  if (count >= 2 || list.levels != null) next = next.copyWith(group: pack.name);
+  final category = pack.category;
+  if (category != null && category.isNotEmpty) {
+    next = next.copyWith(category: category);
+  }
+  if (pack.tags != null) next = next.copyWith(tags: pack.tags);
+  return next;
+}
+
+/// 画面が viewLists のリストにした変更を保存の形に戻す：ラベルがパックと違う最初のリストがパックのラベルを決め、
+/// リストが 1 つのパックはそのリストの名前の変更に従う。
+Library applyListChange(Library previous, List<WordList> lists) {
+  final before = <String, WordList>{};
+  for (final list in previous.lists) {
+    before.putIfAbsent(list.id, () => list);
+  }
+  final packs = [
+    for (final pack in previous.packs)
+      _changedPack(pack, previous, lists, before),
+  ];
+  final known = {for (final p in packs) p.id};
+  return repairLibrary(
+    Library(
+      packs: packs,
+      lists: [
+        for (final list in lists)
+          if (list.packId != null && known.contains(list.packId))
+            withoutLabels(list)
+          else
+            list,
+      ],
+    ),
+  );
+}
+
+WordPack _changedPack(
+  WordPack pack,
+  Library previous,
+  List<WordList> lists,
+  Map<String, WordList> before,
+) {
+  final mine = lists.where((l) => l.packId == pack.id).toList();
+  final was = labelsOf(category: pack.category, tags: pack.tags);
+  var next = pack;
+  for (final list in mine) {
+    final changed = labelsOf(category: list.category, tags: list.tags);
+    if (changed.category != was.category ||
+        !_stringsEq.equals(changed.tags, was.tags)) {
+      next = next.copyWith(category: changed.category, tags: changed.tags);
+      break;
+    }
+  }
+  final only = previous.lists.where((l) => l.packId == pack.id).toList();
+  if (only.length == 1 && mine.length == 1 && mine[0].id == only[0].id) {
+    final old = before[mine[0].id];
+    if (old != null && nameKey(pack.name) == nameKey(old.name)) {
+      next = next.copyWith(name: mine[0].name);
+    }
+  }
+  return next;
 }
 
 /// カタログの公式パックの印（`OfficialPack.Pack`）。
@@ -207,197 +664,13 @@ final List<OfficialPack> _catalog = [
 
 List<OfficialPack> officialPacks() => _catalog;
 
-/// アカウントのパックとリストをカタログにそろえる（Web 版・Go のバックエンドが読むときの followOfficial）。
-/// 続けて当てても変わらない。
-/// 1. v0.98.0 より前のコピーは、そのリストと記録ごと消す：origin があってフォローでないパックと、
-///    origin がなくて id がカタログの id のパック。
-/// 2. フォローしているパックは公式パックと同じにする（カタログになければ消す）。id・name・createdAt と、
-///    残すリストの記録は残す。そのリストは、パックの最初のリストの場所に入る。
-({List<WordPack> packs, List<WordList> lists}) followOfficial({
-  required List<WordPack> packs,
-  required List<WordList> lists,
-  List<OfficialPack>? official,
-}) {
-  final entries = <String, OfficialPack>{};
-  for (final e in official ?? officialPacks()) {
-    entries.putIfAbsent(e.catalogId, () => e);
-  }
-  final kept = <WordPack>[];
-  for (var pack in packs) {
-    if (pack.fields.containsKey('origin')) {
-      final catalogId = pack.followedCatalogId;
-      final entry = catalogId == null ? null : entries[catalogId];
-      if (entry == null) {
-        continue;
-      }
-      pack = pack.withLabels(
-        category: entry.pack.category,
-        tags: entry.pack.tags,
-        description: entry.pack.description,
-      );
-    } else if (entries[pack.id] != null) {
-      continue;
-    }
-    kept.add(pack);
-  }
-  final synced = <String, List<WordList>>{};
-  for (final pack in kept) {
-    final catalogId = pack.followedCatalogId;
-    final entry = catalogId == null ? null : entries[catalogId];
-    if (entry == null) {
-      continue;
-    }
-    final mine = lists.where((l) => l.packId == pack.id).toList();
-    synced[pack.id] = [
-      for (final item in entry.lists)
-        // id は公式リストの id から作る。アプリと Web 版が同じリストを作るように。
-        (mine.firstWhereOrNull((l) => l.origin?.listId == item.id) ??
-                WordList(
-                  id: '${pack.id}:${item.id}',
-                  name: item.name,
-                  words: const [],
-                  createdAt: item.createdAt,
-                  packId: pack.id,
-                  origin: ListOrigin(listId: item.id),
-                ))
-            .copyWith(
-              name: item.name,
-              levels: (item.levels ?? []).isEmpty ? null : item.levels,
-              writing: item.writing,
-              words: item.words,
-            ),
-    ];
-  }
-  final byId = <String, WordPack>{};
-  for (final p in kept) {
-    byId.putIfAbsent(p.id, () => p);
-  }
-  final placed = <String>{};
-  final result = <WordList>[];
-  for (final list in lists) {
-    final packId = list.packId;
-    final pack = packId == null ? null : byId[packId];
-    if (pack == null) {
-      continue;
-    }
-    final items = synced[pack.id];
-    if (items == null) {
-      if (pack.followedCatalogId == null) {
-        result.add(list);
-      }
-      continue;
-    }
-    if (placed.contains(pack.id)) {
-      continue;
-    }
-    placed.add(pack.id);
-    result.addAll(items);
-  }
-  return (packs: kept, lists: result);
-}
-
-/// 何も保存していないアカウントの初めの内容：公式パックを全部、カタログの順にフォローする。新しいアカウントの
-/// interests は全部を選ぶ（DEFAULT_INTERESTS）。最初の保存がこれを残す。
-({List<WordPack> packs, List<WordList> lists}) startingLibrary({
-  DateTime? now,
-  String Function()? newId,
-}) {
-  final created = isoString(now ?? DateTime.now());
-  final make = newId ?? randomId;
-  final packs = <WordPack>[];
-  final lists = <WordList>[];
-  for (final entry in officialPacks()) {
-    final id = make();
-    packs.add(
-      WordPack.create(
-        id: id,
-        name: entry.pack.name,
-        createdAt: created,
-        category: entry.pack.category,
-        tags: entry.pack.tags,
-        description: entry.pack.description,
-        origin: (catalogId: entry.catalogId, version: entry.version),
-      ),
-    );
-    for (final item in entry.lists) {
-      lists.add(
-        WordList(
-          id: '$id:${item.id}',
-          name: item.name,
-          words: item.words,
-          createdAt: created,
-          levels: (item.levels ?? []).isEmpty ? null : item.levels,
-          packId: id,
-          origin: ListOrigin(listId: item.id),
-          writing: item.writing,
-        ),
-      );
-    }
-  }
-  return (packs: packs, lists: lists);
-}
-
-/// 保存で一緒に送るパックとリスト。validateLibrary（src/lib/wordPacks.ts）が受け取る形：どのリストもどれかのパックに
-/// 入り、どのパックもリストを持つ。アプリが作った（コピーした）リストには、その名前のパックを一つ作る。Web 版が
-/// 作るのと同じで、リストに残っていたラベルはそのパックに移る（repairLibrary も同じ）。
-/// フォローしているパックのリストは、カタログが持つ単語なしで送る。
-({List<WordPack> packs, List<WordList> lists}) libraryToSave({
-  required List<WordPack> packs,
-  required List<WordList> lists,
-}) {
-  final all = List<WordPack>.of(packs);
-  final ids = {for (final p in all) p.id};
-  final names = {for (final p in all) jsTrim(p.name).toLowerCase()};
-  final followed = {
-    for (final p in all)
-      if (p.followedCatalogId != null) p.id,
-  };
-  final saved = <WordList>[];
-  for (var list in lists) {
-    final packId = list.packId;
-    if (packId == null || !ids.contains(packId)) {
-      final id = ids.contains('pack-${list.id}')
-          ? randomId()
-          : 'pack-${list.id}';
-      final labels = normalizeLabels(category: list.category, tags: list.tags);
-      all.add(
-        WordPack.create(
-          id: id,
-          name: _unique(names, jsTrim(list.name), limit: maxPackName),
-          createdAt: list.createdAt,
-          category: labels.category,
-          tags: labels.tags?.take(maxTags).toList(),
-        ),
-      );
-      ids.add(id);
-      list = list.copyWith(packId: id);
-    }
-    list = list.copyWith(group: null, category: null, tags: null);
-    if (followed.contains(list.packId!) && list.origin != null) {
-      list = list.copyWith(words: const []);
-    }
-    saved.add(list);
-  }
-  final used = {
-    for (final l in saved)
-      if (l.packId != null) l.packId!,
-  };
-  return (
-    packs: [
-      for (final p in all)
-        if (used.contains(p.id)) p,
-    ],
-    lists: saved,
-  );
-}
-
 /// unique（src/lib/workspaceDocument.ts）：wanted、または小文字がまだないものとして wanted（2）、wanted（3）… の
-/// 最初。
-String _unique(Set<String> taken, String wanted, {required int limit}) {
+/// 最初。[taken] に足す。
+String unique(Set<String> taken, String wanted, {required int limit}) {
   var value = wanted;
   var count = 2;
   while (taken.contains(value.toLowerCase())) {
-    value = _fit(wanted, '（$count）', limit: limit);
+    value = fit(wanted, '（$count）', limit: limit);
     count += 1;
   }
   taken.add(value.toLowerCase());
@@ -406,7 +679,7 @@ String _unique(Set<String> taken, String wanted, {required int limit}) {
 
 /// fit（src/lib/workspaceDocument.ts）：name に suffix を続け、全体が limit UTF-16 コード単位に収まるよう name を
 /// 切る。切ったあとの終わりの空白は落とし、2 単位の文字は割らない。
-String _fit(String name, String suffix, {required int limit}) {
+String fit(String name, String suffix, {int limit = maxPackName}) {
   var units = name.codeUnits;
   final keep = limit - suffix.length;
   if (units.length > keep) {
@@ -414,6 +687,7 @@ String _fit(String name, String suffix, {required int limit}) {
     if (units.isNotEmpty && units.last >= 0xD800 && units.last <= 0xDBFF) {
       units = units.sublist(0, units.length - 1);
     }
+    return String.fromCharCodes(units).trimRight() + suffix;
   }
-  return String.fromCharCodes(units).trimRight() + suffix;
+  return name.trimRight() + suffix;
 }

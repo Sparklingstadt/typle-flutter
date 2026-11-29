@@ -143,8 +143,9 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
     if (id == null) {
       return null;
     }
+    // フォローしたパックのリストの id は `<pack id>:<official list id>`。公式リストへの印（origin）で探す。
     final lists = ref.read(workspaceProvider).value?.lists ?? const [];
-    return lists.where((l) => l.id == id).firstOrNull;
+    return lists.where((l) => l.origin?.listId == id).lastOrNull;
   }
 
   void _primary() {

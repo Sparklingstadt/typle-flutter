@@ -17,8 +17,9 @@ Future<void> main() async {
   if (_demo) {
     final now = DateTime.now();
     repository = MemoryWorkspaceRepository(
-      document: WorkspaceDocument(
-        lists: sampleLists(now: now, weekStart: startOfWeek(now)),
+      // サンプルのリストは、それぞれ自分のパックに入れる（Library の形）。
+      document: WorkspaceDocument.fromLists(
+        sampleLists(now: now, weekStart: startOfWeek(now)),
         devices: [sampleDevice],
       ),
     );

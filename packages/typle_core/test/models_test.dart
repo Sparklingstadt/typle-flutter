@@ -135,7 +135,7 @@ void main() {
     expect(WordList.fromJson(followed.toJson()), followed);
   });
 
-  test('WordPack は id・name・createdAt を求め、残りは保存されたまま持つ', () {
+  test('WordPack は id・name・createdAt を求め、知らない項目は保存されたまま持つ', () {
     expect(
       () => WordPack.fromJson({'id': 'p', 'name': 'P'}),
       throwsA(anything),
@@ -145,9 +145,13 @@ void main() {
       'name': 'P',
       'createdAt': 'x',
       'extra': [1],
-      'origin': {'catalogId': 'c', 'followed': true},
+      'origin': {'catalogId': 'c', 'version': 1, 'followed': true},
     });
-    expect(pack.followedCatalogId, 'c');
+    expect(pack.isFollowed, isTrue);
+    expect(pack.origin?.catalogId, 'c');
+    expect(pack.extra, {
+      'extra': [1],
+    });
     expect(pack.toJson()['extra'], [1]);
   });
 
@@ -201,18 +205,14 @@ void main() {
       const TypleError('a', {'k': 'v'}),
     );
     expect(const TypleError('a'), isNot(const TypleError('b')));
-    final doc = WorkspaceDocument(
-      lists: [WordList.fromJson(minimalList)],
-      devices: const [],
-    );
+    final doc = WorkspaceDocument.fromLists([WordList.fromJson(minimalList)]);
+    expect(doc, WorkspaceDocument.fromLists([WordList.fromJson(minimalList)]));
     expect(
-      doc,
-      WorkspaceDocument(
-        lists: [WordList.fromJson(minimalList)],
-        devices: const [],
-      ),
+      doc.hashCode,
+      WorkspaceDocument.fromLists([WordList.fromJson(minimalList)]).hashCode,
     );
-    expect(doc.copyWith(packs: <WordPack>[]), isNot(doc));
+    expect(doc.copyWith(library: Library.empty), isNot(doc));
+    expect(doc.copyWith(interests: ['language']), isNot(doc));
   });
 
   test('整数の time・accuracy は整数で書き、読むと double に戻る', () {

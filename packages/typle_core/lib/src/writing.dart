@@ -126,6 +126,9 @@ List<int> _compose(Iterable<int> input) {
   return out;
 }
 
+/// [_compose] の届く範囲での NFC。Swift の String の比較（正準等価）の代わりに使う。
+String composedText(String text) => String.fromCharCodes(_compose(text.runes));
+
 /// NFC・前後と間の空白を 1 つの空白に。書くのに空白を使わない言語では空白なし。
 String normalizeWriting(String text, {required WritingLanguage language}) {
   final composed = _compose(text.runes);

@@ -126,18 +126,21 @@ void main() {
     expect(prefs.getStringList('typle-r:welcome-dismissed')!.length, 2);
   });
 
-  test('replacing: true は入門のリストを選んだパックのリストに入れ替える', () async {
+  test('replacing: true は入門のパックを選んだパックのフォローに入れ替える', () async {
     final c = await make(MemoryWorkspaceRepository(revision: 0));
     final chosen = [officialPacks().first];
     await c
         .read(workspaceProvider.notifier)
         .addOfficialPacks(chosen, replacing: true);
-    expect(c.read(workspaceProvider).value!.lists.map((l) => l.id).toList(), [
-      for (final l in officialLists(chosen)) l.id,
+    final doc = c.read(workspaceProvider).value!;
+    expect(doc.packs.map((p) => p.origin?.catalogId), [chosen.first.catalogId]);
+    expect(doc.packs.single.isFollowed, isTrue);
+    expect(doc.lists.map((l) => l.origin?.listId).toList(), [
+      for (final l in chosen.first.lists) l.id,
     ]);
   });
 
-  test('replacing: false は後ろに足し、同じ ID は増えない', () async {
+  test('replacing: false は後ろにフォローを足し、同じパックは増えない', () async {
     final c = await make(MemoryWorkspaceRepository());
     final notifier = c.read(workspaceProvider.notifier);
     await notifier.saveList(_list('mine'), editing: false);
@@ -150,8 +153,14 @@ void main() {
         .map((l) => l.id)
         .toList();
     expect(ids.contains('mine'), true);
-    for (final l in officialLists(chosen)) {
-      expect(ids.contains(l.id), true);
+    final origins = c
+        .read(workspaceProvider)
+        .value!
+        .lists
+        .map((l) => l.origin?.listId)
+        .toList();
+    for (final l in chosen.first.lists) {
+      expect(origins.contains(l.id), true);
     }
     await notifier.addOfficialPacks(chosen, replacing: false);
     expect(

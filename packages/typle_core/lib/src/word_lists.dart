@@ -3,6 +3,7 @@ import 'package:collection/collection.dart';
 import 'dates.dart';
 import 'devices.dart';
 import 'models.dart';
+import 'packs.dart' show Library, WordPack;
 import 'records.dart';
 import 'support.dart';
 
@@ -19,7 +20,28 @@ const maxTag = 50;
 const maxTags = 20;
 const maxGroup = 200;
 const maxLevel = 50;
-const maxLevels = 5;
+
+/// typle-r v0.97.0 から、リストのレベルは 1 つまで。それより前のアプリは maxSavedLevels まで保存した。それは今も
+/// 読み、1 つにつなぐ（packs.dart の collapseLevels）。
+const maxLevels = 1;
+const maxSavedLevels = 5;
+
+/// ライブラリがフォローできる公式パック。そのリストは単語なしで保存するので、maxLists には数えない。
+const maxFollowedPacks = 200;
+
+/// maxLists が数えるリスト：フォローしているパックにないもの（その単語はカタログが持つ）。
+int ownListCount(Library library) {
+  final followed = {
+    for (final p in library.packs)
+      if (p.isFollowed) p.id,
+  };
+  return library.lists.where((l) => !followed.contains(l.packId ?? '')).length;
+}
+
+int followedPackCount(List<WordPack> packs) => {
+  for (final p in packs)
+    if (p.isFollowed) p.id,
+}.length;
 
 /// normalizeLabels：category と tags の前後の空白を落とし、空のものと、大文字小文字だけが違う重ねを除く。
 /// なければ null。
@@ -103,7 +125,7 @@ void validateLists(List<WordList> lists) {
         (list.tags?.length ?? 0) > maxTags ||
         (list.tags ?? const <String>[]).any((t) => t.length > maxTag) ||
         (list.group?.length ?? 0) > maxGroup ||
-        (list.levels?.length ?? 0) > maxLevels ||
+        (list.levels?.length ?? 0) > maxSavedLevels ||
         (list.levels ?? const <String>[]).any((l) => l.length > maxLevel) ||
         list.words.any(
           (w) =>
@@ -118,9 +140,9 @@ void validateLists(List<WordList> lists) {
 }
 
 /// 新しいリスト・直したリストを保存する。入力する文字と注釈では空白に意味があるので、trim するのは名前だけ。
-/// エディタの手元のリストは記録を知らないので、記録は保存されたままにする。
-/// リストの名前は同じパックの中だけで一意（パックを持たないこの端末のリストは全部で一つのパック）。フォローしている
-/// 公式パックのリストは、Web 版と同じく変えられない。
+/// エディタの手元のリストは記録も苦手な単語の練習も知らないので、それは保存されたままにする。
+/// リストの名前は同じパックの中だけで一意。フォローしている公式パックのリストは、Web 版と同じく変えられない。
+/// これは画面が見るリスト（viewLists）の上で働き、saveViewList が結果をパックに戻す。
 List<WordList> saveList(
   List<WordList> lists,
   WordList list, {
@@ -138,7 +160,8 @@ List<WordList> saveList(
     list,
     others: [
       for (final l in lists)
-        if (l.id != list.id && l.packId == packId) l,
+        // 名前はリストのパックの中でだけ違えばよい。パックのないリストは全部と比べる。
+        if (l.id != list.id && (packId == null || l.packId == packId)) l,
     ],
   );
   final labels = normalizeLabels(category: list.category, tags: list.tags);
@@ -161,7 +184,8 @@ List<WordList> saveList(
           item,
     ];
   }
-  if (lists.length >= maxLists) {
+  // origin を持つのはフォローしているパックのリストだけなので、それは数えない（ownListCount を見る）。
+  if (lists.where((l) => l.origin == null).length >= maxLists) {
     throw TypleError('listLimit', {'max': '$maxLists'});
   }
   return [...lists, normalized];
@@ -298,8 +322,15 @@ String copyName(
   List<WordList> lists,
   String name, {
   required String Function(int n) suffix,
+}) => _copyName([for (final l in lists) l.name], name, suffix: suffix);
+
+/// パックも同じに名付ける（Swift の `copyName(_ names: [String], …)`）。
+String _copyName(
+  List<String> names,
+  String name, {
+  required String Function(int n) suffix,
 }) {
-  final taken = {for (final l in lists) jsTrim(l.name).toLowerCase()};
+  final taken = {for (final n in names) jsTrim(n).toLowerCase()};
   var n = 1;
   while (true) {
     final mark = suffix(n);
@@ -322,7 +353,9 @@ String copyName(
   }
 }
 
-/// コピーは単語・category・tags を引き継ぎ、記録なしで始まる。最高記録はコピーのもの。
+/// コピーは単語・category・tags を引き継ぎ、記録なしで始まる。最高記録はコピーのもの。元のパックの終わりに
+/// レベルなしで入り、名前はそのパックのほかのリストと違えばよい。フォローしているパックのリストは、その中に
+/// コピーできない（packFollowed）。パックごとコピーする（copyPack）。
 ({List<WordList> lists, WordList copy}) duplicateList(
   List<WordList> lists, {
   required String id,
@@ -334,16 +367,28 @@ String copyName(
   if (source == null) {
     throw const TypleError('listDeleted');
   }
-  if (lists.length >= maxLists) {
+  if (source.origin != null) {
+    throw const TypleError('packFollowed');
+  }
+  if (lists.where((l) => l.origin == null).length >= maxLists) {
     throw TypleError('listLimit', {'max': '$maxLists'});
   }
+  // コピーはレベルを持たないので名前で選ばれる：パックの最初のレベルは、名前と同じく使われているものとする。
+  final taken = [
+    for (final l in lists)
+      if (l.packId == source.packId) ...[
+        l.name,
+        if (l.levels?.firstOrNull case final level?) level,
+      ],
+  ];
   final copy = WordList(
     id: copyId,
-    name: copyName(lists, source.name, suffix: suffix),
+    name: _copyName(taken, source.name, suffix: suffix),
     words: source.words,
     createdAt: isoString(now ?? DateTime.now()),
     category: source.category,
     tags: source.tags,
+    packId: source.packId,
     writing: source.writing,
   );
   return (lists: [...lists, copy], copy: copy);

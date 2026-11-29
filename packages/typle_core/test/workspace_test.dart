@@ -26,13 +26,19 @@ void main() {
         ),
       ],
       createdAt: '2026-01-01',
+      packId: 'p',
+    );
+    final library = Library(
+      packs: const [WordPack(id: 'p', name: 'A', createdAt: '2026-01-01')],
+      lists: [list],
     );
     final file = WorkspaceFile(
       accountId: 'flutter:local',
       revision: 3,
       document: WorkspaceDocument(
-        lists: [list],
+        library: library,
         devices: const [PracticeDevice(id: 'd', name: ' iPad ')],
+        interests: const ['language'],
       ),
     );
     final decoded = decodeWorkspaceFile(
@@ -40,6 +46,8 @@ void main() {
       accountId: 'flutter:local',
     );
     expect(decoded.lists, [list]);
+    expect(decoded.packs, library.packs);
+    expect(decoded.interests, ['language']);
     expect(decoded.devices, [const PracticeDevice(id: 'd', name: 'iPad')]);
     expect(decoded.revision, 3);
     expect(
@@ -52,7 +60,7 @@ void main() {
     );
     // Web 版のリンク共有の項目は落とし、知らない記録の項目で読みが失敗しない。
     const web =
-        '{"version":1,"accountId":"flutter:local","revision":0,"devices":[],"lists":[{"id":"x","name":"X","createdAt":"2026-01-01","shared":true,"shareId":"s","words":[{"display":"a","input":"a","annotation":""}],"records":[{"time":5,"date":"2024/09/22 10:05"}]}]}';
+        '{"version":1,"accountId":"flutter:local","revision":0,"devices":[],"packs":[],"lists":[{"id":"x","name":"X","createdAt":"2026-01-01","shared":true,"shareId":"s","words":[{"display":"a","input":"a","annotation":""}],"records":[{"time":5,"date":"2024/09/22 10:05"}]}]}';
     expect(
       decodeWorkspaceFile(
         web,
@@ -83,14 +91,13 @@ void main() {
     }
   });
 
-  // Swift の testRecallModeSurvivesLocalAndAccountRoundTrip のうち、ローカルのファイルの方（アカウントの方は範囲外）。
-  test('testRecallModeSurvivesLocalRoundTrip', () {
+  test('testRecallModeSurvivesARoundTrip', () {
     const records =
         '[{"id":"r1","time":5,"date":"2026-01-01T00:00:00.000Z","wordCount":1,"mode":"recall"},{"id":"r2","time":9,"date":"2026-01-02T00:00:00.000Z","wordCount":1}]';
     const lists =
         '[{"id":"x","name":"X","createdAt":"2026-01-01","words":[{"display":"a","input":"a","annotation":""}],"records":$records}]';
     final local = decodeWorkspaceFile(
-      '{"version":1,"accountId":"guest","revision":0,"lists":$lists,"devices":[]}',
+      '{"version":1,"accountId":"guest","revision":0,"lists":$lists,"packs":[],"devices":[]}',
       accountId: 'guest',
     );
     expect(local.lists[0].records[0].mode, 'recall');
@@ -99,49 +106,7 @@ void main() {
     expect(_count(localBody, '"mode"'), '1', reason: localBody);
   });
 
-  test('testOfficialAndInitialLists', () {
-    final lists = officialLists();
-    // 公式のリストは typle-r の commands/manifest.json の順。
-    expect(lists.map((l) => l.id).take(2), [
-      '8f3cf116-1f9f-4579-a071-e600094b104d',
-      'ef974a4b-3c7a-4eeb-9979-6721a0a1c81a',
-    ]);
-    expect(lists.length, 320);
-    expect(
-      [lists[9].id, lists[10].id, lists.last.id],
-      ['arch-linux', 'arch-linux-beginner', 'japanese-sentences-advanced'],
-    );
-    validateLists(lists);
-    // 手書きで練習してよい公式リストは印を持つ（typle-r v2.40.0）。
-    expect(
-      lists.firstWhere((l) => l.id == 'chinese-hsk5-words-1').writing,
-      const WritingMark(language: WritingLanguage.zhHans),
-    );
-    // この端末はスターターパックで始まる。workspace に余裕で入る。全部のリストは入らない。
-    final initial = initialLists();
-    final packs = officialPacks();
-    expect({
-      for (final list in initial)
-        packs.firstWhere((p) => p.lists.any((l) => l.id == list.id)).catalogId,
-    }, starterCatalogIds.toSet());
-    encodeWorkspaceFile(
-      WorkspaceFile(
-        accountId: 'flutter:local',
-        revision: 1,
-        document: WorkspaceDocument(lists: initial, devices: const []),
-      ),
-    );
-    expect(
-      () => encodeWorkspaceFile(
-        WorkspaceFile(
-          accountId: 'flutter:local',
-          revision: 1,
-          document: WorkspaceDocument(lists: lists, devices: const []),
-        ),
-      ),
-      throwsA(const TypleError('guestQuotaExceeded')),
-    );
-  });
+  // testOfficialAndInitialLists は v0.68 で testOfficialAndStartingLibrary になった：workspace_migration_test.dart。
 
   // Swift は 1 MiB の上限を書き出し（encodeWorkspaceFile）で見て、読み（decodeWorkspaceFile）では見ない。
   test('壊れた JSON は読めず、1 MiB を超える workspace は書き出しで断る', () {
@@ -158,7 +123,7 @@ void main() {
     final file = WorkspaceFile(
       accountId: 'flutter:local',
       revision: 1,
-      document: WorkspaceDocument(lists: [hugeList], devices: const []),
+      document: WorkspaceDocument.fromLists([hugeList]),
     );
     validateLists([hugeList]);
     expect(
@@ -176,8 +141,18 @@ void main() {
       accountId: 'a',
       revision: 0,
       document: WorkspaceDocument(
-        lists: [WordList(id: 'x', name: ' ', words: _words, createdAt: 'x')],
-        devices: const [],
+        library: Library(
+          packs: const [WordPack(id: 'p', name: 'P', createdAt: 'x')],
+          lists: [
+            WordList(
+              id: 'x',
+              name: ' ',
+              words: _words,
+              createdAt: 'x',
+              packId: 'p',
+            ),
+          ],
+        ),
       ),
     );
     expect(
@@ -187,9 +162,9 @@ void main() {
     final badDevice = WorkspaceFile(
       accountId: 'a',
       revision: 0,
-      document: const WorkspaceDocument(
-        lists: [],
-        devices: [PracticeDevice(id: 'x', name: ' ')],
+      document: WorkspaceDocument(
+        library: Library.empty,
+        devices: const [PracticeDevice(id: 'x', name: ' ')],
       ),
     );
     expect(() => encodeWorkspaceFile(badDevice), throwsA(isA<TypleError>()));
@@ -213,12 +188,12 @@ void main() {
 
     test('testPacksInterestsMissedAndWeakReviewRoundTrip', () {
       const packs =
-          '[{"id":"p","name":"X","category":"語学","tags":["a"],"createdAt":"2026-01-01","origin":{"catalogId":"c","version":2},"extra":[1,{"k":null}]}]';
+          '[{"id":"p","name":"X","category":"語学","tags":["a"],"createdAt":"2026-01-01","extra":[1,{"k":null}]}]';
       const interests = '["language/english","programming/go"]';
       final json = file(
         lists: listWith(
           record: ',"missed":[{"word":"one","count":2}],"mode":"recall"',
-          list: ',"weakReview":{"date":"2026-09-07T00:00:00.000Z","missed":[{"word":"one","count":1}]}',
+          list: ',"weakReview":{"date":"2026-09-07T00:00:00.000Z","missed":[{"word":"one","count":1}]},"packId":"p"',
         ),
         extra: ',"packs":$packs,"interests":$interests',
       );
@@ -240,12 +215,12 @@ void main() {
       expect(written['interests'], read['interests']);
       expect(written['lists'], read['lists']);
       expect(decode(encodeWorkspaceFile(decoded)), decoded);
-      // ないときは書かない。
+      // v0.68 からは、パックのない（v0.67 の）ファイルも packs と既定の interests を書く（Swift と同じ）。
       final plain = jsonDecode(
         encodeWorkspaceFile(decode(file())),
       ) as Map<String, Object?>;
-      expect(plain.containsKey('packs'), isFalse);
-      expect(plain.containsKey('interests'), isFalse);
+      expect(plain['packs'], isEmpty);
+      expect(plain['interests'], defaultInterests);
       final list = WordList(
         id: 'x',
         name: 'X',
@@ -271,13 +246,13 @@ void main() {
         );
       }
       expect(decode(file(extra: ',"packs":[],"interests":[]')).packs, isEmpty);
-      // null は「なし」（Swift と同じ）で、書き出さない。
+      // null は「なし」（Swift と同じ）：パック以前のファイルとして移し、関心は既定。
       final none = decode(file(extra: ',"packs":null,"interests":null'));
-      expect(none.packs, isNull);
-      expect(none.interests, isNull);
+      expect(none.packs, isEmpty);
+      expect(none.interests, defaultInterests);
       final written = jsonDecode(encodeWorkspaceFile(none)) as Map;
-      expect(written.containsKey('packs'), isFalse);
-      expect(written.containsKey('interests'), isFalse);
+      expect(written['packs'], isEmpty);
+      expect(written['interests'], defaultInterests);
     });
 
     test('testSavedRecordsWithMissedWordsOfAnotherShapeAreRefused', () {

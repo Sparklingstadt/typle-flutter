@@ -35,12 +35,21 @@ late MemoryWorkspaceRepository repo;
 String get location =>
     router.routerDelegate.currentConfiguration.uri.toString();
 
+/// 画面が見る形（viewLists）のリスト。
 List<WordList> get savedLists => container.read(workspaceProvider).value!.lists;
+
+/// 公式リストへの印（フォローしているリストの origin）。フォローしたリストの id は `<pack id>:<list id>`。
+List<String?> get savedOrigins => [
+  for (final l in savedLists) l.origin?.listId,
+];
 
 /// 一覧や編集の画面を開く。
 Future<void> pumpLists(
   WidgetTester tester, {
-  required List<WordList> lists,
+  List<WordList> lists = const [],
+
+  /// 渡せば [lists] の代わりにこのライブラリで始める（フォローしているパックを持つ形など）。
+  Library? library,
   List<PracticeDevice> devices = const [],
   Map<String, Object> prefs = const {'typle-r:language': 'ja'},
   String path = '/lists',
@@ -56,7 +65,9 @@ Future<void> pumpLists(
   SharedPreferences.setMockInitialValues(prefs);
   final store = SettingsStore(await SharedPreferences.getInstance());
   repo = MemoryWorkspaceRepository(
-    document: WorkspaceDocument(lists: lists, devices: devices),
+    document: library != null
+        ? WorkspaceDocument(library: library, devices: devices)
+        : WorkspaceDocument.fromLists(lists, devices: devices),
     failNextWriteWith: failNextWriteWith,
     revision: revision,
   );

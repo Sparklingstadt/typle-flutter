@@ -114,7 +114,7 @@ Future<void> pumpWriting(
     overrides: [
       workspaceRepositoryProvider.overrideWithValue(
         MemoryWorkspaceRepository(
-          document: WorkspaceDocument(lists: [list], devices: const []),
+          document: WorkspaceDocument.fromLists([list], devices: const []),
         ),
       ),
       settingsStoreProvider.overrideWithValue(store),

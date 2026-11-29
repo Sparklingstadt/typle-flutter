@@ -70,21 +70,32 @@ void main() {
     expect(shouldWelcome(revision: null, dismissed: false), isFalse);
   });
 
-  test('testAddOfficialListsKeepsTheListsTheDeviceHas', () {
-    const mine = WordList(
-      id: 'mine',
-      name: 'Mine',
-      words: [Word(display: 'a', input: 'a')],
-      createdAt: '2026-01-01',
+  // followOfficialPacks はタスク7 で applyCatalogChoices の上に作り直す。
+  test('testFollowOfficialPacksKeepsTheLibraryAndThePacksFollowedAlready', () {
+    final mine = Library(
+      packs: const [WordPack(id: 'own', name: 'Mine', createdAt: '2026-01-01')],
+      lists: [
+        WordList(
+          id: 'mine',
+          name: 'Mine',
+          words: const [Word(display: 'a', input: 'a')],
+          createdAt: '2026-01-01',
+          packId: 'own',
+        ),
+      ],
     );
     final packs = welcomePacks(['language/ja']);
-    final added = addOfficialLists([mine], packs);
-    expect(added.first, mine);
-    expect(added.length, 1 + packs.expand((p) => p.lists).length);
-    expect(addOfficialLists(added, packs), added);
+    final added = followOfficialPacks(mine, packs);
+    expect(added.lists.first, mine.lists[0]);
+    expect(added.lists.length, 1 + packs.expand((p) => p.lists).length);
+    expect(added.packs.last.origin?.catalogId, 'pack-japanese-romaji-beginner');
+    expect(added.packs.last.isFollowed, isTrue);
+    expect(followOfficialPacks(added, packs), added);
     // 日本語の入り口のパックはローマ字で打つ。
     expect(
-      added.skip(1).every((l) => l.words.every((w) => isRomajiTarget(w.input))),
+      added.lists
+          .skip(1)
+          .every((l) => l.words.every((w) => isRomajiTarget(w.input))),
       isTrue,
     );
   });

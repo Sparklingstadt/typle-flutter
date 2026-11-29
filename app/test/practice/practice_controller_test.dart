@@ -28,7 +28,7 @@ Future<ProviderContainer> makeContainer(
     overrides: [
       workspaceRepositoryProvider.overrideWithValue(
         MemoryWorkspaceRepository(
-          document: WorkspaceDocument(lists: lists, devices: const []),
+          document: WorkspaceDocument.fromLists(lists, devices: const []),
           failNextWriteWith: failNextWriteWith,
         ),
       ),

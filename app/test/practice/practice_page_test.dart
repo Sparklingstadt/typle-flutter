@@ -40,9 +40,8 @@ Future<void> pumpPractice(
     overrides: [
       workspaceRepositoryProvider.overrideWithValue(
         MemoryWorkspaceRepository(
-          document: WorkspaceDocument(
-            lists:
-                lists ??
+          document: WorkspaceDocument.fromLists(
+            lists ??
                 [
                   list('a', ['one', 'two', 'six']),
                   list('b', ['x', 'y']),

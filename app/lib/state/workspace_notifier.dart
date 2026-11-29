@@ -19,6 +19,7 @@ class WorkspaceNotifier extends AsyncNotifier<WorkspaceDocument> {
     );
   }
 
+  /// 文書全体に変更を当てて保存する（Swift の `updateDocument`、保存の入口 `WorkspaceStore.update`）。
   Future<WorkspaceDocument> _apply(
     WorkspaceDocument Function(WorkspaceDocument) transform,
   ) async {
@@ -27,19 +28,27 @@ class WorkspaceNotifier extends AsyncNotifier<WorkspaceDocument> {
     return next;
   }
 
-  /// 選んだ公式パックのリストを足す。`replacing` なら今のリスト（最初の保存まで見せる入門のリスト）を捨てて入れ替える。
+  /// パックとリストに変更を当てて保存する（Web 版・Swift の updateLibrary）。リストのどの変更もここを通る。
+  /// （`update` は AsyncNotifier が持つ名前なので、Swift の AppModel と同じ updateLibrary にした。）
+  Future<Library> updateLibrary(Library Function(Library) transform) async =>
+      (await _apply((d) => d.copyWith(library: transform(d.library)))).library;
+
+  /// 選んだ公式パックをフォローする。最初の保存まではスターターパックを見せているだけなので、`replacing` なら
+  /// それを捨てて、選んだパックだけをフォローする。
+  ///
+  /// 仮の形（計画5 のタスク6）：core の followOfficialPacks はタスク7 で applyCatalogChoices の上に作り直す。
   Future<void> addOfficialPacks(
     List<OfficialPack> entries, {
     required bool replacing,
-  }) => _apply(
-    (d) => d.copyWith(
-      lists: core.addOfficialLists(replacing ? [] : d.lists, entries),
-    ),
+  }) => updateLibrary(
+    (library) =>
+        core.followOfficialPacks(replacing ? Library.empty : library, entries),
   );
 
-  Future<void> saveList(WordList list, {required bool editing}) => _apply(
-    (d) => d.copyWith(lists: core.saveList(d.lists, list, editing: editing)),
-  );
+  /// リストの編集画面が渡す形（パックのラベルつき）のリストを保存する。フォローしているパックのリストは拒む
+  /// （packFollowed）。
+  Future<void> saveList(WordList list, {required bool editing}) =>
+      updateLibrary((library) => saveViewList(library, list, editing: editing));
 
   Future<WordList> duplicateList(
     String id, {
@@ -47,33 +56,37 @@ class WorkspaceNotifier extends AsyncNotifier<WorkspaceDocument> {
   }) async {
     final copyId = randomId();
     late WordList copy;
-    await _apply((d) {
-      final result = core.duplicateList(
-        d.lists,
+    await updateLibrary((library) {
+      final result = duplicateListInLibrary(
+        library,
         id: id,
         copyId: copyId,
         suffix: suffix,
       );
       copy = result.copy;
-      return d.copyWith(lists: result.lists);
+      return result.library;
     });
     return copy;
   }
 
   Future<void> deleteList(String id) =>
-      _apply((d) => d.copyWith(lists: core.deleteList(d.lists, id: id)));
+      updateLibrary((library) => deleteListInLibrary(library, id: id));
 
   Future<void> addRecord(StoredRecord record, {required String listId}) =>
-      _apply(
-        (d) => d.copyWith(
-          lists: core.addRecord(d.lists, listId: listId, record: record),
-        ),
+      updateLibrary(
+        (library) =>
+            addRecordInLibrary(library, listId: listId, record: record),
       );
 
   Future<void> deleteRecord(StoredRecord record, {required String listId}) =>
-      _apply(
-        (d) => d.copyWith(
-          lists: core.removeRecord(d.lists, listId: listId, record: record),
+      updateLibrary(
+        (library) => Library(
+          packs: library.packs,
+          lists: core.removeRecord(
+            library.lists,
+            listId: listId,
+            record: record,
+          ),
         ),
       );
 

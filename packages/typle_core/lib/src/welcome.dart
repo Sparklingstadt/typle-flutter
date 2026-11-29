@@ -1,11 +1,10 @@
 import 'dart:math';
 
-import 'models.dart';
+import 'followed_packs.dart';
 import 'packs.dart';
 
 // 初めての人のツアー（typle-r の src/lib/welcome.ts と src/lib/interests.ts、v2.61.0 と v2.65.0）：興味を選び、
-// それぞれの入り口のパックを選び、練習を始める。この端末ではパックはフォローでなく、そのリストをこの端末の
-// リストにコピーする（初めのリストがいつもそうだったように）。
+// それぞれの入り口のパックをフォローし、練習を始める。
 
 /// 選べる興味（INTEREST_OPTIONS）。親（語学・プログラミング）とその子を、見せる順に。
 class InterestOption {
@@ -162,8 +161,8 @@ String demoProgress(
 }
 
 /// 公式パックを持たない人に勧めるパック（src/lib/packs/starters.ts の STARTER_CATALOG_IDS）：初心者向けの言語と
-/// プログラミングのパックと、公式パックが一番多い言語である中国語の学習者向けの一つ。ツアーを閉じた人のために、最初の
-/// 保存までこの端末のリストにする。
+/// プログラミングのパックと、公式パックが一番多い言語である中国語の学習者向けの一つ。何も保存していない端末は
+/// これをフォローする（startingLibrary）。ツアーを閉じた人のため。
 const starterCatalogIds = [
   'pack-english-basic-words',
   'pack-0b27f311-38aa-40aa-9c29-ea17e374e1fe',
@@ -178,32 +177,32 @@ List<OfficialPack> starterPacks({List<OfficialPack>? official}) {
   ];
 }
 
-/// この端末が持つ形の公式パックのリスト：公式リストの id と、そのパックの category・tags。
-List<WordList> officialLists([List<OfficialPack>? entries]) => [
-  for (final entry in entries ?? officialPacks())
-    for (final item in entry.lists)
-      WordList(
-        id: item.id,
-        name: item.name,
-        words: item.words,
-        createdAt: item.createdAt,
-        category: entry.pack.category,
-        tags: entry.pack.tags,
-        levels: (item.levels ?? []).isEmpty ? null : item.levels,
-        writing: item.writing,
-      ),
-];
-
-/// 選んだパックのリストを終わりに足したリスト。この端末にある（id が同じ）リストはそのまま。
-List<WordList> addOfficialLists(
-  List<WordList> lists,
-  List<OfficialPack> entries,
-) {
-  final ids = {for (final l in lists) l.id};
-  return [
-    ...lists,
-    ...officialLists(entries).where((l) => !ids.contains(l.id)),
-  ];
+/// 選んだ公式パックを、渡した順に終わりにフォローしたライブラリ。もうフォローしているパックはそのまま。
+///
+/// 仮の形（計画5 のタスク6）：Swift は applyCatalogChoices を通す。タスク7 でそれに置き換える。
+Library followOfficialPacks(
+  Library library,
+  List<OfficialPack> entries, {
+  List<OfficialPack>? official,
+  DateTime? now,
+  String Function()? newId,
+}) {
+  var next = library;
+  for (final entry in entries) {
+    final followed = next.packs.any(
+      (p) => p.isFollowed && p.origin?.catalogId == entry.catalogId,
+    );
+    if (!followed) {
+      next = followPack(
+        next,
+        official: official,
+        catalogId: entry.catalogId,
+        now: now,
+        newId: newId,
+      );
+    }
+  }
+  return next;
 }
 
 /// ツアーを見せるか：この端末にまだ何も保存がなく、ツアーを閉じていない（shouldWelcome）。

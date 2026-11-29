@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 
-import 'packs.dart' show WordPack;
+import 'interests.dart' show defaultInterests;
+import 'packs.dart' show Library, WordPack, normalizeLibrary, viewLists;
 import 'records.dart' show isWeakReview;
 import 'support.dart' show integralOrNull;
 import 'writing.dart' show WritingMark;
@@ -582,40 +583,55 @@ WeakReview? _weakReview(Object? value) {
   }
 }
 
+/// workspace が持つもの：ライブラリ（保存の形のパックとリスト）、端末、関心。
 class WorkspaceDocument {
-  final List<WordList> lists;
+  final Library library;
   final List<PracticeDevice> devices;
 
-  /// アカウントが保存した単語パック。ないとき（この端末、パック以前のアカウント）は null。
-  final List<WordPack>? packs;
+  /// 選んだ関心（interests.dart）。保存するまでは全部。
+  final List<String> interests;
 
-  const WorkspaceDocument({
-    required this.lists,
-    required this.devices,
-    this.packs,
-  });
+  WorkspaceDocument({
+    required this.library,
+    this.devices = const [],
+    List<String>? interests,
+  }) : interests = interests ?? defaultInterests;
+
+  /// テストとデモ用：パックのないリストから作る。どのリストも自分の名前のパックを持ち、リストのラベルはパックへ
+  /// 移る（normalizeLibrary）。
+  factory WorkspaceDocument.fromLists(
+    List<WordList> lists, {
+    List<PracticeDevice> devices = const [],
+    List<String>? interests,
+  }) => WorkspaceDocument(
+    library: normalizeLibrary(lists: lists),
+    devices: devices,
+    interests: interests,
+  );
+
+  List<WordPack> get packs => library.packs;
+
+  /// 画面が見るリスト（viewLists）：パックのラベルつき。保存の形は `library.lists`。
+  late final List<WordList> lists = viewLists(library);
 
   WorkspaceDocument copyWith({
-    List<WordList>? lists,
+    Library? library,
     List<PracticeDevice>? devices,
-    Object? packs = _unset,
+    List<String>? interests,
   }) => WorkspaceDocument(
-    lists: lists ?? this.lists,
+    library: library ?? this.library,
     devices: devices ?? this.devices,
-    packs: identical(packs, _unset) ? this.packs : packs as List<WordPack>?,
+    interests: interests ?? this.interests,
   );
 
   @override
   bool operator ==(Object other) =>
       other is WorkspaceDocument &&
-      _listEq.equals(other.lists, lists) &&
+      other.library == library &&
       _listEq.equals(other.devices, devices) &&
-      _listEq.equals(other.packs, packs);
+      _listEq.equals(other.interests, interests);
 
   @override
-  int get hashCode => Object.hash(
-    _listEq.hash(lists),
-    _listEq.hash(devices),
-    packs == null ? null : _listEq.hash(packs),
-  );
+  int get hashCode =>
+      Object.hash(library, _listEq.hash(devices), _listEq.hash(interests));
 }

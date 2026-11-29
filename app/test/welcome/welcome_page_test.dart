@@ -27,7 +27,9 @@ Future<void> _open(
   Object? failNextWriteWith,
 }) => pumpLists(
   tester,
-  lists: lists ?? initialLists(),
+  lists: lists ?? const [],
+  // 何も保存していない端末は、スターターパックをフォローした状態で始まる。
+  library: lists == null ? startingLibrary() : null,
   revision: revision,
   path: '/welcome',
   width: width,
@@ -135,16 +137,15 @@ void main() {
     await _tap(tester, 'welcome-add');
 
     final en = _pack(_enId);
-    // 初めのリストを入れ替えて、選んだパックのリストだけになる。
-    expect(savedLists.map((l) => l.id).toList(), [
-      for (final l in en.lists) l.id,
-    ]);
+    // 初めのパックを入れ替えて、選んだパックのフォローだけになる。
+    expect(savedOrigins, [for (final l in en.lists) l.id]);
     expect(container.read(settingsProvider).welcomeDismissed, isTrue);
     expect(find.byKey(const Key('welcome-start')), findsOneWidget);
     expect(find.byKey(const Key('welcome-add')), findsNothing);
 
     await _tap(tester, 'welcome-start');
-    expect(container.read(practiceProvider).listId, en.lists.first.id);
+    expect(container.read(practiceProvider).listId, savedLists.first.id);
+    expect(savedLists.first.origin?.listId, en.lists.first.id);
     expect(location, '/practice');
   });
 
@@ -203,10 +204,10 @@ void main() {
       expect(find.byKey(const Key('welcome-start')), findsOneWidget);
       await _key(tester, LogicalKeyboardKey.enter);
       expect(location, '/practice');
-      expect(
-        container.read(practiceProvider).listId,
-        _pack(_zhId).lists.first.id,
+      final zh = savedLists.firstWhere(
+        (l) => l.origin?.listId == _pack(_zhId).lists.first.id,
       );
+      expect(container.read(practiceProvider).listId, zh.id);
     });
 
     testWidgets('Tab で関心のキーに届き、Space で選び、Return で進める', (tester) async {
@@ -348,10 +349,7 @@ void main() {
     await _tap(tester, 'welcome-add');
     // 保存で revision が上がっても、開いたときの判断のまま。
     expect(savedLists.first.id, 'mine');
-    expect(
-      savedLists.map((l) => l.id),
-      containsAll(['mine', ..._pack(_enId).lists.map((l) => l.id)]),
-    );
+    expect(savedOrigins, containsAll(_pack(_enId).lists.map((l) => l.id)));
     expect(find.byKey(const Key('welcome-start')), findsOneWidget);
   });
 
@@ -367,7 +365,7 @@ void main() {
     expect(find.byKey(const Key('welcome-add')), findsOneWidget);
     expect(find.byKey(const Key('welcome-status')), findsOneWidget);
     expect(container.read(settingsProvider).welcomeDismissed, isFalse);
-    expect(savedLists.length, initialLists().length);
+    expect(savedLists.length, starterPacks().expand((p) => p.lists).length);
   });
 
   testWidgets('狭い幅（375×812）では右側が下に積まれ、あふれない', (tester) async {

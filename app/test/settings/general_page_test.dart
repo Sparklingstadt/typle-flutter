@@ -124,9 +124,9 @@ void main() {
     final pack = officialPacks().firstWhere(
       (p) => p.catalogId == 'pack-english-basic-words',
     );
-    final ids = savedLists.map((l) => l.id).toList();
-    expect(ids.first, 'mine');
-    expect(ids, ['mine', for (final l in pack.lists) l.id]);
+    expect(savedLists.first.id, 'mine');
+    // 選んだパックはフォローとして後ろに入る（リストの id は `<pack id>:<list id>`）。
+    expect(savedOrigins, [null, for (final l in pack.lists) l.id]);
   });
 
   testWidgets('一般から開いたツアーは、戻る操作で一般に戻る（アプリを閉じない）', (tester) async {

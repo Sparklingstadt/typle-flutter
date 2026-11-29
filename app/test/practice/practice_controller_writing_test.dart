@@ -22,7 +22,7 @@ Future<ProviderContainer> makeContainer(WordList l) async {
     overrides: [
       workspaceRepositoryProvider.overrideWithValue(
         MemoryWorkspaceRepository(
-          document: WorkspaceDocument(lists: [l], devices: const []),
+          document: WorkspaceDocument.fromLists([l], devices: const []),
         ),
       ),
       settingsStoreProvider.overrideWithValue(store),
