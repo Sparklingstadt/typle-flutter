@@ -19,11 +19,18 @@ void main() {
   });
 
   test('かな・漢字・中国語・キリル文字・ハングルを含むと入力方式を使う', () {
-    expect(needsInputMethod(words(['しんかんせん'])), isTrue);
     expect(needsInputMethod(words(['apple', '漢字'])), isTrue);
     expect(needsInputMethod(words(['你好'])), isTrue);
     expect(needsInputMethod(words(['привет'])), isTrue);
     expect(needsInputMethod(words(['안녕'])), isTrue);
+  });
+
+  test('かなだけのリストはローマ字で打つので入力方式を使わない', () {
+    expect(needsInputMethod(words(['しんかんせん', 'ちゃわん', 'がっこう'])), isFalse);
+  });
+
+  test('かなと漢字が混ざったリストは入力方式を使う', () {
+    expect(needsInputMethod(words(['しんかんせん', '漢字'])), isTrue);
   });
 
   test('空のリストは入力方式を使わない', () {
