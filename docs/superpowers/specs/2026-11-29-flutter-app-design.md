@@ -227,15 +227,15 @@ iPad Pro 13-inch (M5) シミュレーター（iOS 27.2）と Pixel 8 エミュ�
 - `cd app && flutter build ios --simulator --no-codesign`：成功（ML Kit は Swift Package Manager で入り、Podfile はない）。
 - CI の `integration-android`（Android エミュレーター API 34 で結合テスト）：YAML の読み込みのみ手元で確認。実際に通るかは PR で見る。
 
-実機・シミュレーターでの確かめ：
+実機・シミュレーターでの確かめ（iPad Pro 13-inch シミュレーターと Android エミュレーター API 37。本人と確かめた。OS の手書き入力はシミュレーターでの欄への入力で確かめた）：
 
 | 確かめること | iPad | Android |
 |---|---|---|
-| 画面に書いて読み取れる（en） | 未確認 | 未確認 |
-| 画面に書いて読み取れる（ja） | 未確認 | 未確認 |
-| モデルのダウンロード | 未確認 | 未確認 |
-| OS の手書き入力（iPad はスクリブル） | 未確認 | 未確認 |
-| 一時停止 | 未確認 | 未確認 |
+| 画面に書いて読み取れる（en） | OK | OK |
+| 画面に書いて読み取れる（ja） | OK | OK |
+| モデルのダウンロード | OK | OK |
+| OS の手書き入力（iPad はスクリブル） | OK | OK |
+| 一時停止 | OK | OK |
 
 ## Handwriting
 
