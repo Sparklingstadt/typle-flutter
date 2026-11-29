@@ -148,4 +148,54 @@ void main() {
     expect(j.dashboardWeekCountUnit(1), '回');
     expect(j.dashboardWeekStreakUnit(3), '日');
   });
+
+  test('en の plural はどれも =1 と other の枝を持つ（stringsdict 由来のものも含め全部）', () {
+    var count = 0;
+    for (final e in en.entries) {
+      for (final (one, other) in _pluralBranches(e.value)) {
+        count++;
+        expect(one, isNotNull, reason: '${e.key}: =1 の枝がない');
+        expect(other, isNotNull, reason: '${e.key}: other の枝がない');
+      }
+    }
+    // パック・関心・単語一覧の文言が入って増えた。数が減ったら、plural が消えたことになる。
+    expect(count, greaterThanOrEqualTo(69));
+  });
+
+  test('ja の plural は other だけ（日本語は数で形を変えない）', () {
+    for (final e in ja.entries) {
+      for (final (one, other) in _pluralBranches(e.value)) {
+        expect(one, isNull, reason: e.key);
+        expect(other, isNotNull, reason: e.key);
+      }
+    }
+  });
+}
+
+/// `{pN, plural, =1{…} other{…}}` を見つけ、枝の中身を返す。枝の中の入れ子の波括弧も数える。
+List<(String?, String?)> _pluralBranches(String message) {
+  final found = <(String?, String?)>[];
+  for (final m in RegExp(r'\{p\d+, plural, ').allMatches(message)) {
+    var i = m.end;
+    String? one, other;
+    while (i < message.length && message[i] != '}') {
+      if (message[i] == ' ') {
+        i++;
+        continue;
+      }
+      final open = message.indexOf('{', i);
+      final name = message.substring(i, open);
+      var depth = 0, j = open;
+      for (; j < message.length; j++) {
+        if (message[j] == '{') depth++;
+        if (message[j] == '}' && --depth == 0) break;
+      }
+      final body = message.substring(open + 1, j);
+      if (name == '=1') one = body;
+      if (name == 'other') other = body;
+      i = j + 1;
+    }
+    found.add((one, other));
+  }
+  return found;
 }

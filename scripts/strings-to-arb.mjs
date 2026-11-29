@@ -92,7 +92,8 @@ function parseStringsdict(xml, file) {
         if (m === '%%') return '%';
         if (n) return `{p${Number(n) - 1}}`;
         if (pluralIndex === null) fail(`${where}: 番号のない ${m} は plural の外では使えない`);
-        void kind;
+        // plural の中の番号なしの %ld は plural の数を指す。番号なしの %@ は数ではないので、どれを指すか決められない。
+        if (kind === '@') fail(`${where}: plural の中の番号のない %@ はどの引数か決められない`);
         return `{p${pluralIndex ?? sequential++}}`;
       });
     };
