@@ -51,12 +51,20 @@ class _WordRowState extends State<WordRow> {
   void didUpdateWidget(WordRow old) {
     super.didUpdateWidget(old);
     final word = widget.word;
+    final pending = _pending;
+    // 親が渡した内容に追いついたら、待ちを終える（元の内容に戻った場合も、ここで終わる）。
+    if (pending != null && word == pending) {
+      _pending = null;
+      return;
+    }
     if (word == old.word) {
       return;
     }
-    final pending = _pending;
     if (pending != null) {
-      if (word == pending) {
+      // 追いつく前の古い内容。入力欄がすでにその内容なら待ちを終え、そうでなければ書き戻さない。
+      if (_display.text == word.display &&
+          _input.text == word.input &&
+          _annotation.text == word.annotation) {
         _pending = null;
       }
       return;

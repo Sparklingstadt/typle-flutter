@@ -556,6 +556,39 @@ void main() {
     expect(_text(tester, _input(0)), 'y');
   });
 
+  testWidgets('打って 1 コマのうちに元へ戻しても、そのあとの外からの変更を取り込む', (tester) async {
+    Future<void> show(Word word) => tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('ja'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: ReorderableListView(
+            onReorderItem: (_, _) {},
+            children: [
+              WordRow(
+                key: const ValueKey('r'),
+                index: 0,
+                count: 1,
+                word: word,
+                onChanged: (_) {},
+                onMove: (_, _) {},
+                onRemove: (_) {},
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    const empty = Word(display: '', input: '');
+    await show(empty);
+    await tester.enterText(_display(0), 'a');
+    await tester.enterText(_display(0), '');
+    await show(empty);
+    await show(const Word(display: 'zzz', input: ''));
+    expect(_text(tester, _display(0)), 'zzz');
+  });
+
   testWidgets('幅 375 でもはみ出さない', (tester) async {
     await pumpLists(
       tester,
