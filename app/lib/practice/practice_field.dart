@@ -4,10 +4,12 @@ import 'package:flutter/services.dart';
 import 'input_gate.dart';
 
 /// 練習欄。変換中の文字は判定せず、確定したものだけを [onCommit] に渡す。
-/// 判定のあと [judged]（判定済みの入力）が変わらなくても、欄を [judged] に戻す。
+/// [onCommit] は判定したあとの判定済みの入力を同期で返し、欄はすぐそれに戻す（次の更新が来るまで
+/// 待たない）。判定が入力を変えなくても（間違いなど）戻す。[judged] が親から変わったときも、変換中でなければ
+/// 欄をそれに合わせる。
 class PracticeField extends StatefulWidget {
   final String judged;
-  final void Function(String committed) onCommit;
+  final String Function(String committed) onCommit;
   final VoidCallback onEscape;
   final VoidCallback? onReturn;
   final void Function(bool composing) onComposingChange;
@@ -33,6 +35,8 @@ class _PracticeFieldState extends State<PracticeField> {
   late final TextEditingController _controller = TextEditingController(
     text: widget.judged,
   );
+  /// 判定済みの入力。[onCommit] の戻り値か、親から渡された [PracticeField.judged]。
+  late String _judged = widget.judged;
   bool _wasComposing = false;
   bool _resetting = false;
 
@@ -55,6 +59,9 @@ class _PracticeFieldState extends State<PracticeField> {
   @override
   void didUpdateWidget(PracticeField oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.judged != oldWidget.judged) {
+      _judged = widget.judged;
+    }
     _syncToJudged();
   }
 
@@ -65,14 +72,14 @@ class _PracticeFieldState extends State<PracticeField> {
 
   /// 変換中は戻さない（変換が消える）。
   void _syncToJudged() {
-    if (_composing || _controller.text == widget.judged) {
+    if (_composing || _controller.text == _judged) {
       return;
     }
     _resetting = true;
-    _lastText = widget.judged;
+    _lastText = _judged;
     _controller.value = TextEditingValue(
-      text: widget.judged,
-      selection: TextSelection.collapsed(offset: widget.judged.length),
+      text: _judged,
+      selection: TextSelection.collapsed(offset: _judged.length),
     );
     _resetting = false;
   }
@@ -86,9 +93,11 @@ class _PracticeFieldState extends State<PracticeField> {
     if (text == _lastText && composing == _wasComposing) {
       return;
     }
+    final previous = _lastText;
     _lastText = text;
+    // 欄は判定のたびに判定済みの入力に戻るので、直前の欄の文字列からの増加で貼り付けを見分ける。
     final action = gate(
-      judged: widget.judged,
+      judged: previous,
       text: text,
       composing: composing,
       wasComposing: _wasComposing,
@@ -103,30 +112,31 @@ class _PracticeFieldState extends State<PracticeField> {
       case Reject():
         _syncToJudged();
       case Judge(:final committed):
-        widget.onCommit(committed);
-        // 親が judged を変えなかったとき（間違いなど）も欄を戻す。
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) {
-            _syncToJudged();
-          }
-        });
+        _judged = widget.onCommit(committed);
+        _syncToJudged();
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return CallbackShortcuts(
-      bindings: {
-        const SingleActivator(LogicalKeyboardKey.escape): () {
-          if (!_composing) {
-            widget.onEscape();
-          }
-        },
-        const SingleActivator(LogicalKeyboardKey.enter): () {
-          if (!_composing) {
-            widget.onReturn?.call();
-          }
-        },
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      onKeyEvent: (node, event) {
+        // 変換中の Esc・Return は入力方式のもの。握りつぶさず渡す。
+        if (_composing || event is! KeyDownEvent) {
+          return KeyEventResult.ignored;
+        }
+        if (event.logicalKey == LogicalKeyboardKey.escape) {
+          widget.onEscape();
+          return KeyEventResult.handled;
+        }
+        if (event.logicalKey == LogicalKeyboardKey.enter &&
+            widget.onReturn != null) {
+          widget.onReturn!();
+          return KeyEventResult.handled;
+        }
+        return KeyEventResult.ignored;
       },
       child: TextField(
         controller: _controller,

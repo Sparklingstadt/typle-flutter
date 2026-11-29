@@ -19,7 +19,7 @@ class Reject extends GateAction {
   const Reject();
 }
 
-/// [judged] は判定済みの入力、[text] は欄の今の文字列、[composing] は今変換中か、
+/// [judged] は直前の欄の文字列（欄は判定のたびに判定済みの入力に戻るので、変換中でなければ判定済みの入力と同じ）、[text] は欄の今の文字列、[composing] は今変換中か、
 /// [wasComposing] は直前の値が変換中だったか。
 GateAction gate({
   required String judged,

@@ -63,8 +63,9 @@ class _CheckScreenState extends State<CheckScreen> {
     _focus.requestFocus();
   }
 
-  void _commit(String value) {
+  String _commit(String value) {
     setState(() => _session = typeInput(_session, _words, value, _now));
+    return _session.input;
   }
 
   @override

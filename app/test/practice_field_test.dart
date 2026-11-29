@@ -1,18 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:typle_core/typle_core.dart';
 import 'package:typle/practice/practice_field.dart';
+
+String judgedFor(String v) => v;
 
 Widget host({
   String judged = '',
-  void Function(String)? onCommit,
+  String Function(String)? onCommit,
   VoidCallback? onEscape,
   VoidCallback? onReturn,
 }) => MaterialApp(
   home: Scaffold(
     body: PracticeField(
       judged: judged,
-      onCommit: onCommit ?? (_) {},
+      onCommit: onCommit ?? (v) => v,
       onEscape: onEscape ?? () {},
       onReturn: onReturn,
       onComposingChange: (_) {},
@@ -23,13 +26,13 @@ Widget host({
 void main() {
   testWidgets('入力は判定に渡る', (tester) async {
     final commits = <String>[];
-    await tester.pumpWidget(host(judged: 'ab', onCommit: commits.add));
+    await tester.pumpWidget(host(judged: 'ab', onCommit: (v) { commits.add(v); return judgedFor(v); }));
     await tester.enterText(find.byType(TextField), 'abc');
     expect(commits, ['abc']);
   });
 
   testWidgets('judged が変わらないコミットでは欄が judged に戻る', (tester) async {
-    await tester.pumpWidget(host(judged: 'ab'));
+    await tester.pumpWidget(host(judged: 'ab', onCommit: (_) => 'ab'));
     await tester.enterText(find.byType(TextField), 'abx');
     await tester.pump();
     expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'ab');
@@ -37,7 +40,7 @@ void main() {
 
   testWidgets('貼り付けのような複数文字の増加は判定せず戻す', (tester) async {
     final commits = <String>[];
-    await tester.pumpWidget(host(judged: 'a', onCommit: commits.add));
+    await tester.pumpWidget(host(judged: 'a', onCommit: (v) { commits.add(v); return judgedFor(v); }));
     await tester.enterText(find.byType(TextField), 'abcdef');
     await tester.pump();
     expect(commits, isEmpty);
@@ -46,7 +49,7 @@ void main() {
 
   testWidgets('変換中は判定しない', (tester) async {
     final commits = <String>[];
-    await tester.pumpWidget(host(onCommit: commits.add));
+    await tester.pumpWidget(host(onCommit: (v) { commits.add(v); return judgedFor(v); }));
     await tester.showKeyboard(find.byType(TextField));
     tester.testTextInput.updateEditingValue(
       const TextEditingValue(
@@ -91,4 +94,107 @@ void main() {
     expect(field.enableInteractiveSelection, false);
     expect(field.contextMenuBuilder, isNotNull);
   });
+
+  testWidgets('judged が変わらないとき欄は同期で戻る', (tester) async {
+    await tester.pumpWidget(host(judged: 'ab', onCommit: (_) => 'ab'));
+    await tester.enterText(find.byType(TextField), 'abx');
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'ab');
+  });
+
+  testWidgets('変換中の Esc と Return は渡さず、握りつぶさない', (tester) async {
+    var escapes = 0;
+    var returns = 0;
+    final reached = <LogicalKeyboardKey>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Focus(
+            canRequestFocus: false,
+            onKeyEvent: (node, event) {
+              if (event is KeyDownEvent) reached.add(event.logicalKey);
+              return KeyEventResult.ignored;
+            },
+            child: PracticeField(
+              judged: '',
+              onCommit: (v) => v,
+              onEscape: () => escapes++,
+              onReturn: () => returns++,
+              onComposingChange: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.showKeyboard(find.byType(TextField));
+    tester.testTextInput.updateEditingValue(
+      const TextEditingValue(
+        text: 'か',
+        selection: TextSelection.collapsed(offset: 1),
+        composing: TextRange(start: 0, end: 1),
+      ),
+    );
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    expect(escapes, 0);
+    expect(returns, 0);
+    expect(reached, [LogicalKeyboardKey.escape, LogicalKeyboardKey.enter]);
+  });
+
+  testWidgets('フレームの間に2つの更新が来ても英語の文字を落とさない', (tester) async {
+    await tester.pumpWidget(_Typing(words: const [Word(display: 'abcd', input: 'abcd')]));
+    await tester.showKeyboard(find.byType(TextField));
+    for (final text in ['a', 'ab', 'abc']) {
+      tester.testTextInput.updateEditingValue(
+        TextEditingValue(text: text, selection: TextSelection.collapsed(offset: text.length)),
+      );
+    }
+    final state = _Typing.last!;
+    expect(state.session.input, 'abc');
+    expect(state.session.mistakes, 0);
+  });
+
+  testWidgets('フレームの間に2つの更新が来てもローマ字のキーを落とさない', (tester) async {
+    await tester.pumpWidget(_Typing(words: const [Word(display: 'し', input: 'しあ')]));
+    await tester.showKeyboard(find.byType(TextField));
+    for (final key in ['s', 'h', 'i']) {
+      final text = _Typing.last!.session.input + key;
+      tester.testTextInput.updateEditingValue(
+        TextEditingValue(text: text, selection: TextSelection.collapsed(offset: text.length)),
+      );
+    }
+    final state = _Typing.last!;
+    expect(state.session.input, 'し');
+    expect(state.session.mistakes, 0);
+  });
+}
+
+class _Typing extends StatefulWidget {
+  final List<Word> words;
+  const _Typing({required this.words});
+  static _TypingState? last;
+  @override
+  State<_Typing> createState() => _TypingState();
+}
+
+class _TypingState extends State<_Typing> {
+  TypingSession session = const TypingSession();
+
+  @override
+  Widget build(BuildContext context) {
+    _Typing.last = this;
+    return MaterialApp(
+      home: Scaffold(
+        body: PracticeField(
+          judged: session.input,
+          onCommit: (v) {
+            setState(() => session = typeInput(session, widget.words, v, 1));
+            return session.input;
+          },
+          onEscape: () {},
+          onComposingChange: (_) {},
+        ),
+      ),
+    );
+  }
 }
