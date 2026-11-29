@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -44,10 +45,12 @@ Future<void> pumpLists(
   Map<String, Object> prefs = const {'typle-r:language': 'ja'},
   String path = '/lists',
   double width = 1400,
+  double height = 1600,
   Object? failNextWriteWith,
+  List<Override> overrides = const [],
 }) async {
   tester.view.devicePixelRatio = 1;
-  tester.view.physicalSize = Size(width, 1600);
+  tester.view.physicalSize = Size(width, height);
   addTearDown(tester.view.reset);
   SharedPreferences.setMockInitialValues(prefs);
   final store = SettingsStore(await SharedPreferences.getInstance());
@@ -60,6 +63,7 @@ Future<void> pumpLists(
       workspaceRepositoryProvider.overrideWithValue(repo),
       settingsStoreProvider.overrideWithValue(store),
       defaultDeviceNameProvider.overrideWith(localizedDefaultDeviceName),
+      ...overrides,
     ],
   );
   addTearDown(container.dispose);

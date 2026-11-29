@@ -121,7 +121,11 @@ void main() {
       expect(find.byKey(Key('nav-$name')), findsOneWidget, reason: name);
     }
     expect(find.byKey(const Key('menu-button')), findsNothing);
-    expect(find.text('練習する'), findsOneWidget);
+    final sidebar = find.byKey(const Key('sidebar'));
+    expect(
+      find.descendant(of: sidebar, matching: find.text('練習する')),
+      findsOneWidget,
+    );
     expect(find.text('端末'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('nav-practice')));

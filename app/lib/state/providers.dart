@@ -59,3 +59,6 @@ final shouldWelcomeProvider = Provider<bool>(
     dismissed: ref.watch(settingsProvider.select((s) => s.welcomeDismissed)),
   ),
 );
+
+/// 今の時刻。ホームの集計が使う。テストで固定した時刻に差し替える。
+final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
