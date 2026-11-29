@@ -1,9 +1,10 @@
 import 'package:collection/collection.dart';
 
+import 'packs.dart' show WordPack;
+
 export 'support.dart' show randomId;
 
 const _listEq = ListEquality<Object?>();
-const _deepEq = DeepCollectionEquality();
 const Object _unset = Object();
 
 /// 文言そのものでなく `errors` の項目名を持つ例外。アプリが読み手の言語で見せる。
@@ -444,43 +445,6 @@ class WordList {
         origin,
         writing,
       );
-}
-
-/// 保存された単語パック。読むのは id・name・origin だけで、残りは保存されたまま持つ。
-/// 単語パックの規則を移すタスク（Packs.swift）で、そちらの定義に合わせて置き直す。
-class WordPack {
-  final Map<String, Object?> fields;
-
-  WordPack._(this.fields);
-
-  factory WordPack.fromJson(Map<String, Object?> json) {
-    final fields = Map<String, Object?>.of(json);
-    if (fields['id'] is! String || (fields['id'] as String).isEmpty || fields['name'] is! String || fields['createdAt'] is! String) {
-      throw _bad('A pack needs an id, a name and createdAt');
-    }
-    return WordPack._(fields);
-  }
-
-  String get id => fields['id'] as String;
-  String get name => fields['name'] as String;
-
-  /// フォローしている公式パックの id（isFollowed in src/lib/followedPacks.ts）。
-  String? get followedCatalogId {
-    final origin = fields['origin'];
-    if (origin is Map && origin['followed'] == true) {
-      final id = origin['catalogId'];
-      return id is String ? id : null;
-    }
-    return null;
-  }
-
-  Map<String, Object?> toJson() => Map<String, Object?>.of(fields);
-
-  @override
-  bool operator ==(Object other) => other is WordPack && _deepEq.equals(other.fields, fields);
-
-  @override
-  int get hashCode => _deepEq.hash(fields);
 }
 
 class WorkspaceDocument {
