@@ -410,6 +410,32 @@ void main() {
     );
   });
 
+  test('ほかのパックへ動かしても、記録・苦手な単語・作成日はそのまま', () {
+    final base = sample();
+    final source = base.lists[0].copyWith(
+      weakReview: const WeakReview(
+        date: '2026-10-06T00:00:00.000Z',
+        missed: [MissedWord(word: 'ls', count: 2)],
+      ),
+    );
+    final lib = Library(
+      packs: base.packs,
+      lists: [source, ...base.lists.skip(1)],
+    );
+    final moved = saveListInPack(
+      lib,
+      input('a', '基本の移動', words: words(['ls', 'cat', 'pwd'])),
+      packId: 'q',
+      editing: true,
+    );
+    final saved = moved.lists.singleWhere((l) => l.id == 'a');
+    expect(saved.packId, 'q');
+    expect(saved.records, source.records);
+    expect(saved.weakReview, source.weakReview);
+    expect(saved.createdAt, source.createdAt);
+    expect(() => validateLibrary(moved), returnsNormally);
+  });
+
   test('testSaveListInPackMovesAListAndDropsAnEmptyPack', () {
     final moved = saveListInPack(
       sample(),

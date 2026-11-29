@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:typle/design/widgets/dashed_box.dart';
 import 'package:typle/design/widgets/toast.dart';
 import 'package:typle/design/widgets/typle_button.dart';
 import 'package:typle/state/providers.dart';
@@ -258,5 +259,32 @@ void main() {
       await _tap(tester, 'interests-select-all');
       expect(tester.takeException(), isNull);
     });
+  });
+
+  testWidgets('関心を保存していない（既定＝すべて）なら、すべての親が選ばれて子の欄が出て、下のバーも出る', (tester) async {
+    await _open(tester);
+    for (final option in interestOptions) {
+      expect(
+        find.byKey(Key('interest-children-${option.id}'), skipOffstage: false),
+        findsOneWidget,
+        reason: option.id,
+      );
+    }
+    expect(find.byKey(const Key('interests-add')), findsOneWidget);
+  });
+
+  testWidgets('空の案内は破線の枠（Swift の dash: [4, 3]）', (tester) async {
+    await _open(tester, interests: const []);
+    final note = find.byKey(const Key('interests-note'));
+    expect(tester.widget(note), isA<DashedBox>());
+  });
+
+  testWidgets('選ぶ欄とパックの欄のあいだは 32（Swift の VStack(spacing: 32)）', (tester) async {
+    await _open(tester, interests: const ['unknown-interest']);
+    final choose = tester.getBottomLeft(
+      find.byKey(const Key('interests-choose')),
+    );
+    final packs = tester.getTopLeft(find.byKey(const Key('interests-packs')));
+    expect(packs.dy - choose.dy, 32);
   });
 }

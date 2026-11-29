@@ -13,6 +13,7 @@ import '../practice/widgets/list_picker_sheet.dart';
 import '../practice/widgets/practice_card.dart';
 import '../state/providers.dart';
 import 'pack_rows.dart' show labelChips;
+import '../design/widgets/dashed_box.dart';
 
 /// これより広いと、リストの選択を左に置く（狭いと下のシート。練習の画面と同じ 900）。
 const _asideFrom = 900.0;
@@ -640,13 +641,12 @@ class _NoWords extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final c = TypleColors.of(context);
-    return Container(
+    return DashedBox(
+      key: const Key('words-empty'),
+      color: c.border,
+      radius: TypleRadius.xl,
+      background: c.card,
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 48),
-      decoration: BoxDecoration(
-        color: c.card,
-        borderRadius: BorderRadius.circular(TypleRadius.xl),
-        border: Border.all(color: c.border),
-      ),
       child: Column(
         children: [
           Container(

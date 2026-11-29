@@ -12,6 +12,7 @@ import 'package:typle/records/records_page.dart'
     show recordsListRequestProvider;
 import 'package:typle_core/typle_core.dart';
 
+import '../helpers/semantics.dart';
 import 'harness.dart';
 
 const _record = StoredRecord(
@@ -118,6 +119,15 @@ class _FakeSharer implements FileSharer {
   }) async {
     calls.add((fileName: fileName, text: text));
   }
+}
+
+class _FailingSharer implements FileSharer {
+  @override
+  Future<void> shareText({
+    required String fileName,
+    required String text,
+    required Rect origin,
+  }) async => throw const TypleError('saveFailed');
 }
 
 void main() {
@@ -277,6 +287,17 @@ void main() {
     await _tap(tester, find.byKey(const Key('packs-order')));
     await _tap(tester, find.byKey(const Key('order-added')).last);
     expect(_top(tester, 'Misc'), lessThan(_top(tester, 'English Basics')));
+  });
+
+  testWidgets('並び順のメニューは読み上げで今の並びを言い、ダブルタップで開く', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pumpLists(tester, library: _own);
+    final order = find.byKey(const Key('packs-order'));
+    expect(tester.getSemantics(order).label, contains('追加した順'));
+    await semanticTap(tester, order);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('order-practiced')), findsWidgets);
+    semantics.dispose();
   });
 
   group('件数と上限', () {
@@ -454,6 +475,41 @@ void main() {
       expect(find.text('「$_followedName」のフォローを解除しました'), findsOneWidget);
       await _finishToast(tester);
     });
+
+    testWidgets('フォロー解除に失敗したら、確かめに理由を出し、パックは残る', (tester) async {
+      await pumpLists(
+        tester,
+        library: _withFollowed,
+        failNextWriteWith: const TypleError('localWriteFailed'),
+      );
+      await _packMenu(tester, _followedId);
+      await _tap(tester, find.byKey(const Key('pack-unfollow')));
+      await _tap(tester, find.text('フォロー解除する'));
+      expect(find.byKey(const Key('delete-failure')), findsOneWidget);
+      expect(find.textContaining('このアプリに保存できません'), findsOneWidget);
+      final packs = container.read(workspaceProvider).value!.packs;
+      expect(packs.map((p) => p.id), contains(_followedId));
+    });
+
+    testWidgets('TypleError でない失敗でも、確かめは理由を出して押せるまま戻る', (tester) async {
+      await pumpLists(
+        tester,
+        library: _own,
+        failNextWriteWith: StateError('broken'),
+      );
+      await _packMenu(tester, 'p1');
+      await _tap(tester, find.byKey(const Key('pack-delete')));
+      await _tap(tester, find.text('削除する'));
+      expect(tester.takeException(), isNull);
+      expect(find.text('保存に失敗しました。もう一度お試しください。'), findsOneWidget);
+      expect(
+        tester
+            .widget<TypleButton>(find.byKey(const Key('delete-cancel')))
+            .onPressed,
+        isNotNull,
+      );
+      expect(savedLists.length, 4);
+    });
   });
 
   group('リストのメニュー', () {
@@ -552,6 +608,26 @@ void main() {
       expect(savedLists.map((l) => l.id), ['l2', 'l3', 'l4']);
       expect(find.text('「Greetings」を削除しました。'), findsOneWidget);
       await _finishToast(tester);
+    });
+
+    testWidgets('削除の確かめから CSV に書き出せなければ、確かめの中に理由を出す', (tester) async {
+      await pumpLists(
+        tester,
+        library: _own,
+        overrides: [fileSharerProvider.overrideWithValue(_FailingSharer())],
+      );
+      await _togglePack(tester, 'p1');
+      await _listMenu(tester, 'l1');
+      await _tap(tester, find.text('削除'));
+      await _tap(tester, find.byKey(const Key('delete-export')));
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('delete-confirm')),
+          matching: find.byKey(const Key('delete-export-failure')),
+        ),
+        findsOneWidget,
+      );
+      expect(savedLists.length, 4);
     });
 
     testWidgets('最後のリストなら、パックも消えると出る', (tester) async {
@@ -686,5 +762,38 @@ void main() {
     await tester.pump(packHighlightDuration);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('英語でも幅 375 ではみ出さない（Import from file・New pack などは日本語より長い）', (
+    tester,
+  ) async {
+    await pumpLists(
+      tester,
+      library: _withFollowed,
+      width: 375,
+      height: 812,
+      prefs: const {'typle-r:language': 'en'},
+    );
+    expect(find.text('Import from file'), findsWidgets);
+    expect(tester.takeException(), isNull);
+    await _togglePack(tester, 'p1');
+    expect(tester.takeException(), isNull);
+    await _packMenu(tester, 'p1');
+    expect(tester.takeException(), isNull);
+    await _closeMenu(tester);
+  });
+
+  testWidgets('強調するパックが画面の外なら、見えるところまで動かす', (tester) async {
+    // 縦の短い画面で、一番下のパックを指す。
+    await pumpLists(tester, library: _withFollowed, width: 1400, height: 500);
+    final last = find.byKey(const Key('pack-p1'), skipOffstage: false);
+    expect(last, findsOneWidget);
+    final view = tester.view.physicalSize.height / tester.view.devicePixelRatio;
+    expect(tester.getTopLeft(last).dy, greaterThan(view));
+    router.go('/edit?pack=p1');
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(last).dy, lessThan(view));
+    await tester.pump(packHighlightDuration);
+    await tester.pumpAndSettle();
   });
 }

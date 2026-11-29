@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:typle/practice/practice_controller.dart';
 import 'package:typle_core/typle_core.dart';
+import 'package:typle/design/widgets/dashed_box.dart';
 
 import 'harness.dart';
 
@@ -250,6 +251,35 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('キーボードが出ているあいだは、シートの下にホームバーの余白を足さない', (tester) async {
+      await pumpLists(
+        tester,
+        library: _own,
+        path: '/words?list=e1',
+        width: 375,
+        height: 812,
+      );
+      tester.view.padding = const FakeViewPadding(bottom: 34);
+      tester.view.viewPadding = const FakeViewPadding(bottom: 34);
+      addTearDown(tester.view.resetPadding);
+      addTearDown(tester.view.resetViewPadding);
+      await _tap(tester, find.byKey(const Key('words-switch')));
+      SafeArea safeArea() => tester.widget<SafeArea>(
+        find.descendant(
+          of: find.byKey(const Key('words-picker')),
+          matching: find.byType(SafeArea),
+        ),
+      );
+      expect(safeArea().bottom, isTrue);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      addTearDown(tester.view.resetViewInsets);
+      await tester.pumpAndSettle();
+      expect(safeArea().bottom, isFalse);
+      // 検索欄はキーボードのすぐ上の近くまで下りる（34 の余白を足さない）。
+      final filter = tester.getRect(find.byKey(const Key('picker-filter')));
+      expect(filter.bottom, lessThanOrEqualTo(812.0 - 300));
+    });
+
     testWidgets('リストの指定がなければ先頭のリストを出す', (tester) async {
       await pumpLists(tester, library: _own, path: '/words');
       expect(
@@ -305,6 +335,10 @@ void main() {
     testWidgets('リストがなければ、パックを作る案内を出す', (tester) async {
       await pumpLists(tester, path: '/words');
       expect(find.text('単語リストはまだありません'), findsOneWidget);
+      expect(
+        tester.widget(find.byKey(const Key('words-empty'))),
+        isA<DashedBox>(),
+      );
       expect(find.byKey(const Key('words-table')), findsNothing);
       await _tap(tester, find.byKey(const Key('words-create')));
       expect(location, '/packs/create');

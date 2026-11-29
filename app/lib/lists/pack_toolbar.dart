@@ -270,7 +270,7 @@ class PackToolbar extends StatelessWidget {
     return Semantics(
       label: l.wordListsOrderCurrent(listOrderLabel(l, order)),
       button: true,
-      excludeSemantics: true,
+      // 中の文字だけを読み上げから外す。PopupMenuButton のタップの動作は残す（読み上げのダブルタップで開く）。
       child: PopupMenuButton<ListOrder>(
         key: const Key('packs-order'),
         tooltip: l.wordListsOrderLabel,
@@ -285,29 +285,31 @@ class PackToolbar extends StatelessWidget {
               child: Text(listOrderLabel(l, o)),
             ),
         ],
-        child: Container(
-          height: 40,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          decoration: BoxDecoration(
-            color: c.card,
-            borderRadius: BorderRadius.circular(TypleRadius.lg),
-            border: Border.all(color: c.input),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                l.wordListsOrderLabel,
-                style: TextStyle(fontSize: 14, color: c.mutedForeground),
-              ),
-              const SizedBox(width: 6),
-              Text(
-                listOrderLabel(l, order),
-                style: TextStyle(fontSize: 14, color: c.foreground),
-              ),
-              const SizedBox(width: 6),
-              Icon(Icons.expand_more, size: 16, color: c.mutedForeground),
-            ],
+        child: ExcludeSemantics(
+          child: Container(
+            height: 40,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(
+              color: c.card,
+              borderRadius: BorderRadius.circular(TypleRadius.lg),
+              border: Border.all(color: c.input),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  l.wordListsOrderLabel,
+                  style: TextStyle(fontSize: 14, color: c.mutedForeground),
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  listOrderLabel(l, order),
+                  style: TextStyle(fontSize: 14, color: c.foreground),
+                ),
+                const SizedBox(width: 6),
+                Icon(Icons.expand_more, size: 16, color: c.mutedForeground),
+              ],
+            ),
           ),
         ),
       ),

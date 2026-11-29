@@ -12,6 +12,7 @@ import '../l10n/app_localizations.dart';
 import '../l10n/error_text.g.dart';
 import '../state/providers.dart';
 import 'pack_rows.dart';
+import '../design/widgets/dashed_box.dart';
 
 /// 行の名前の右にボタンを並べられない幅。狭ければボタンは名前の下に回す。
 const _rowWrapBelow = 560.0;
@@ -29,14 +30,14 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
   String? _error;
   var _saving = false;
 
-  void _notify(String text) => ref.read(toastProvider.notifier).show(text);
-
   Future<void> _follow(OfficialPack entry) async {
     final l = AppLocalizations.of(context);
+    // 保存を待つあいだに画面が捨てられても知らせられるよう、await の前に取っておく。
+    final toast = ref.read(toastProvider.notifier);
     setState(() => _saving = true);
     try {
       final pack = await ref.read(workspaceProvider.notifier).follow(entry);
-      _notify(l.wordListsCatalogFollowed(pack.name));
+      toast.show(l.wordListsCatalogFollowed(pack.name));
       if (mounted) {
         setState(() => _error = null);
       }
@@ -54,6 +55,8 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
   /// フォローを外すと、パックは記録ごと消えるので確かめる（Swift 版の `UnfollowSheet`）。
   Future<void> _unfollow(WordPack pack) {
     final l = AppLocalizations.of(context);
+    final toast = ref.read(toastProvider.notifier);
+    final workspace = ref.read(workspaceProvider.notifier);
     return showDeleteConfirm(
       context,
       title: l.wordListsFollowTitle(pack.name),
@@ -62,8 +65,8 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
       busyLabel: l.wordListsFollowConfirming,
       onConfirm: () async {
         try {
-          await ref.read(workspaceProvider.notifier).deletePack(pack.id);
-          _notify(l.wordListsFollowDone(pack.name));
+          await workspace.deletePack(pack.id);
+          toast.show(l.wordListsFollowDone(pack.name));
           return null;
         } on TypleError catch (e) {
           return errorText(l, e);
@@ -280,6 +283,7 @@ class _Cards extends StatelessWidget {
               label: l.wordListsCatalogUnfollowPack(entry.pack.name),
               button: true,
               excludeSemantics: true,
+              onTap: saving ? null : () => page._unfollow(owned),
               child: TypleButton(
                 key: Key('catalog-unfollow-$id'),
                 variant: TypleButtonVariant.outline,
@@ -295,6 +299,8 @@ class _Cards extends StatelessWidget {
             label: l.wordListsCatalogFollowPack(entry.pack.name),
             button: true,
             excludeSemantics: true,
+            enabled: !(full || saving),
+            onTap: full || saving ? null : () => page._follow(entry),
             child: TypleButton(
               key: Key('catalog-follow-$id'),
               onPressed: full || saving ? null : () => page._follow(entry),
@@ -348,12 +354,11 @@ class _NoMatching extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = TypleColors.of(context);
-    return Container(
+    return DashedBox(
+      key: const Key('catalog-no-matching'),
+      color: c.border,
+      radius: TypleRadius.xl,
       padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(TypleRadius.xl),
-        border: Border.all(color: c.border),
-      ),
       child: Text(
         text,
         textAlign: TextAlign.center,

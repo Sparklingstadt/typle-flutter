@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show SemanticsAction;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:typle/design/widgets/dashed_box.dart';
 import 'package:typle/design/widgets/toast.dart';
 import 'package:typle/design/widgets/typle_button.dart';
 import 'package:typle/state/providers.dart';
 import 'package:typle_core/typle_core.dart';
 
+import '../helpers/semantics.dart';
 import 'harness.dart';
 
 const _vim = 'pack-vim';
@@ -110,6 +113,11 @@ void main() {
   testWidgets('関心に合うパックがなければ、その節に案内を出す', (tester) async {
     await _open(tester, interests: const ['something-else']);
     expect(find.text('関心に合うパックはまだありません'), findsOneWidget);
+    // Swift と同じ破線の枠。
+    expect(
+      tester.widget(find.byKey(const Key('catalog-no-matching'))),
+      isA<DashedBox>(),
+    );
     expect(_inSection('catalog-others', _vim), findsOneWidget);
   });
 
@@ -208,5 +216,97 @@ void main() {
     await tester.ensureVisible(find.byKey(const Key('catalog-unfollow-$_vim')));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('フォローの上限では案内を出し、フォローのボタンを押せない（読み上げでも）', (tester) async {
+    final semantics = tester.ensureSemantics();
+    var library = Library.empty;
+    var n = 0;
+    for (var i = 0; i < maxFollowedPacks; i++) {
+      library = followPack(library, catalogId: _go, newId: () => 'id-${n++}');
+    }
+    expect(followedPackCount(library.packs), maxFollowedPacks);
+    await _open(
+      tester,
+      library: library,
+      interests: const ['programming', 'programming/vim'],
+    );
+    expect(
+      find.text('公式パックは200個までフォローできます。使わないパックのフォローを解除してください。'),
+      findsWidgets,
+    );
+    final follow = find.byKey(const Key('catalog-follow-$_vim'));
+    expect(tester.widget<TypleButton>(follow).onPressed, isNull);
+    final data = tester.getSemantics(follow).getSemanticsData();
+    expect(data.hasAction(SemanticsAction.tap), isFalse);
+    semantics.dispose();
+  });
+
+  testWidgets('読み上げのダブルタップでもフォロー・フォロー解除できる', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _open(tester, interests: const ['programming', 'programming/vim']);
+    await semanticTap(tester, find.byKey(const Key('catalog-follow-$_vim')));
+    await tester.pumpAndSettle();
+    expect(_followed(_vim), isNotNull);
+    await semanticTap(tester, find.byKey(const Key('catalog-unfollow-$_vim')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('delete-confirm')), findsOneWidget);
+    semantics.dispose();
+    await tester.pump(ToastNotifier.duration);
+  });
+
+  testWidgets('フォロー解除の確かめは記録も消えると言い、解除するとそのリストの記録も残らない', (tester) async {
+    var library = _following([_vim]);
+    final listId = library.lists.single.id;
+    library = addRecordInLibrary(
+      library,
+      listId: listId,
+      record: const StoredRecord(
+        id: 'r1',
+        time: 3,
+        date: '2026-01-02T00:00:00.000Z',
+        mistakes: 0,
+        accuracy: 100,
+        wordCount: 1,
+      ),
+    );
+    await _open(
+      tester,
+      library: library,
+      interests: const ['programming', 'programming/vim'],
+    );
+    expect(
+      container.read(workspaceProvider).value!.lists.single.records,
+      hasLength(1),
+    );
+    await _tap(tester, 'catalog-unfollow-$_vim');
+    expect(
+      find.textContaining('このパックの記録も消えます', findRichText: true),
+      findsOneWidget,
+    );
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const Key('delete-confirm')),
+        matching: find.text('フォロー解除する'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final lists = container.read(workspaceProvider).value!.lists;
+    expect(lists.where((l) => l.id == listId), isEmpty);
+    expect(lists.expand((l) => l.records), isEmpty);
+    await tester.pump(ToastNotifier.duration);
+  });
+
+  testWidgets('関心を保存していない（既定＝すべて）なら、どのパックも関心に合う節に出る', (tester) async {
+    await _open(tester);
+    expect(find.byKey(const Key('catalog-matching')), findsOneWidget);
+    for (final entry in officialPacks()) {
+      expect(
+        _inSection('catalog-matching', entry.catalogId),
+        findsOneWidget,
+        reason: entry.catalogId,
+      );
+    }
+    expect(find.byKey(const Key('catalog-others')), findsNothing);
   });
 }

@@ -260,6 +260,23 @@ void main() {
       });
     }
 
+    testWidgets('自作のリストが上限なら、ファイルのリストを足せずに理由を出し、ライブラリは変わらない', (tester) async {
+      final full = Library(
+        packs: [_pack('p1', 'Many')],
+        lists: [
+          for (var i = 0; i < maxLists; i++)
+            _list('m$i', 'p1', 'List $i', ['w']),
+        ],
+      );
+      await open(tester, _text(_travelFile), library: full);
+      final before = _saved;
+      final revision = repo.revision;
+      await _tap(tester, find.byKey(const Key('packs-import')));
+      expect(find.text('単語リストは$maxLists件まで保存できます。'), findsWidgets);
+      expect(_saved, before);
+      expect(repo.revision, revision);
+    });
+
     testWidgets('読めないときは「ファイルを読み込めませんでした。」', (tester) async {
       await open(tester, _ThrowingFile());
       await _tap(tester, find.byKey(const Key('packs-import')));

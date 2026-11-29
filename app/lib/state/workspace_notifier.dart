@@ -49,12 +49,10 @@ class WorkspaceNotifier extends AsyncNotifier<WorkspaceDocument> {
     ),
   );
 
-  /// 関心を並べ直して保存する（Swift 版の `AppModel.setInterests`）。null は既定（全部の関心）に戻す。
-  Future<void> setInterests(List<String>? interests) => _apply(
-    (d) => d.copyWith(
-      interests: normalizeInterests(interests ?? defaultInterests),
-    ),
-  );
+  /// 関心を並べ直して保存する（Swift 版の `AppModel.setInterests`）。Swift と同じく null は受けない：既定に
+  /// 「戻す」と、あとで足された関心が入らなくなる。
+  Future<void> setInterests(List<String> interests) =>
+      _apply((d) => d.copyWith(interests: normalizeInterests(interests)));
 
   /// 公式パックをフォローし、保存したパックを返す（名前に（2）（3）…が付くことがある。Swift 版の
   /// `AppModel.follow`）。フォローの上限なら followLimit。

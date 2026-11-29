@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:typle/design/widgets/toast.dart';
 import 'package:typle/lists/pack_rows.dart';
 import 'package:typle/lists/packs_page.dart';
 import 'package:typle/state/providers.dart';
+import 'package:typle/storage/workspace_repository.dart';
 import 'package:typle_core/typle_core.dart';
 
 import 'harness.dart';
@@ -102,6 +105,28 @@ Future<void> _finish(WidgetTester tester) async {
   await tester.pump(packHighlightDuration);
   await tester.pump(ToastNotifier.duration);
   await tester.pumpAndSettle();
+}
+
+/// 保存を [gate] が終わるまで待たせる。
+class _SlowSave implements WorkspaceRepository {
+  _SlowSave(this.inner);
+
+  final WorkspaceRepository inner;
+  Completer<void>? gate;
+
+  @override
+  int? get revision => inner.revision;
+
+  @override
+  Future<WorkspaceDocument> load() => inner.load();
+
+  @override
+  Future<WorkspaceDocument> change(
+    WorkspaceDocument Function(WorkspaceDocument current) transform,
+  ) async {
+    await gate?.future;
+    return inner.change(transform);
+  }
 }
 
 void main() {
@@ -420,11 +445,15 @@ void main() {
       final second = _saved.packs.singleWhere(
         (p) => p.name == '$_followedName（コピー2）',
       );
+      final originals = _listIdsOf(_followedId).toSet();
       for (final pack in [first, second]) {
         final lists = _saved.lists.where((l) => l.packId == pack.id);
         expect(lists, isNotEmpty);
         expect(lists.every((l) => l.records.isEmpty), isTrue);
+        expect(pack.id, isNot(_followedId));
+        expect(lists.map((l) => l.id).toSet().intersection(originals), isEmpty);
       }
+      expect(first.id, isNot(second.id));
       await _finish(tester);
     });
 
@@ -438,6 +467,13 @@ void main() {
       final lists = _saved.lists.where((l) => l.packId == copy.id).toList();
       expect(lists.map((l) => l.name), ['Greetings', 'Numbers']);
       expect(lists.every((l) => l.records.isEmpty), isTrue);
+      // 複製は元とパックの id も、リストの id も共有しない。
+      expect(copy.id, isNot('p1'));
+      expect(
+        lists.map((l) => l.id).toSet().intersection({'l1', 'l2'}),
+        isEmpty,
+      );
+      expect(_listIdsOf('p1'), ['l1', 'l2']);
       await _finish(tester);
     });
   });
@@ -592,5 +628,51 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+  });
+
+  testWidgets('作成の保存のあいだにサイドバーで破棄して移っても、Swift と同じくパックはでき、知らせてそのパックを開く', (
+    tester,
+  ) async {
+    late _SlowSave slow;
+    await pumpLists(
+      tester,
+      library: _own,
+      path: '/packs/create',
+      wrapRepository: (repo) => slow = _SlowSave(repo),
+    );
+    await _enter(tester, 'pack-name', 'In flight');
+    await _tap(tester, find.byKey(const Key('choose-l4')));
+    slow.gate = Completer<void>();
+    await tester.tap(find.byKey(const Key('save')));
+    await tester.pump();
+    await _tap(tester, find.byKey(const Key('nav-records')));
+    await _tap(tester, find.text('破棄して移動'));
+    expect(location, '/records');
+    slow.gate!.complete();
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    final made = _saved.packs.singleWhere((p) => p.name == 'In flight');
+    expect(container.read(toastProvider)?.text, 'パック「In flight」を作成しました。');
+    expect(location, '/edit?pack=${made.id}');
+    await _finish(tester);
+  });
+
+  testWidgets('TypleError でない失敗でも、「保存中…」で止まらず理由を出す', (tester) async {
+    await pumpLists(
+      tester,
+      library: _own,
+      path: '/packs/edit/p1',
+      failNextWriteWith: StateError('broken'),
+    );
+    await _enter(tester, 'pack-name', 'English 2');
+    await _save(tester);
+    expect(tester.takeException(), isNull);
+    expect(find.text('保存に失敗しました。もう一度お試しください。'), findsOneWidget);
+    expect(location, '/packs/edit/p1');
+    expect(_saved.packs.first.name, 'English Basics');
+    // もう一度保存できる。
+    await _save(tester);
+    expect(_saved.packs.first.name, 'English 2');
+    await _finish(tester);
   });
 }

@@ -10,6 +10,7 @@ import '../design/widgets/typle_button.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/error_text.g.dart';
 import '../state/providers.dart';
+import '../design/widgets/dashed_box.dart';
 
 /// 画面の最大の幅（Swift 版の `PageScroll(maxWidth: 896)`）。
 const _maxWidth = 896.0;
@@ -112,6 +113,8 @@ class _InterestsPageState extends ConsumerState<InterestsPage> {
   /// また出して、選択から外れる。
   Future<String?> _apply(List<CatalogChoice> change) async {
     final l = AppLocalizations.of(context);
+    // 保存のあいだに画面が捨てられても知らせられるよう、await の前に取っておく。
+    final toast = ref.read(toastProvider.notifier);
     setState(() => _saving = true);
     try {
       await ref
@@ -123,7 +126,7 @@ class _InterestsPageState extends ConsumerState<InterestsPage> {
         if (followed > 0) l.interestsPacksDoneFollowed(followed),
         if (unfollowed > 0) l.interestsPacksDoneUnfollowed(unfollowed),
       ].join().trim();
-      ref.read(toastProvider.notifier).show(text);
+      toast.show(text);
       final applied = {for (final c in change) c.catalogId};
       if (mounted) {
         setState(() {
@@ -158,9 +161,21 @@ class _InterestsPageState extends ConsumerState<InterestsPage> {
             maxWidth: _maxWidth,
             children: [
               if (_error != null) _ErrorText(_error!),
-              _settings(l, interests),
-              const SizedBox(height: 8),
-              _packs(l, interests, entries),
+              // Swift 版の VStack(spacing: 32)：選ぶ欄とパックの欄のあいだは 32。
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  KeyedSubtree(
+                    key: const Key('interests-choose'),
+                    child: _settings(l, interests),
+                  ),
+                  const SizedBox(height: 32),
+                  KeyedSubtree(
+                    key: const Key('interests-packs'),
+                    child: _packs(l, interests, entries),
+                  ),
+                ],
+              ),
             ],
           ),
         ),
@@ -606,13 +621,12 @@ class _Note extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = TypleColors.of(context);
-    return Container(
+    return DashedBox(
+      key: const Key('interests-note'),
+      color: c.border,
+      radius: TypleRadius.xl,
+      background: c.card,
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-      decoration: BoxDecoration(
-        color: c.card,
-        borderRadius: BorderRadius.circular(TypleRadius.xl),
-        border: Border.all(color: c.border),
-      ),
       child: Text(
         text,
         style: TextStyle(fontSize: 14, color: c.mutedForeground),

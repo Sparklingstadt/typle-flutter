@@ -880,7 +880,9 @@ class _ListPickerSheetState extends State<ListPickerSheet> {
       final height = MediaQuery.sizeOf(context).height;
       return Padding(
         padding: EdgeInsets.only(bottom: keyboard),
+        // キーボードが出ているあいだは、ホームバーの分の下の余白を足さない（キーボードがそこを覆っている）。
         child: SafeArea(
+          bottom: keyboard == 0,
           child: ConstrainedBox(
             constraints: BoxConstraints(maxHeight: (height - keyboard) * 0.9),
             child: content,

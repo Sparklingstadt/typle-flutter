@@ -361,10 +361,19 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
     final c = TypleColors.of(context);
     final dirty = _dirty;
     _guard.dirty = dirty;
-    final original = _original;
-    final originalPack = _originalPack;
+    // 元のリストとそのパックは、開いたときのものでなく今のライブラリから読む（Swift 版の `original`・
+    // `originalPack`）。ほかで消されたら「見つかりません」に替え、フォローに変わったら案内にする。
+    final document = ref.watch(workspaceProvider).value;
+    final opened = _original;
+    final original = opened == null || document == null
+        ? opened
+        : document.lists.where((x) => x.id == opened.id).firstOrNull;
+    final originalPack = original == null || document == null
+        ? _originalPack
+        : document.packs.where((p) => p.id == original.packId).firstOrNull;
 
-    if (_notFound) {
+    if (_notFound || (opened != null && original == null)) {
+      _guard.dirty = false;
       return _Frame(
         children: [
           ScreenNotice(
@@ -377,6 +386,7 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
     }
     if (originalPack != null && originalPack.isFollowed) {
       // フォローしているパックのリストは編集しない：編集の代わりに案内と、パックへ戻るリンクを出す。
+      _guard.dirty = false;
       return _Frame(
         children: [
           ScreenNotice(
@@ -742,9 +752,12 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
           const SizedBox(height: 8),
           Row(
             children: [
-              Text(
-                l.wordListsEditorWritingLanguage,
-                style: TextStyle(fontSize: 14, color: c.mutedForeground),
+              // 狭い幅の英語（Recognition language）でも、ボタンの分を残して縮む（Swift の HStack と同じ）。
+              Flexible(
+                child: Text(
+                  l.wordListsEditorWritingLanguage,
+                  style: TextStyle(fontSize: 14, color: c.mutedForeground),
+                ),
               ),
               const SizedBox(width: 12),
               PopupMenuButton<WritingLanguage>(

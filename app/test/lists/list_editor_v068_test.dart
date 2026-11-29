@@ -338,4 +338,74 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('同じパックに、難易度（難易度がないリストは名前）が同じリストがあります'), findsOneWidget);
   });
+
+  group('保存していない変更（パックとレベル）', () {
+    testWidgets('パックだけを変えても変更ありになり、戻ると確かめる', (tester) async {
+      await pumpLists(tester, library: _own, path: '/edit/list/l2');
+      await _choosePack(tester, 'Kotlin');
+      await _tap(tester, find.byKey(const Key('back')));
+      expect(find.text('保存していない変更があります'), findsOneWidget);
+      await _tap(tester, find.text('編集を続ける'));
+      expect(location, '/edit/list/l2');
+    });
+
+    testWidgets('レベルだけを変えても変更ありになり、戻ると確かめる', (tester) async {
+      await pumpLists(tester, library: _own, path: '/edit/list/l2');
+      await tester.enterText(find.byKey(const Key('level-field')), '上級');
+      await tester.pump();
+      await _tap(tester, find.byKey(const Key('back')));
+      expect(find.text('保存していない変更があります'), findsOneWidget);
+    });
+  });
+
+  testWidgets('自作のリストが上限なら、作成の保存は画面の上に理由を出す（欄ではなく）', (tester) async {
+    final lists = [
+      for (var i = 0; i < maxLists; i++) _list('m$i', 'p1', 'List $i', ['w']),
+    ];
+    await pumpLists(
+      tester,
+      library: Library(packs: [_pack('p1', 'Many')], lists: lists),
+      path: '/create?pack=p1',
+    );
+    await tester.enterText(find.byKey(const Key('name-field')), 'One more');
+    await tester.enterText(find.byKey(const Key('display-0')), 'x');
+    await _save(tester);
+    expect(location, '/create?pack=p1');
+    expect(find.byKey(const Key('editor-error')), findsOneWidget);
+    expect(find.text('単語リストは$maxLists件まで保存できます。'), findsWidgets);
+    expect(_library.lists.length, maxLists);
+  });
+
+  testWidgets('手書きの印の言語の行は、英語・中文（繁體）・幅 375 でもはみ出さない', (tester) async {
+    await pumpLists(
+      tester,
+      library: Library(
+        packs: [_pack('p1', 'English Basics')],
+        lists: [
+          _list('l1', 'p1', 'Greetings', ['hello']).copyWith(
+            writing: const WritingMark(language: WritingLanguage.zhHant),
+          ),
+        ],
+      ),
+      path: '/edit/list/l1',
+      width: 375,
+      height: 812,
+      prefs: const {'typle-r:language': 'en'},
+    );
+    await tester.ensureVisible(find.byKey(const Key('writing-language')));
+    await tester.pumpAndSettle();
+    expect(find.text('Recognition language'), findsOneWidget);
+    expect(find.text('中文（繁體）'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('編集中のリストがほかで消されたら、「見つかりません」の案内に替わる', (tester) async {
+    await pumpLists(tester, library: _own, path: '/edit/list/l2');
+    await tester.enterText(find.byKey(const Key('name-field')), 'Changed');
+    await tester.pump();
+    await container.read(workspaceProvider.notifier).deleteList('l2');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('name-field')), findsNothing);
+    expect(find.text('開こうとした単語リストは見つかりません。削除された可能性があります。'), findsOneWidget);
+  });
 }

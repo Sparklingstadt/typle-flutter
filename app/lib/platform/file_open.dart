@@ -21,6 +21,8 @@ abstract interface class FileOpener {
   Future<({String name, Uint8List bytes})?> pickWordFile();
 
   /// 拡張子が [extensions] のどれかのファイルを選ぶ。読まずに返す。取り消したら null。
+  /// [pickWordFile] と違い、失敗（ピッカーがすでに開いている PlatformException など）は TypleError に写さずにそのまま
+  /// 投げる。呼ぶ側は TypleError だけでなく、どの失敗も受ける。
   Future<PickedFile?> pickFile({required List<String> extensions});
 }
 

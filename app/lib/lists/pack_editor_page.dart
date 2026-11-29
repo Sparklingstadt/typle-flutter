@@ -98,6 +98,7 @@ class _FollowedPackState extends ConsumerState<_FollowedPack> {
 
   Future<void> _copy() async {
     final l = AppLocalizations.of(context);
+    final toast = ref.read(toastProvider.notifier);
     setState(() => _saving = true);
     try {
       final copy = await ref
@@ -107,13 +108,20 @@ class _FollowedPackState extends ConsumerState<_FollowedPack> {
             suffix: (n) =>
                 n == 1 ? l.listsCopySuffix : l.listsCopySuffixNumbered(n),
           );
-      ref.read(toastProvider.notifier).show(l.wordListsPageCreated(copy.name));
+      toast.show(l.wordListsPageCreated(copy.name));
       if (mounted) {
         context.go(_packsPath(copy.id));
       }
     } on TypleError catch (e) {
       if (mounted) {
         setState(() => _copyError = errorText(l, e));
+      }
+    } catch (_) {
+      // TypleError でなくても理由を出す（Swift の errorText(error) と同じ）。
+      if (mounted) {
+        setState(
+          () => _copyError = errorText(l, const TypleError('saveFailed')),
+        );
       }
     } finally {
       if (mounted) {
@@ -126,8 +134,10 @@ class _FollowedPackState extends ConsumerState<_FollowedPack> {
   Future<void> _unfollow() async {
     final l = AppLocalizations.of(context);
     final pack = widget.pack;
-    // 外すとこの画面は消えるので、移る先は先に持っておく。
+    // 外すとこの画面は消えるので、移る先とトーストは先に持っておく。
     final router = GoRouter.of(context);
+    final toast = ref.read(toastProvider.notifier);
+    final workspace = ref.read(workspaceProvider.notifier);
     var unfollowed = false;
     await showDeleteConfirm(
       context,
@@ -137,11 +147,13 @@ class _FollowedPackState extends ConsumerState<_FollowedPack> {
       busyLabel: l.wordListsFollowConfirming,
       onConfirm: () async {
         try {
-          await ref.read(workspaceProvider.notifier).deletePack(pack.id);
+          await workspace.deletePack(pack.id);
         } on TypleError catch (e) {
           return errorText(l, e);
+        } catch (_) {
+          return errorText(l, const TypleError('saveFailed'));
         }
-        ref.read(toastProvider.notifier).show(l.wordListsFollowDone(pack.name));
+        toast.show(l.wordListsFollowDone(pack.name));
         unfollowed = true;
         return null;
       },
@@ -378,6 +390,10 @@ class _PackFormState extends ConsumerState<_PackForm> {
     final order = _order(_lists(document));
     final pack = _pack;
     final id = _newPackId;
+    // 保存のあいだにサイドバーで「破棄して移動」されても、保存は取り消せずにパックができる。Swift 版と同じく、
+    // できたことを知らせてそのパックを開く。そのためトーストと移る先は await の前に持っておく。
+    final toast = ref.read(toastProvider.notifier);
+    final router = GoRouter.of(context);
     setState(() {
       _serverError = null;
       _failure = null;
@@ -412,20 +428,29 @@ class _PackFormState extends ConsumerState<_PackForm> {
         });
       }
       return;
+    } catch (_) {
+      // TypleError でない失敗でも「保存中…」のまま止めない（Swift の errorText(error) と同じ）。
+      if (mounted) {
+        setState(() {
+          _serverError = errorText(l, const TypleError('saveFailed'));
+          _saving = false;
+        });
+      }
+      return;
     }
+    final name = jsTrim(fields.name);
+    toast.show(
+      pack != null
+          ? l.wordListsPackEditorUpdated(name)
+          : l.wordListsPackEditorCreated(name),
+    );
+    final path = _packsPath(pack?.id ?? id);
     if (!mounted) {
+      router.go(path);
       return;
     }
     setState(() => _saving = false);
-    final name = jsTrim(fields.name);
-    ref
-        .read(toastProvider.notifier)
-        .show(
-          pack != null
-              ? l.wordListsPackEditorUpdated(name)
-              : l.wordListsPackEditorCreated(name),
-        );
-    _leave(_packsPath(pack?.id ?? id));
+    _leave(path);
   }
 
   @override

@@ -158,6 +158,7 @@ class _RowStats extends StatelessWidget {
         ),
         const SizedBox(height: 2),
         Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.history, size: 12, color: c.mutedForeground),
             const SizedBox(width: 6),
@@ -208,12 +209,13 @@ class _RowLayout extends StatelessWidget {
           children: [
             title,
             const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(child: stats),
-                const SizedBox(width: 8),
-                actions,
-              ],
+            // 英語のボタンは長いので、数字と操作が 1 行に入らなければ操作を次の行に回す。
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [stats, actions],
             ),
           ],
         );
@@ -628,8 +630,10 @@ class ListRow extends StatelessWidget {
       ],
     );
 
-    final actions = Row(
-      mainAxisSize: MainAxisSize.min,
+    // 狭い幅の英語では 1 行に入らないので、ボタンを折り返せるようにする。
+    final actions = Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      runSpacing: 4,
       children: [
         Semantics(
           label: l.wordListsRowPracticeList(list.name),

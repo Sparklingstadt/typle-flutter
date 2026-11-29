@@ -182,16 +182,21 @@ class _PacksPageState extends ConsumerState<PacksPage> {
   /// 変更を保存して、したことをトーストで言う。失敗したら理由を返す（確かめの画面が出す）。
   Future<String?> _change(String done, Future<void> Function() action) async {
     final l = AppLocalizations.of(context);
+    // 保存のあいだに画面が捨てられても知らせられるよう、await の前に取っておく。
+    final toast = ref.read(toastProvider.notifier);
     setState(() => _saving = true);
     try {
       await action();
-      _notify(done);
+      toast.show(done);
       if (mounted) {
         setState(() => _error = null);
       }
       return null;
     } on TypleError catch (e) {
       return errorText(l, e);
+    } catch (_) {
+      // TypleError でない失敗でも、確かめの画面を押せないまま残さず、理由を出す（Swift の errorText と同じ）。
+      return errorText(l, const TypleError('saveFailed'));
     } finally {
       if (mounted) {
         setState(() => _saving = false);
@@ -212,6 +217,11 @@ class _PacksPageState extends ConsumerState<PacksPage> {
     } on TypleError catch (e) {
       if (mounted) {
         setState(() => _error = errorText(l, e));
+      }
+      return null;
+    } catch (_) {
+      if (mounted) {
+        setState(() => _error = errorText(l, const TypleError('saveFailed')));
       }
       return null;
     } finally {
@@ -247,10 +257,10 @@ class _PacksPageState extends ConsumerState<PacksPage> {
     }
   }
 
-  /// [fileName] の [text] を共有シートに渡す。失敗したら一覧の上に理由を出す。
-  Future<void> _share(String fileName, String text, Rect origin) async {
+  /// [fileName] の [text] を共有シートに渡す。失敗したら一覧の上に理由を出し、理由を返す。
+  Future<String?> _share(String fileName, String text, Rect origin) async {
     if (_exporting) {
-      return;
+      return null;
     }
     _exporting = true;
     final l = AppLocalizations.of(context);
@@ -269,23 +279,38 @@ class _PacksPageState extends ConsumerState<PacksPage> {
     if (mounted) {
       setState(() => _error = failure);
     }
+    return failure;
   }
 
-  void _exportCsv(WordList list, Rect origin) => _share(
+  Future<String?> _exportCsv(WordList list, Rect origin) => _share(
     wordFilename(list.name, format: WordFileFormat.csv),
     encodeWordCsv(list.words),
     origin,
   );
 
-  /// パックを `<パック名>.typle-pack.json` にして共有する。書き出せないパックなら null。
-  void Function(Rect)? _packExport(Library library, PackOverview item) {
+  /// パックを `<パック名>.typle-pack.json` にして共有する。JSON は押したときに作る（組み立てのたびに全パックを
+  /// 書かない）。書き出せなければ一覧の上に理由を出す。
+  void _exportPack(PackOverview item, Rect origin) {
+    final library = ref.read(workspaceProvider).value?.library;
+    if (library == null) {
+      return;
+    }
     final ({String fileName, String text}) export;
     try {
       export = packFileExport(library, item.pack);
-    } on Object {
-      return null;
+    } on TypleError catch (e) {
+      setState(() => _error = errorText(AppLocalizations.of(context), e));
+      return;
+    } catch (_) {
+      setState(
+        () => _error = errorText(
+          AppLocalizations.of(context),
+          const TypleError('saveFailed'),
+        ),
+      );
+      return;
     }
-    return (origin) => _share(export.fileName, export.text, origin);
+    _share(export.fileName, export.text, origin);
   }
 
   /// パックファイルを選んで、新しいパックとして足す（Swift 版の `PacksView.importFile`）。読めない・大きすぎる・
@@ -295,34 +320,38 @@ class _PacksPageState extends ConsumerState<PacksPage> {
       return;
     }
     final l = AppLocalizations.of(context);
+    final toast = ref.read(toastProvider.notifier);
     setState(() {
       _error = null;
       _saving = true;
     });
+    final WordPack pack;
     try {
       final file = await pickPackFile(ref.read(fileOpenerProvider));
       if (file == null) {
         return;
       }
-      final pack = await ref.read(workspaceProvider.notifier).importPack(file);
-      if (!mounted) {
-        return;
-      }
-      _notify(l.wordListsPageCreated(pack.name));
-      _show(pack: pack.id);
+      pack = await ref.read(workspaceProvider.notifier).importPack(file);
     } on TypleError catch (e) {
       if (mounted) {
         setState(() => _error = errorText(l, e));
       }
+      return;
     } catch (_) {
       // ファイルを読めなかった（ディスクや権限の誤りなど）。
       if (mounted) {
         setState(() => _error = l.wordListsImportReadFailed);
       }
+      return;
     } finally {
       if (mounted) {
         setState(() => _saving = false);
       }
+    }
+    // 取り込めたあとの知らせと移動は try の外：ここでの誤りを「読み込めませんでした」にしない。
+    toast.show(l.wordListsPageCreated(pack.name));
+    if (mounted) {
+      _show(pack: pack.id);
     }
   }
 
@@ -638,7 +667,7 @@ class _PacksPageState extends ConsumerState<PacksPage> {
         onCopy: ownCount + item.lists.length > maxLists
             ? null
             : () => _copyPack(item),
-        onExport: _packExport(library, item),
+        onExport: (origin) => _exportPack(item, origin),
         onDelete: followed ? () => _unfollow(pack) : () => _deletePack(item),
         lists: [
           for (final row in rows)
@@ -845,14 +874,31 @@ class _DashedBox extends StatelessWidget {
 }
 
 /// 消すリストが持つものと、単語を残すための CSV（Swift 版の `DeleteListDetails`）。
-class _DeleteListDetails extends StatelessWidget {
+class _DeleteListDetails extends StatefulWidget {
   const _DeleteListDetails({required this.item, required this.onExport});
 
   final ListOverview item;
-  final void Function(Rect origin) onExport;
+
+  /// 書き出して、失敗したら理由を返す。理由は確かめの中に出す（後ろの一覧の上では見えない）。
+  final Future<String?> Function(Rect origin) onExport;
+
+  @override
+  State<_DeleteListDetails> createState() => _DeleteListDetailsState();
+}
+
+class _DeleteListDetailsState extends State<_DeleteListDetails> {
+  String? _failure;
+
+  Future<void> _export(Rect origin) async {
+    final failure = await widget.onExport(origin);
+    if (mounted) {
+      setState(() => _failure = failure);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final item = widget.item;
     final l = AppLocalizations.of(context);
     final c = TypleColors.of(context);
     final last = item.lastPracticed;
@@ -910,13 +956,21 @@ class _DeleteListDetails extends StatelessWidget {
                 size: TypleButtonSize.lg,
                 onPressed: () {
                   final box = anchor.findRenderObject() as RenderBox;
-                  onExport(box.localToGlobal(Offset.zero) & box.size);
+                  _export(box.localToGlobal(Offset.zero) & box.size);
                 },
                 child: _Label(Icons.ios_share, l.wordListsDeleteExport),
               ),
             ),
           ],
         ),
+        if (_failure case final failure?) ...[
+          const SizedBox(height: 8),
+          Text(
+            failure,
+            key: const Key('delete-export-failure'),
+            style: TextStyle(fontSize: 13, color: c.destructive),
+          ),
+        ],
       ],
     );
   }
