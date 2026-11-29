@@ -176,6 +176,60 @@ void main() {
     }
   });
 
+  Finder cell(String id, int i) => find.byKey(Key('home-weak-word-$id-$i'));
+
+  WordList sixWords() => _list(
+    'a',
+    const [],
+    wordObjects: [
+      for (var i = 0; i < 6; i++)
+        Word(
+          display: 'w$i',
+          input: 'w$i',
+          // 1 語目だけ意味を持つ。同じ段のほかの語も同じ高さになる。
+          annotation: i == 0 ? 'meaning' : '',
+        ),
+    ],
+    missed: [
+      [for (var i = 0; i < 6; i++) 'w$i'],
+    ],
+  );
+
+  testWidgets('iPad の幅（744 の縦向きでも）では Swift 版と同じく 3 列', (tester) async {
+    for (final width in [744.0, 700.0, 1024.0]) {
+      await _open(tester, [sixWords()], width: width);
+      final tops = [
+        for (var i = 0; i < 6; i++) tester.getTopLeft(cell('a', i)).dy,
+      ];
+      expect(tops[1], tops[0], reason: 'width $width');
+      expect(tops[2], tops[0], reason: 'width $width');
+      expect(tops[3], greaterThan(tops[0]), reason: 'width $width');
+      expect(tops[4], tops[3], reason: 'width $width');
+      expect(tops[5], tops[3], reason: 'width $width');
+    }
+  });
+
+  testWidgets('同じ段の語は同じ高さ（意味のない語も意味のある語にそろう）', (tester) async {
+    await _open(tester, [sixWords()]);
+    final heights = [
+      for (var i = 0; i < 3; i++) tester.getSize(cell('a', i)).height,
+    ];
+    expect(heights[1], heights[0]);
+    expect(heights[2], heights[0]);
+  });
+
+  testWidgets('語・意味・回数を 1 つの読み上げにまとめる', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _open(tester, [sixWords()]);
+    expect(
+      tester.getSemantics(
+        find.descendant(of: cell('a', 0), matching: find.text('w0')),
+      ),
+      isSemantics(label: 'w0\nmeaning\n1回'),
+    );
+    semantics.dispose();
+  });
+
   testWidgets('375×812 でもはみ出さない', (tester) async {
     await _open(
       tester,

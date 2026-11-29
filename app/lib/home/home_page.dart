@@ -695,22 +695,41 @@ class _WeakCard extends ConsumerWidget {
             label: l.dashboardWeakWordsOf(list.name),
             child: LayoutBuilder(
               builder: (context, constraints) {
-                // iPad 版は 3 列。狭い幅では 2 列・1 列にする。
-                final columns = constraints.maxWidth >= 600
+                // Swift 版（iPad）はいつも 3 列。iPad にない狭い幅（スマホ）だけ、欄の幅で 2 列・1 列にする。
+                final tablet = MediaQuery.sizeOf(context).width >= 600;
+                final columns = tablet || constraints.maxWidth >= 600
                     ? 3
                     : constraints.maxWidth >= 360
                     ? 2
                     : 1;
                 final width =
                     (constraints.maxWidth - _gap * (columns - 1)) / columns;
-                return Wrap(
-                  spacing: _gap,
-                  runSpacing: _gap,
+                final words = item.words.take(_shown).toList();
+                // 段ごとに、いちばん高い語に高さをそろえる（Swift 版の LazyVGrid）。
+                return Column(
                   children: [
-                    for (final weak in item.words.take(_shown))
-                      SizedBox(
-                        width: width,
-                        child: _WeakWord(weak: weak),
+                    for (var start = 0; start < words.length; start += columns)
+                      Padding(
+                        padding: EdgeInsets.only(top: start == 0 ? 0 : _gap),
+                        child: IntrinsicHeight(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (
+                                var i = start;
+                                i < start + columns && i < words.length;
+                                i++
+                              ) ...[
+                                if (i > start) const SizedBox(width: _gap),
+                                SizedBox(
+                                  key: Key('home-weak-word-${list.id}-$i'),
+                                  width: width,
+                                  child: _WeakWord(weak: words[i]),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
                       ),
                   ],
                 );
@@ -774,8 +793,8 @@ class _WeakWord extends StatelessWidget {
     final meaning = word.annotation.isEmpty
         ? ''
         : wordMeaning(display: word.display, annotation: word.annotation);
-    return Semantics(
-      container: true,
+    // 語・意味・回数を 1 つの読み上げにまとめる（Swift 版の `.accessibilityElement(children: .combine)`）。
+    return MergeSemantics(
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
