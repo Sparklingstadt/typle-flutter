@@ -141,6 +141,16 @@ Future<void> tapKey(WidgetTester tester, String key) async {
   await settle(tester);
 }
 
+bool fieldFocused(WidgetTester tester) => tester
+    .widget<EditableText>(
+      find.descendant(
+        of: find.byType(WritingField),
+        matching: find.byType(EditableText),
+      ),
+    )
+    .focusNode
+    .hasFocus;
+
 Future<void> unmount(WidgetTester tester) async {
   await tester.pumpWidget(const SizedBox());
 }
@@ -481,6 +491,63 @@ void main() {
       findsOneWidget,
     );
     await unmount(tester);
+  });
+
+  group('焦点を戻す', () {
+    testWidgets('OS の手書き入力で、やり直すともう一度のあと欄に焦点が入る', (tester) async {
+      await pumpPractice(tester, writing: true);
+      await write(tester, 'x');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pump();
+      expect(fieldFocused(tester), isFalse);
+      await tapKey(tester, 'restart');
+      expect(fieldFocused(tester), isTrue);
+
+      await write(tester, 'one');
+      await write(tester, 'two');
+      await settle(tester);
+      expect(state().finished, isTrue);
+      await tapKey(tester, 'result-again');
+      expect(fieldFocused(tester), isTrue);
+      await unmount(tester);
+    });
+
+    testWidgets('練習中に Handwriting へ切り替えると、新しい欄に焦点が入る', (tester) async {
+      await pumpPractice(tester);
+      await tester.enterText(find.byType(TextField), 'o');
+      await tester.pump();
+      expect(state().running, isTrue);
+      await tapKey(tester, 'mode-writing');
+      await tester.tap(find.text('中断して切り替える'));
+      await settle(tester);
+      expect(state().mode, PracticeMode.writing);
+      expect(fieldFocused(tester), isTrue);
+      await unmount(tester);
+    });
+
+    testWidgets('書き方を画面に書くに切り替えると、Return を受ける欄に焦点が入る', (tester) async {
+      await pumpPractice(tester, writing: true);
+      await write(tester, 'x');
+      await tapKey(tester, 'method-canvas');
+      await tester.tap(find.text('中断して切り替える'));
+      await settle(tester);
+      expect(find.byType(WritingCanvas), findsOneWidget);
+      expect(FocusManager.instance.primaryFocus?.debugLabel, 'writingCanvas');
+      await unmount(tester);
+    });
+
+    testWidgets('練習を続けると欄に焦点が戻る', (tester) async {
+      await pumpPractice(tester, writing: true);
+      await write(tester, 'x');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pump();
+      await tapKey(tester, 'mode-typing');
+      await tester.tap(find.text('練習を続ける'));
+      await settle(tester);
+      expect(state().mode, PracticeMode.writing);
+      expect(fieldFocused(tester), isTrue);
+      await unmount(tester);
+    });
   });
 
   group('一時停止', () {

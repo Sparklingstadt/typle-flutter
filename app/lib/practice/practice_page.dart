@@ -37,6 +37,9 @@ class _PracticePageState extends ConsumerState<PracticePage> {
   /// ダイアログが前にあって、カードがフォーカスを手放している。
   bool _paused = false;
 
+  /// 焦点を戻したい回数。Handwriting の欄はこれが変わると今の書き方の欄に焦点を入れる。
+  int _focusRequest = 0;
+
   /// 手書きのモデルを入れられず、練習の欄が OS の手書き入力に替えている（端末の選びは変えない）。
   bool _canvasUnavailable = false;
 
@@ -90,7 +93,17 @@ class _PracticePageState extends ConsumerState<PracticePage> {
 
   void _requestFocus() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && !ref.read(practiceProvider).finished) {
+      if (!mounted) {
+        return;
+      }
+      final state = ref.read(practiceProvider);
+      if (state.finished) {
+        return;
+      }
+      // 今の方法の欄へ：タイピングは練習の欄、Handwriting は WritingPractice に頼む。
+      if (state.mode == PracticeMode.writing) {
+        setState(() => _focusRequest++);
+      } else {
         _focusNode.requestFocus();
       }
     });
@@ -497,6 +510,7 @@ class _PracticePageState extends ConsumerState<PracticePage> {
                   }
                 },
                 onCanvasUnavailable: _setCanvasUnavailable,
+                focusRequest: _focusRequest,
               )
             else
               TypingPractice(

@@ -35,6 +35,7 @@ class WritingPractice extends ConsumerStatefulWidget {
     required this.onRestart,
     required this.onFocusChange,
     required this.onCanvasUnavailable,
+    this.focusRequest = 0,
   });
 
   final WordList list;
@@ -48,6 +49,10 @@ class WritingPractice extends ConsumerStatefulWidget {
 
   /// モデルを入れられず OS の手書き入力に替えたとき true、再試行で入れられたとき false。
   final ValueChanged<bool> onCanvasUnavailable;
+
+  /// 親が焦点を戻したいときに増やす（Swift 版の `focusRequest`）。今の書き方の欄に焦点を入れる：
+  /// OS の手書き入力なら欄、画面に書くなら Return を受ける欄。
+  final int focusRequest;
 
   @override
   ConsumerState<WritingPractice> createState() => _WritingPracticeState();
@@ -117,6 +122,18 @@ class _WritingPracticeState extends ConsumerState<WritingPractice> {
     if (oldWidget.method != widget.method) {
       _clear();
     }
+    if (oldWidget.focusRequest != widget.focusRequest) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _focusInput());
+    }
+  }
+
+  void _focusInput() {
+    if (!mounted) {
+      return;
+    }
+    final system =
+        widget.method == WritingMethod.system || _unavailable(_language);
+    (system ? _fieldFocus : _canvasFocus).requestFocus();
   }
 
   @override
