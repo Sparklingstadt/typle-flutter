@@ -69,7 +69,6 @@ cd app && flutter test integration_test/welcome_tour_test.dart -d <デバイスI
 flutter devices                                                                  # デバイス ID の一覧
 ```
 
-
 ## CI
 
 GitHub Actions（`.github/workflows/ci.yml`）が、PR と main への push で次を流します。
