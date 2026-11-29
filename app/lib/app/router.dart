@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:typle_core/typle_core.dart' show PracticeMode;
 
 import '../design/widgets/page_layout.dart';
 import '../l10n/app_localizations.dart';
 import '../lists/list_editor_page.dart';
 import '../lists/lists_page.dart';
 import '../practice/practice_page.dart';
+import '../records/rankings_page.dart';
+import '../records/records_page.dart';
 import '../shell/shell_scaffold.dart';
 
 /// 画面の道筋。枝の並びは [ShellScaffold] と `nav_list.dart` の `NavDestination.branch` に合わせる。
@@ -44,9 +47,28 @@ GoRouter createRouter() {
               ),
             ],
           ),
-          _branch('/records', 'records', (l) => l.navLinksRecords),
-          // クエリ `list`・`mode` は Task 9 で読む。
-          _branch('/rankings', 'rankings', (l) => l.navLinksRankings),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/records',
+                builder: (context, state) => const RecordsPage(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/rankings',
+                // `list` は開くリストの id、`mode` は最初のモード。
+                builder: (context, state) => RankingsPage(
+                  listId: state.uri.queryParameters['list'],
+                  mode: PracticeMode.fromValue(
+                    state.uri.queryParameters['mode'] ?? '',
+                  ),
+                ),
+              ),
+            ],
+          ),
           _branch('/devices', 'devices', (l) => l.navLinksDevices),
           _branch('/general', 'general', (l) => l.navLinksGeneral),
         ],
