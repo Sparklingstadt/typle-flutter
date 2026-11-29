@@ -83,6 +83,76 @@ void main() {
     expect(returns, 1);
   });
 
+  testWidgets('ソフトキーボードの Return は onReturn を 1 回呼び、フォーカスを保つ', (tester) async {
+    var returns = 0;
+    await tester.pumpWidget(host(onReturn: () => returns++));
+    await tester.showKeyboard(find.byType(TextField));
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+    expect(returns, 1);
+    expect(tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus, true);
+  });
+
+  testWidgets('onReturn が null でもソフトキーボードの Return でフォーカスを保つ', (tester) async {
+    await tester.pumpWidget(host());
+    await tester.showKeyboard(find.byType(TextField));
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+    expect(tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus, true);
+  });
+
+  testWidgets('実機の Return のあとに action が来ても onReturn は 1 回', (tester) async {
+    var returns = 0;
+    await tester.pumpWidget(host(onReturn: () => returns++));
+    await tester.showKeyboard(find.byType(TextField));
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+    expect(returns, 1);
+  });
+
+  testWidgets('変換中に親が judged を変えたら欄を戻し、古い入力を新しい語に渡さない', (tester) async {
+    final commits = <String>[];
+    final composing = <bool>[];
+    Widget build(String judged) => MaterialApp(
+      home: Scaffold(
+        body: PracticeField(
+          judged: judged,
+          onCommit: (v) {
+            commits.add(v);
+            return v;
+          },
+          onEscape: () {},
+          onComposingChange: composing.add,
+        ),
+      ),
+    );
+    await tester.pumpWidget(build('あ'));
+    await tester.showKeyboard(find.byType(TextField));
+    tester.testTextInput.updateEditingValue(
+      const TextEditingValue(
+        text: 'あか',
+        selection: TextSelection.collapsed(offset: 2),
+        composing: TextRange(start: 1, end: 2),
+      ),
+    );
+    await tester.pump();
+    await tester.pumpWidget(build(''));
+    final controller = tester.widget<TextField>(find.byType(TextField)).controller!;
+    expect(controller.text, '');
+    expect(controller.value.composing.isCollapsed, true);
+    tester.testTextInput.updateEditingValue(
+      const TextEditingValue(
+        text: 'あか',
+        selection: TextSelection.collapsed(offset: 2),
+      ),
+    );
+    await tester.pump();
+    expect(commits, isEmpty);
+    expect(controller.text, '');
+    expect(composing.last, false);
+  });
+
   testWidgets('自動修正・候補・選択・メニューを止めている', (tester) async {
     await tester.pumpWidget(host());
     final field = tester.widget<TextField>(find.byType(TextField));

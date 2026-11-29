@@ -5,8 +5,8 @@ import 'input_gate.dart';
 
 /// 練習欄。変換中の文字は判定せず、確定したものだけを [onCommit] に渡す。
 /// [onCommit] は判定したあとの判定済みの入力を同期で返し、欄はすぐそれに戻す（次の更新が来るまで
-/// 待たない）。判定が入力を変えなくても（間違いなど）戻す。[judged] が親から変わったときも、変換中でなければ
-/// 欄をそれに合わせる。
+/// 待たない）。判定が入力を変えなくても（間違いなど）戻す。[judged] が親から変わったときは、変換中でも
+/// 欄をそれに合わせ、変換は捨てる。
 class PracticeField extends StatefulWidget {
   final String judged;
   final String Function(String committed) onCommit;
@@ -36,16 +36,21 @@ class _PracticeFieldState extends State<PracticeField> {
     text: widget.judged,
   );
   /// 判定済みの入力。[onCommit] の戻り値か、親から渡された [PracticeField.judged]。
-  late String _judged = widget.judged;
+  late String _judged;
   bool _wasComposing = false;
   bool _resetting = false;
 
+  /// 実機の Return を Focus で処理した時刻。同じ押下が onSubmitted にも来て二重に呼ばないため。
+  DateTime? _returnHandledAt;
+
   /// 直前に見た欄の文字列。選択だけが変わったときは判定しない。
-  late String _lastText = widget.judged;
+  late String _lastText;
 
   @override
   void initState() {
     super.initState();
+    _judged = widget.judged;
+    _lastText = widget.judged;
     _controller.addListener(_changed);
   }
 
@@ -59,10 +64,34 @@ class _PracticeFieldState extends State<PracticeField> {
   @override
   void didUpdateWidget(PracticeField oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.judged != oldWidget.judged) {
+    // 直前の判定の戻り値と同じなら、ただの反映。違えば親が判定済みの入力を変えた（やり直し・
+    // 別の語など）ので、変換中でも欄を戻して変換を捨てる。古い入力が新しい語に判定されないように。
+    if (widget.judged != _judged) {
       _judged = widget.judged;
+      _resetField();
+      return;
     }
     _syncToJudged();
+  }
+
+  /// 変換中でも欄を [_judged] に戻し、変換を捨てる。
+  void _resetField() {
+    final wasComposing = _wasComposing;
+    _resetting = true;
+    _lastText = _judged;
+    _wasComposing = false;
+    _controller.value = TextEditingValue(
+      text: _judged,
+      selection: TextSelection.collapsed(offset: _judged.length),
+    );
+    _resetting = false;
+    if (wasComposing) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          widget.onComposingChange(false);
+        }
+      });
+    }
   }
 
   bool get _composing {
@@ -133,6 +162,7 @@ class _PracticeFieldState extends State<PracticeField> {
         }
         if (event.logicalKey == LogicalKeyboardKey.enter &&
             widget.onReturn != null) {
+          _returnHandledAt = DateTime.now();
           widget.onReturn!();
           return KeyEventResult.handled;
         }
@@ -140,6 +170,18 @@ class _PracticeFieldState extends State<PracticeField> {
       },
       child: TextField(
         controller: _controller,
+        // 既定の done は欄のフォーカスを外すので、練習中は保つ。
+        onEditingComplete: () {},
+        onSubmitted: (_) {
+          final at = _returnHandledAt;
+          if (at != null &&
+              DateTime.now().difference(at) < const Duration(milliseconds: 100)) {
+            return;
+          }
+          if (!_composing) {
+            widget.onReturn?.call();
+          }
+        },
         focusNode: widget.focusNode,
         keyboardType: widget.keyboardType,
         autocorrect: false,
