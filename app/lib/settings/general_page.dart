@@ -40,6 +40,7 @@ class GeneralPage extends ConsumerWidget {
                   selected: language == 'ja',
                   title: l.settingsLanguageNamesJa,
                   subtitle: l.settingsLanguagesJa,
+                  currentLabel: l.settingsLanguageCurrent,
                   onTap: () => notifier.setLanguage(AppLanguage.ja),
                 ),
                 _Choice(
@@ -47,6 +48,7 @@ class GeneralPage extends ConsumerWidget {
                   selected: language == 'en',
                   title: l.settingsLanguageNamesEn,
                   subtitle: l.settingsLanguagesEn,
+                  currentLabel: l.settingsLanguageCurrent,
                   onTap: () => notifier.setLanguage(AppLanguage.en),
                 ),
               ],
@@ -70,6 +72,7 @@ class GeneralPage extends ConsumerWidget {
                     key: Key('appearance-${value.name}'),
                     selected: settings.appearance == value,
                     title: label,
+                    currentLabel: l.settingsAppearanceCurrent,
                     onTap: () => notifier.setAppearance(value),
                   ),
               ],
@@ -182,17 +185,18 @@ class _Choice extends StatelessWidget {
     required this.selected,
     required this.title,
     this.subtitle,
+    required this.currentLabel,
     required this.onTap,
   });
 
   final bool selected;
   final String title;
   final String? subtitle;
+  final String currentLabel;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
     final c = TypleColors.of(context);
     return Semantics(
       selected: selected,
@@ -240,7 +244,7 @@ class _Choice extends StatelessWidget {
                     const Icon(Icons.check, size: 12),
                     const SizedBox(width: 4),
                     Text(
-                      l.settingsLanguageCurrent,
+                      currentLabel,
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w500,

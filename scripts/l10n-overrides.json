@@ -24,5 +24,23 @@
     "settings.language.note": "The language you choose is saved in this app.",
     "errors.localReadFailed": "Cannot read the data saved in this app. The original data has not been changed.",
     "errors.localWriteFailed": "Cannot save in this app. Check the free space and try again."
+  },
+  "additions": {
+    "ja": {
+      "settings.appearance.heading": "外観",
+      "settings.appearance.description": "画面の明るさを選びます。「システム」はOSの設定に合わせます。",
+      "settings.appearance.system": "システム",
+      "settings.appearance.light": "ライト",
+      "settings.appearance.dark": "ダーク",
+      "settings.appearance.current": "使用中"
+    },
+    "en": {
+      "settings.appearance.heading": "Appearance",
+      "settings.appearance.description": "Choose the screen brightness. “System” follows your system setting.",
+      "settings.appearance.system": "System",
+      "settings.appearance.light": "Light",
+      "settings.appearance.dark": "Dark",
+      "settings.appearance.current": "In use"
+    }
   }
 }

@@ -308,11 +308,6 @@
   "settingsLanguageNamesEn": "English",
   "settingsLanguagesJa": "Japanese",
   "settingsLanguagesEn": "English",
-  "settingsAppearanceHeading": "Appearance",
-  "settingsAppearanceDescription": "Choose the screen brightness. “System” follows your system setting.",
-  "settingsAppearanceSystem": "System",
-  "settingsAppearanceLight": "Light",
-  "settingsAppearanceDark": "Dark",
   "wordListsPageTitle": "Word lists",
   "wordListsPageDescription": "Create and edit the word lists you practice with. Export a list as CSV to import it on another device or account.",
   "wordListsPageNotFound": "The word list you tried to open could not be found. It may have been deleted.",
@@ -536,5 +531,11 @@
   "settingsRomajiKeys": "Keys to type",
   "settingsRomajiSyllabicN": "ん: a single n is enough before a consonant other than n and y (かんじ → kanji).",
   "settingsRomajiSmallTsu": "っ: you can also double the consonant of the next kana (きって → kitte, まっちゃ → maccha).",
-  "practiceWordRomaji": "Romaji"
+  "practiceWordRomaji": "Romaji",
+  "settingsAppearanceHeading": "Appearance",
+  "settingsAppearanceDescription": "Choose the screen brightness. “System” follows your system setting.",
+  "settingsAppearanceSystem": "System",
+  "settingsAppearanceLight": "Light",
+  "settingsAppearanceDark": "Dark",
+  "settingsAppearanceCurrent": "In use"
 }

@@ -35,6 +35,31 @@ void main() {
     }
   });
 
+  test('Swift 版にない文言（l10n-overrides.json の additions）が両方の言語にある', () {
+    final overrides = jsonDecode(
+      File('../scripts/l10n-overrides.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
+    final additions = overrides['additions'] as Map<String, dynamic>;
+    for (final locale in ['ja', 'en']) {
+      final messages = locale == 'ja' ? ja : en;
+      for (final entry in (additions[locale] as Map<String, dynamic>).entries) {
+        final name = entry.key
+            .split('.')
+            .indexed
+            .map(
+              (e) =>
+                  e.$1 == 0 ? e.$2 : e.$2[0].toUpperCase() + e.$2.substring(1),
+            )
+            .join();
+        expect(messages[name], entry.value, reason: '$locale $name');
+      }
+    }
+    expect(
+      (additions['ja'] as Map).keys.toSet(),
+      (additions['en'] as Map).keys.toSet(),
+    );
+  });
+
   test('端末を限る言い方（iPad・Mac）が残っていない', () {
     for (final m in [ja, en]) {
       for (final e in m.entries) {

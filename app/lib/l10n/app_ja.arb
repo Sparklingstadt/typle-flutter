@@ -967,11 +967,6 @@
   "settingsLanguageNamesEn": "English",
   "settingsLanguagesJa": "日本語",
   "settingsLanguagesEn": "英語",
-  "settingsAppearanceHeading": "外観",
-  "settingsAppearanceDescription": "画面の明るさを選びます。「システム」はOSの設定に合わせます。",
-  "settingsAppearanceSystem": "システム",
-  "settingsAppearanceLight": "ライト",
-  "settingsAppearanceDark": "ダーク",
   "wordListsPageTitle": "単語リスト",
   "wordListsPageDescription": "練習に使う単語リストを作成・編集します。CSVで書き出すと、別の端末やアカウントで読み込めます。",
   "wordListsPageNotFound": "開こうとした単語リストは見つかりません。削除された可能性があります。",
@@ -1543,5 +1538,11 @@
   "settingsRomajiKeys": "入力するキー",
   "settingsRomajiSyllabicN": "ん：次が子音（な行・や行を除く）のときは n 1つでも入力できます（かんじ → kanji）。",
   "settingsRomajiSmallTsu": "っ：次のかなの子音を重ねても入力できます（きって → kitte、まっちゃ → maccha）。",
-  "practiceWordRomaji": "ローマ字"
+  "practiceWordRomaji": "ローマ字",
+  "settingsAppearanceHeading": "外観",
+  "settingsAppearanceDescription": "画面の明るさを選びます。「システム」はOSの設定に合わせます。",
+  "settingsAppearanceSystem": "システム",
+  "settingsAppearanceLight": "ライト",
+  "settingsAppearanceDark": "ダーク",
+  "settingsAppearanceCurrent": "使用中"
 }

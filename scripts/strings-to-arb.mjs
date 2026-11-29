@@ -78,6 +78,13 @@ for (const locale of locales) {
     strings[locale].set(key, value);
   }
 }
+// Swift 版にない文言（Flutter 版で足した画面のもの）。Swift 版のキーと同じ形で書き、重なるキーは認めない。
+for (const locale of locales) {
+  for (const [key, value] of Object.entries(overrides.additions?.[locale] ?? {})) {
+    if (strings[locale].has(key)) fail(`l10n-overrides.json: additions の ${key} が ${locale} の Swift 版と重なる`);
+    strings[locale].set(key, value);
+  }
+}
 
 const keys = [...strings.ja.keys()];
 for (const key of keys) if (!strings.en.has(key)) fail(`en に ${key} がない`);
