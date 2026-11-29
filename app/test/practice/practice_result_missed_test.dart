@@ -293,4 +293,22 @@ void main() {
     await settle(tester);
     await unmount(tester);
   });
+
+  testWidgets('広い幅では意味の欄が残りの幅を取り、回数は行の右端にある', (tester) async {
+    await pumpMissed(
+      tester,
+      width: 900,
+      words: const [Word(display: 'cat', input: 'cat', annotation: 'cat / 猫')],
+      mistakes: const [
+        WordMistake(index: 0, count: 2, position: 1, typed: 'x'),
+      ],
+    );
+    final row = tester.getRect(find.byKey(const Key('missed-row-0')));
+    final count = tester.getRect(find.text('2回'));
+    expect(count.right, closeTo(row.right, 2));
+    final how = tester.getRect(find.text('2文字目で x と打った'));
+    // 意味の欄（単語の欄のあと）が、間違え方の文の手前まで広がる。
+    final meaning = tester.getRect(find.text('猫'));
+    expect(how.left - meaning.left, greaterThan(400));
+  });
 }

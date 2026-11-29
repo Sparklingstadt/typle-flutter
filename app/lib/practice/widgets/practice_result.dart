@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:typle_core/typle_core.dart';
@@ -502,7 +504,15 @@ class MissedWordsView extends StatelessWidget {
                 Divider(height: 1, color: c.border),
                 for (var i = 0; i < mistakes.length; i++) ...[
                   if (i > 0) Divider(height: 1, color: c.border),
-                  _row(l, c, i, mistakes[i], words[mistakes[i].index], wide),
+                  _row(
+                    l,
+                    c,
+                    i,
+                    mistakes[i],
+                    words[mistakes[i].index],
+                    wide,
+                    constraints.maxWidth,
+                  ),
                 ],
                 Divider(height: 1, color: c.border),
               ],
@@ -520,6 +530,7 @@ class MissedWordsView extends StatelessWidget {
     WordMistake mistake,
     Word word,
     bool wide,
+    double width,
   ) {
     final meaning = word.annotation.isEmpty
         ? ''
@@ -556,8 +567,14 @@ class MissedWordsView extends StatelessWidget {
               const SizedBox(width: 16),
               Expanded(child: meaningText),
               const SizedBox(width: 16),
-              // 長い読み取りは折り返す（Swift 版の HStack の Text と同じ）。
-              Flexible(child: howText),
+              // ふだんは文の幅だけ取り、残りは意味の欄に回す（回数は右端）。長い読み取りは、単語と回数の
+              // 欄を除いた幅の半分まで広がって折り返す（Swift 版の HStack の Text と同じ）。
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: math.max(0, (width - 224 - 64 - 16 * 3) / 2),
+                ),
+                child: howText,
+              ),
               const SizedBox(width: 16),
               SizedBox(width: 64, child: countText),
             ],
