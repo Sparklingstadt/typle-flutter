@@ -95,11 +95,16 @@ void main() {
       );
       final ipad =
           Platform.environment['TYPLE_IPAD'] ?? '$typleR/../typle-ipad';
+      final before = File(
+        '$ipad/TypleCore/Tests/TypleCoreTests/Fixtures/migration/before-packs.json',
+      );
+      if (!before.existsSync()) {
+        markTestSkipped('typle-ipad が見つからない（TYPLE_IPAD）');
+        return;
+      }
       expect(
         read('test/fixtures/migration/before-packs.json'),
-        read(
-          '$ipad/TypleCore/Tests/TypleCoreTests/Fixtures/migration/before-packs.json',
-        ),
+        before.readAsStringSync(),
       );
     });
   }, skip: typleR == null ? 'TYPLE_R が未設定' : false);

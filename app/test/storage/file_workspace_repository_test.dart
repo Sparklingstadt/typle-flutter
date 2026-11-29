@@ -118,4 +118,51 @@ void main() {
     expect(repo.revision, 2);
     expect(localAccountId, 'flutter:local');
   });
+
+  test('change は packs と interests をそのまま書き戻す', () async {
+    final packs = [
+      {
+        'id': 'p',
+        'name': 'X',
+        'createdAt': '2026-01-01',
+        'origin': {'catalogId': 'c', 'version': 2},
+        'extra': [
+          1,
+          {'k': null},
+        ],
+      },
+    ];
+    final interests = ['language/english', 'programming/go'];
+    file.writeAsStringSync(
+      jsonEncode({
+        'version': 1,
+        'accountId': localAccountId,
+        'revision': 4,
+        'devices': [],
+        'lists': [],
+        'packs': packs,
+        'interests': interests,
+      }),
+    );
+    final repo = FileWorkspaceRepository(dir);
+    await repo.load();
+    await repo.change(
+      (d) => WorkspaceDocument(
+        lists: [
+          WordList(
+            id: 'n',
+            name: 'N',
+            words: const [Word(display: 'a', input: 'a')],
+            createdAt: '2026-01-01',
+          ),
+        ],
+        devices: d.devices,
+      ),
+    );
+    final saved = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+    expect(saved['revision'], 5);
+    expect((saved['lists'] as List).length, 1);
+    expect(saved['packs'], packs);
+    expect(saved['interests'], interests);
+  });
 }

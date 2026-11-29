@@ -261,10 +261,8 @@ void main() {
       for (final extra in [
         ',"packs":{}',
         ',"packs":[1]',
-        ',"packs":null',
         ',"interests":"x"',
         ',"interests":[1]',
-        ',"interests":null',
       ]) {
         expect(
           errorKey(() => decode(file(extra: extra))),
@@ -273,6 +271,13 @@ void main() {
         );
       }
       expect(decode(file(extra: ',"packs":[],"interests":[]')).packs, isEmpty);
+      // null は「なし」（Swift と同じ）で、書き出さない。
+      final none = decode(file(extra: ',"packs":null,"interests":null'));
+      expect(none.packs, isNull);
+      expect(none.interests, isNull);
+      final written = jsonDecode(encodeWorkspaceFile(none)) as Map;
+      expect(written.containsKey('packs'), isFalse);
+      expect(written.containsKey('interests'), isFalse);
     });
 
     test('testSavedRecordsWithMissedWordsOfAnotherShapeAreRefused', () {

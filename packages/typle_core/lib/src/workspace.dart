@@ -68,8 +68,8 @@ class WorkspaceFile {
         accountId is! String ||
         lists is! List ||
         devices is! List ||
-        (json.containsKey('packs') && packs is! List) ||
-        (json.containsKey('interests') &&
+        (packs != null && packs is! List) ||
+        (interests != null &&
             (interests is! List || interests.any((i) => i is! String)))) {
       throw const FormatException('workspace file is malformed');
     }
