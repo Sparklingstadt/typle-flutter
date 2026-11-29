@@ -282,6 +282,33 @@ OS で分ける処理は `app/lib/platform/` にまとめ、画面からは同�
 6. **Handwriting**（ML Kit、モデルのダウンロード）。
 7. 結合テストと CI。
 
+## typle-ipad v0.68.0 への追いかけ（2026-11-30）
+
+1〜7 が終わったので、「合わせる版」を typle-r v2.71.1・typle-ipad v0.68.0 に進める。これは本人が決めた（「全部やって」）。何が変わったかは `docs/superpowers/notes/2026-11-30-catch-up-v0.68.md`（棚卸し）にある。v0.68.0 で入ったものは次のとおり。
+
+- 入力判定の書き換え：間違ったキーは入らない。特殊文字の簡易入力と、大文字・小文字の無視が入った。
+- 入力の設定画面
+- 思い出して打つ
+- 間違えた単語の記録と復習
+- 苦手な単語
+- パックの保存モデル（Library）と公式パックのフォロー
+- パックの編集とパックファイル
+- 単語パック・公式パック・関心・単語一覧の画面
+- 読み込み中のスケルトン
+
+計画3・4で後回しにした軽微な指摘（`docs/superpowers/notes/2026-11-30-deferred-minors.md`）も、同じ流れで片付ける。
+
+決めたこと：
+
+| 項目 | 決定 | 誰が決めたか |
+|---|---|---|
+| 合わせる版 | typle-r v2.71.1・typle-ipad v0.68.0 | 本人 |
+| 計画の分け方 | 計画5：typle_core の規則と保存の形<br>計画6：文言・設定・練習・ホームと、後回しの片付け<br>計画7：単語パック・公式パック・関心・単語一覧の画面とスケルトン | 私の判断：規則を先に固め、画面は2回に分けて、途中でも動くものを残す |
+| 保存の形 | workspace.json を v0.68.0 の形（`packs`・`interests`、記録の `missed`、リストの `weakReview`、フォロー中のリストは `words: []`）にする。`packs` のない旧ファイルは `migrateLists` で移す | 私の判断：Web 版・Swift 版と同じ形を保つ（「保存」の節の方針） |
+| 保存のキー | `typle-r:simple-special-input`・`typle-r:ignore-case`・`typle-r:practice-mode`（`"recall"`）を `shared_preferences` に足す。キー名は Web 版・Swift 版と同じ | 私の判断 |
+| 手本 | 規則は Swift の TypleCore（`TypingRulesTests`・`WeakWordsTests`・`WorkspaceMigrationTests`・`FollowedPackTests`・`PackEditingTests`・`PackFileTests`・`WordPackTests`・`WelcomeTests`）を Dart のテストに写して合わせる。fixture は typle-r の `tests/fixtures/{records,packs,follow,pack-file}` と `default-interests.json`、typle-ipad の `migration/before-packs.json` を写す | 私の判断：これまでと同じ確かめ方 |
+| 対象外 | Mac のメニュー・`Mac.strings`・スクリーンショット用の起動引数（Flutter は iOS・Android だけ）。アカウント由来のエラー文 | 私の判断 |
+
 ## 範囲外
 
 - Flutter の Web・デスクトップ向け、ストアへの公開、署名の配布。
