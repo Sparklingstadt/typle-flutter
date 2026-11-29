@@ -2,3 +2,12 @@
 .dart_tool/
 build/
 .DS_Store
+.packages
+pubspec.lock.bak
+*.iml
+.idea/
+.flutter-plugins
+.flutter-plugins-dependencies
+app/ios/Pods/
+app/android/.gradle/
+app/android/local.properties

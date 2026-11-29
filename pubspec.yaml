@@ -1,0 +1,7 @@
+name: typle_workspace
+publish_to: none
+environment:
+  sdk: ^3.13.7
+workspace:
+  - packages/typle_core
+  - app
