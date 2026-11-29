@@ -3,6 +3,19 @@ import 'package:typle_core/typle_core.dart';
 
 import '../state/providers.dart';
 
+/// 端末の選び（Handwriting・思い出して打つ）で [list] を練習するときのモード（Swift 版の
+/// `WritingChoice.mode(for:)`）：印があって Handwriting を選んでいれば writing、そうでなければ選んだとおり
+/// recall か normal。
+PracticeMode choiceMode(
+  WordList? list, {
+  required bool writing,
+  required bool recall,
+}) => currentMode(
+  writing: practiceMode(list, writing: writing) == PracticeMode.writing,
+  started: false,
+  chosen: recall ? PracticeMode.recall : PracticeMode.normal,
+);
+
 enum SaveState { idle, saving, saved, failed }
 
 /// 復習で練習するもの（Web 版 usePractice.ts の ReviewKind）：終えたばかりの回で間違えた単語か、ホームから選んだ

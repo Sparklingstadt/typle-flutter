@@ -2,12 +2,47 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:typle/l10n/app_localizations.dart';
 import 'package:typle/practice/practice_controller.dart';
+import 'package:typle/practice/widgets/practice_result.dart';
 import 'package:typle/state/providers.dart';
 import 'package:typle_core/typle_core.dart' hide settle;
 
 import 'recall_test.dart'
     show container, list, pumpPractice, settle, state, typeWord, unmount, word;
+
+/// 1 行に並ぶ広い幅（560〜650 ほど）で、間違えた単語の表だけを出す。
+Future<void> pumpMissed(
+  WidgetTester tester, {
+  required double width,
+  required List<Word> words,
+  required List<WordMistake> mistakes,
+  bool writing = false,
+}) async {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = const Size(1200, 800);
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    MaterialApp(
+      locale: const Locale('ja'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: width,
+            child: MissedWordsView(
+              words: words,
+              mistakes: mistakes,
+              writing: writing,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
 
 final missedTile = find.byKey(const Key('result-missed'));
 final reviewButton = find.byKey(const Key('result-review'));
@@ -211,5 +246,51 @@ void main() {
       c.read(practiceProvider).practised(list('b', words)).words,
       hasLength(3),
     );
+  });
+
+  testWidgets('広い幅で読めた文字が長くても、どう間違えたかは折り返してはみ出さない', (tester) async {
+    for (final width in [560.0, 600.0, 650.0]) {
+      await pumpMissed(
+        tester,
+        width: width,
+        words: const [Word(display: '漢字', input: 'かんじ', annotation: 'kanji')],
+        mistakes: [
+          WordMistake(index: 0, count: 1, typed: 'これはとても長い読み取りの結果です' * 3),
+        ],
+        writing: true,
+      );
+      expect(tester.takeException(), isNull, reason: 'width $width');
+      final row = tester.getRect(find.byKey(const Key('missed-row-0')));
+      expect(row.right, lessThanOrEqualTo(width));
+    }
+  });
+
+  testWidgets('復習の途中で切り替えるときの確認は、復習の語数を出す', (tester) async {
+    await pumpPractice(
+      tester,
+      lists: [
+        list('a', words),
+        list('b', [word('bee')]),
+      ],
+    );
+    await typeWord(tester, 'cxat');
+    await typeWord(tester, 'dog');
+    await typeWord(tester, 'oxwl');
+    await settle(tester);
+    await tester.tap(reviewButton);
+    await settle(tester);
+    expect(state().review, ReviewKind.missed);
+    await typeWord(tester, 'cat');
+    expect(state().running, isTrue);
+
+    await tester.tap(find.byKey(const ValueKey('aside-b')));
+    await settle(tester);
+    expect(
+      find.text('「List a」の進捗（1 / 2 語）は記録されません。「List b」に切り替えます。'),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const Key('switch-continue')));
+    await settle(tester);
+    await unmount(tester);
   });
 }

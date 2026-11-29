@@ -121,6 +121,7 @@ class PracticeHeader extends ConsumerWidget {
                     label: l.practiceRecallToggle,
                     value: recall ? l.commonOn : l.commonOff,
                     selected: recall,
+                    enabled: !locked,
                     excludeSemantics: true,
                     button: true,
                     child: DecoratedBox(

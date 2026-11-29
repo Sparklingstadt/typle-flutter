@@ -185,6 +185,80 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('思い出して打つの切り替えは、選びを保存してから始め直す', (tester) async {
+    await pumpPractice(
+      tester,
+      lists: [
+        list('a', [word('one')]),
+      ],
+    );
+    final seen = <bool>[];
+    final sub = container.listen(
+      practiceProvider.select((s) => s.restartCount),
+      (_, _) => seen.add(container.read(settingsProvider).recall),
+    );
+    addTearDown(sub.close);
+    await tester.tap(toggle);
+    await settle(tester);
+    expect(seen, [true]);
+    await tester.tap(toggle);
+    await settle(tester);
+    expect(seen, [true, false]);
+    await unmount(tester);
+  });
+
+  testWidgets('練習中は読み上げでも押せない（enabled が外れる）', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pumpPractice(
+      tester,
+      lists: [
+        list('a', [word('one'), word('two')]),
+      ],
+    );
+    expect(
+      tester.getSemantics(toggle),
+      isSemantics(label: '思い出して打つ', hasEnabledState: true, isEnabled: true),
+    );
+    await typeWord(tester, 'o');
+    expect(state().running, isTrue);
+    expect(
+      tester.getSemantics(toggle),
+      isSemantics(label: '思い出して打つ', hasEnabledState: true, isEnabled: false),
+    );
+    semantics.dispose();
+    await unmount(tester);
+  });
+
+  testWidgets('思い出して打つを選んでいると、横の一覧の行は思い出して打つのベスト', (tester) async {
+    await pumpPractice(
+      tester,
+      lists: [
+        list('a', [word('one')]),
+        list(
+          'b',
+          [word('two')],
+          records: const [
+            StoredRecord(
+              id: 'n1',
+              time: 0.5,
+              date: '2026-01-02T00:00:00.000Z',
+              mistakes: 0,
+              accuracy: 100,
+              wordCount: 1,
+            ),
+          ],
+        ),
+      ],
+      recall: true,
+    );
+    final row = find.byKey(const ValueKey('aside-b'));
+    expect(
+      find.descendant(of: row, matching: find.textContaining('記録なし')),
+      findsOneWidget,
+    );
+    await unmount(tester);
+  });
+
   testWidgets('前に選んだ思い出して打つで始まる', (tester) async {
     await pumpPractice(
       tester,

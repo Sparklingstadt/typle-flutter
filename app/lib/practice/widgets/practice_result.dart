@@ -556,7 +556,8 @@ class MissedWordsView extends StatelessWidget {
               const SizedBox(width: 16),
               Expanded(child: meaningText),
               const SizedBox(width: 16),
-              howText,
+              // 長い読み取りは折り返す（Swift 版の HStack の Text と同じ）。
+              Flexible(child: howText),
               const SizedBox(width: 16),
               SizedBox(width: 64, child: countText),
             ],

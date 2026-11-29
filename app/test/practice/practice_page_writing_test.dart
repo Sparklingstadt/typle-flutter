@@ -266,6 +266,24 @@ void main() {
       await unmount(tester);
     });
 
+    testWidgets('切り替えは選びを保存してから始め直す（始め直したときには新しい選び）', (tester) async {
+      await pumpPractice(tester, writing: true);
+      final seen = <(bool, WritingMethod)>[];
+      final sub = container.listen(
+        practiceProvider.select((s) => s.restartCount),
+        (_, _) => seen.add((settings().writing, settings().writingMethod)),
+      );
+      addTearDown(sub.close);
+      await write(tester, 'x');
+      await tapKey(tester, 'method-canvas');
+      await tester.tap(find.text('中断して切り替える'));
+      await settle(tester);
+      expect(seen.last, (true, WritingMethod.canvas));
+      await tapKey(tester, 'mode-typing');
+      expect(seen.last, (false, WritingMethod.canvas));
+      await unmount(tester);
+    });
+
     testWidgets('やり直しても Handwriting のまま', (tester) async {
       await pumpPractice(tester, writing: true);
       await write(tester, 'x');

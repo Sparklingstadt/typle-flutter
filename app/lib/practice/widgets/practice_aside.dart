@@ -5,6 +5,7 @@ import 'package:typle_core/typle_core.dart';
 import '../../design/typle_colors.dart';
 import '../../design/widgets/typle_button.dart';
 import '../../l10n/app_localizations.dart';
+import '../practice_controller.dart' show choiceMode;
 import 'best_records.dart';
 import 'list_picker_sheet.dart';
 import 'practice_card.dart';
@@ -20,6 +21,7 @@ class PracticeAside extends StatelessWidget {
     required this.onShowAllLists,
     this.mode = PracticeMode.normal,
     this.writing = false,
+    this.recall = false,
   });
 
   final List<WordList> lists;
@@ -30,6 +32,9 @@ class PracticeAside extends StatelessWidget {
 
   /// Handwriting を選んでいるか。各リストの行は、そのリストを練習するときのモードのベストを見せる。
   final bool writing;
+
+  /// 思い出して打つを選んでいるか。印のない（Handwriting にならない）リストの行は、思い出して打つのベスト。
+  final bool recall;
 
   /// 保存した今の練習の記録の id。
   final String? highlightId;
@@ -85,7 +90,7 @@ class PracticeAside extends StatelessWidget {
                   key: ValueKey('aside-${item.id}'),
                   list: item,
                   selected: item.id == list.id,
-                  mode: practiceMode(item, writing: writing),
+                  mode: choiceMode(item, writing: writing, recall: recall),
                   onTap: () => onSelect(item.id),
                 ),
               if (lists.length > 8)
