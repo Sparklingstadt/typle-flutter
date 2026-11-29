@@ -6,6 +6,9 @@ enum Appearance { system, light, dark }
 
 enum AppLanguage { ja, en }
 
+/// Handwriting の書き方。名前がそのまま保存の文字列（`writingMethod`）。
+enum WritingMethod { canvas, system }
+
 /// 設定の保存。キーは Swift 版・Web 版と同じ。
 class SettingsStore {
   final SharedPreferences _prefs;
@@ -16,6 +19,8 @@ class SettingsStore {
   static const _themeKey = 'typle-r:theme';
   static const _liveStatsHiddenKey = 'typle-r:live-stats-hidden';
   static const _welcomeDismissedKey = 'typle-r:welcome-dismissed';
+  static const _writingModeKey = 'writingMode';
+  static const _writingMethodKey = 'writingMethod';
   static const _deviceKey = 'typle-r:device:flutter:local';
 
   /// ないときは null（呼ぶ側が端末の言語にする）。
@@ -49,6 +54,31 @@ class SettingsStore {
 
   Future<void> setLiveStatsVisible(bool visible) =>
       _prefs.setBool(_liveStatsHiddenKey, !visible);
+
+  /// Handwriting を選んでいるか。`"writing"` のときだけ書き、タイピングに戻したら消す（Web 版・Swift 版と同じ）。
+  bool get writing => _prefs.getString(_writingModeKey) == 'writing';
+
+  Future<void> setWriting(bool value) async {
+    if (value) {
+      await _prefs.setString(_writingModeKey, 'writing');
+    } else {
+      await _prefs.remove(_writingModeKey);
+    }
+  }
+
+  /// 知らない値は canvas。
+  WritingMethod get writingMethod {
+    final value = _prefs.getString(_writingMethodKey);
+    for (final m in WritingMethod.values) {
+      if (m.name == value) {
+        return m;
+      }
+    }
+    return WritingMethod.canvas;
+  }
+
+  Future<void> setWritingMethod(WritingMethod value) =>
+      _prefs.setString(_writingMethodKey, value.name);
 
   String? get deviceId => _prefs.getString(_deviceKey);
 

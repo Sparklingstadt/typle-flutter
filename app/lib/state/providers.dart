@@ -8,6 +8,7 @@ import '../storage/workspace_repository.dart';
 import 'settings_notifier.dart';
 import 'workspace_notifier.dart';
 
+export '../storage/settings_store.dart' show WritingMethod;
 export 'settings_notifier.dart';
 export 'workspace_notifier.dart';
 

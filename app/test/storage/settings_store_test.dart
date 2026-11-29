@@ -32,4 +32,34 @@ void main() {
     await s.setDeviceId(null);
     expect(s.deviceId, isNull);
   });
+
+  test('Handwriting の選び: 既定はタイピングと canvas', () async {
+    SharedPreferences.setMockInitialValues({});
+    final s = SettingsStore(await SharedPreferences.getInstance());
+    expect(s.writing, isFalse);
+    expect(s.writingMethod, WritingMethod.canvas);
+  });
+
+  test('writing は "writing" だけを書き、戻したらキーを消す', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final s = SettingsStore(prefs);
+    await s.setWriting(true);
+    expect(prefs.getString('writingMode'), 'writing');
+    expect(SettingsStore(prefs).writing, isTrue);
+    await s.setWriting(false);
+    expect(prefs.containsKey('writingMode'), isFalse);
+    expect(s.writing, isFalse);
+  });
+
+  test('writingMethod は名前を保存し、知らない値は canvas', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final s = SettingsStore(prefs);
+    await s.setWritingMethod(WritingMethod.system);
+    expect(prefs.getString('writingMethod'), 'system');
+    expect(s.writingMethod, WritingMethod.system);
+    await prefs.setString('writingMethod', 'pen');
+    expect(s.writingMethod, WritingMethod.canvas);
+  });
 }
