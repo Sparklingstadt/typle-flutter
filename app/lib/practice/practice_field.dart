@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -51,7 +53,18 @@ class _PracticeFieldState extends State<PracticeField> {
 
   /// 欄を戻して捨てた変換の文字列（捨てた欄の全体と、[_judged] に変換中の部分を足したもの）。
   /// 入力方式がこれをそのまま送り直す・確定してくるときは、新しい語の入力として判定しない。
+  /// 送り直しは戻した直後に来るので、[_discardedWindow] だけ待つ。それ以降は、同じ文字を打ち直した
+  /// ものとして普通に判定する（内容では送り直しと打ち直しを区別できない）。
   Set<String>? _discarded;
+  Timer? _discardedTimer;
+  static const _discardedWindow = Duration(milliseconds: 300);
+
+  void _clearDiscarded() {
+    _discarded = null;
+    _discardedTimer?.cancel();
+    _discardedTimer = null;
+  }
+
   bool _resetting = false;
 
   /// 直前に見た欄の文字列。選択だけが変わったときは判定しない。
@@ -67,6 +80,7 @@ class _PracticeFieldState extends State<PracticeField> {
 
   @override
   void dispose() {
+    _discardedTimer?.cancel();
     _controller.removeListener(_changed);
     _controller.dispose();
     super.dispose();
@@ -95,8 +109,10 @@ class _PracticeFieldState extends State<PracticeField> {
         value.text,
         _judged + value.composing.textInside(value.text),
       };
+      _discardedTimer?.cancel();
+      _discardedTimer = Timer(_discardedWindow, _clearDiscarded);
     } else {
-      _discarded = null;
+      _clearDiscarded();
     }
     _resetting = true;
     _lastText = _judged;
@@ -145,15 +161,19 @@ class _PracticeFieldState extends State<PracticeField> {
       if (discarded.contains(text)) {
         // 捨てた変換の送り直し（変換中のまま待つ）か確定。判定に渡さず、確定なら欄を戻す。
         _lastText = text;
+        if (composing != _wasComposing) {
+          _wasComposing = composing;
+          widget.onComposingChange(composing);
+        }
         if (!composing) {
-          _discarded = null;
+          _clearDiscarded();
           _syncToJudged();
         }
         return;
       }
       // 選択だけの変化（欄が判定済みの入力のまま）では、まだ捨てた変換を待つ。
       if (text != _judged) {
-        _discarded = null;
+        _clearDiscarded();
       }
     }
     if (text == _lastText && composing == _wasComposing) {

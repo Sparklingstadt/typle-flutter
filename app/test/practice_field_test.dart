@@ -296,6 +296,34 @@ void main() {
       await tester.pump();
       expect(commits, ['x']);
     });
+
+    testWidgets('窓のあとに同じ文字を打ち直したら普通に判定する', (tester) async {
+      await setUpReset(tester, 'か');
+      await tester.pump(const Duration(milliseconds: 400));
+      tester.testTextInput.updateEditingValue(
+        const TextEditingValue(
+          text: 'か',
+          selection: TextSelection.collapsed(offset: 1),
+          composing: TextRange(start: 0, end: 1),
+        ),
+      );
+      await tester.pump();
+      tester.testTextInput.updateEditingValue(
+        const TextEditingValue(
+          text: 'か',
+          selection: TextSelection.collapsed(offset: 1),
+        ),
+      );
+      await tester.pump();
+      expect(commits, ['か']);
+    });
+
+    testWidgets('待ちの途中で欄が外されても例外にならない', (tester) async {
+      await setUpReset(tester, 'か');
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(tester.takeException(), isNull);
+    });
   });
 
   testWidgets('wordKey が同じなら変換中の更新で欄を戻さない', (tester) async {
