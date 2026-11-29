@@ -9,6 +9,7 @@ import '../design/typle_colors.dart';
 import '../design/widgets/badge.dart';
 import '../design/widgets/callout.dart';
 import '../design/widgets/page_layout.dart';
+import '../design/widgets/screen_notice.dart';
 import '../design/widgets/status_message.dart';
 import '../design/widgets/toast.dart';
 import '../design/widgets/typle_button.dart';
@@ -366,7 +367,7 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
     if (_notFound) {
       return _Frame(
         children: [
-          _ScreenNotice(
+          ScreenNotice(
             text: l.wordListsPageNotFound,
             link: l.wordListsPageTitle,
             onLink: () => context.go('/edit'),
@@ -378,7 +379,7 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
       // フォローしているパックのリストは編集しない：編集の代わりに案内と、パックへ戻るリンクを出す。
       return _Frame(
         children: [
-          _ScreenNotice(
+          ScreenNotice(
             text: errorText(l, const TypleError('packFollowed')),
             link: l.wordListsPageTitle,
             onLink: () => context.go(
@@ -964,63 +965,6 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
 
 /// パックの欄で「新しいパック」を表す値（パックの id は空にならない）。
 const _newPack = '';
-
-/// 画面の代わりに出す一言と、戻るリンク（Swift 版の `ScreenNotice`）。
-class _ScreenNotice extends StatelessWidget {
-  const _ScreenNotice({
-    required this.text,
-    required this.link,
-    required this.onLink,
-  });
-
-  final String text;
-  final String link;
-  final VoidCallback onLink;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = TypleColors.of(context);
-    return Container(
-      key: const Key('screen-notice'),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: c.card,
-        borderRadius: BorderRadius.circular(TypleRadius.lg),
-        border: Border.all(color: c.border),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: Icon(Icons.error_outline, size: 14, color: c.foreground),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Wrap(
-              spacing: 12,
-              runSpacing: 4,
-              children: [
-                Text(text, style: const TextStyle(fontSize: 14)),
-                InkWell(
-                  key: const Key('screen-notice-link'),
-                  onTap: onLink,
-                  child: Text(
-                    link,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      decoration: TextDecoration.underline,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
 
 /// 画面の枠：[TyplePage] と同じ幅と余白で、上に戻るリンクを置ける。
 class _Frame extends StatelessWidget {

@@ -14,10 +14,12 @@ import '../design/widgets/typle_button.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/error_text.g.dart';
 import '../l10n/format.dart';
+import '../platform/file_open.dart';
 import '../platform/file_share.dart';
 import '../practice/practice_controller.dart';
 import '../records/records_page.dart' show recordsListRequestProvider;
 import '../state/providers.dart';
+import 'pack_file_io.dart';
 import 'pack_rows.dart';
 import 'pack_toolbar.dart';
 
@@ -277,17 +279,51 @@ class _PacksPageState extends ConsumerState<PacksPage> {
 
   /// パックを `<パック名>.typle-pack.json` にして共有する。書き出せないパックなら null。
   void Function(Rect)? _packExport(Library library, PackOverview item) {
-    final String text;
+    final ({String fileName, String text}) export;
     try {
-      text = encodePackFile(library, packId: item.pack.id);
+      export = packFileExport(library, item.pack);
     } on Object {
       return null;
     }
-    return (origin) => _share(
-      wordFilename(item.pack.name, extension: 'typle-pack.json'),
-      text,
-      origin,
-    );
+    return (origin) => _share(export.fileName, export.text, origin);
+  }
+
+  /// パックファイルを選んで、新しいパックとして足す（Swift 版の `PacksView.importFile`）。読めない・大きすぎる・
+  /// 規則に反すれば理由を出し、何も保存しない。足せたら知らせて、その行を指す。
+  Future<void> _importPack() async {
+    if (_saving) {
+      return;
+    }
+    final l = AppLocalizations.of(context);
+    setState(() {
+      _error = null;
+      _saving = true;
+    });
+    try {
+      final file = await pickPackFile(ref.read(fileOpenerProvider));
+      if (file == null) {
+        return;
+      }
+      final pack = await ref.read(workspaceProvider.notifier).importPack(file);
+      if (!mounted) {
+        return;
+      }
+      _notify(l.wordListsPageCreated(pack.name));
+      _show(pack: pack.id);
+    } on TypleError catch (e) {
+      if (mounted) {
+        setState(() => _error = errorText(l, e));
+      }
+    } catch (_) {
+      // ファイルを読めなかった（ディスクや権限の誤りなど）。
+      if (mounted) {
+        setState(() => _error = l.wordListsImportReadFailed);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _saving = false);
+      }
+    }
   }
 
   void _practice(String id) {
@@ -397,7 +433,7 @@ class _PacksPageState extends ConsumerState<PacksPage> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _EmptyPacks(saving: _saving),
+              _EmptyPacks(onImport: _saving ? null : _importPack),
               if (_error case final error?) ...[
                 const SizedBox(height: 12),
                 _ErrorText(error),
@@ -544,11 +580,10 @@ class _PacksPageState extends ConsumerState<PacksPage> {
             key: const Key('packs-followed-count'),
           ),
         ),
-        // ファイルからの取り込み（パックファイル）は計画7の Task 4 でつなぐ。それまでは押せない。
         TypleButton(
           key: const Key('packs-import'),
           variant: TypleButtonVariant.outline,
-          onPressed: null,
+          onPressed: _saving ? null : _importPack,
           child: _Label(
             Icons.file_download_outlined,
             l.wordListsManagerImportFile,
@@ -677,9 +712,10 @@ class _ErrorText extends StatelessWidget {
 
 /// パックがまだないときの案内と、始め方（Swift 版の `emptyLists`）。
 class _EmptyPacks extends StatelessWidget {
-  const _EmptyPacks({required this.saving});
+  const _EmptyPacks({required this.onImport});
 
-  final bool saving;
+  /// ファイルから取り込む。保存しているあいだは null。
+  final VoidCallback? onImport;
 
   @override
   Widget build(BuildContext context) {
@@ -725,11 +761,10 @@ class _EmptyPacks extends StatelessWidget {
                 onPressed: () => context.go('/create'),
                 child: _Label(Icons.add, l.wordListsManagerCreateList),
               ),
-              // パックファイルからの取り込みは計画7の Task 4 でつなぐ。それまでは押せない。
               TypleButton(
                 key: const Key('empty-import'),
                 variant: TypleButtonVariant.outline,
-                onPressed: null,
+                onPressed: onImport,
                 child: _Label(
                   Icons.file_download_outlined,
                   l.wordListsManagerImportFile,

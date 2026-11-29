@@ -83,6 +83,10 @@ class _FakeOpener implements FileOpener {
 
   @override
   Future<({String name, Uint8List bytes})?> pickWordFile() async => file;
+
+  @override
+  Future<PickedFile?> pickFile({required List<String> extensions}) =>
+      throw UnimplementedError();
 }
 
 void main() {

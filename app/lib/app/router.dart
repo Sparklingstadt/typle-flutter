@@ -5,6 +5,7 @@ import 'package:typle_core/typle_core.dart' show PracticeMode;
 import '../devices/devices_page.dart';
 import '../home/home_page.dart';
 import '../lists/list_editor_page.dart';
+import '../lists/pack_editor_page.dart';
 import '../lists/packs_page.dart';
 import '../practice/practice_page.dart';
 import '../records/rankings_page.dart';
@@ -110,10 +111,14 @@ GoRouter createRouter({
               ),
               GoRoute(
                 path: '/packs/edit/:id',
-                builder: (context, state) => const PlaceholderPage(
-                  pageKey: Key('page-pack-editor'),
-                  title: 'pack editor',
-                ),
+                // パックが変われば、別の下書きとして作り直す。
+                builder: (context, state) {
+                  final id = state.pathParameters['id']!;
+                  return PackEditorPage(
+                    key: ValueKey('pack-edit-$id'),
+                    packId: id,
+                  );
+                },
               ),
               GoRoute(
                 path: '/packs/catalog',
@@ -139,10 +144,7 @@ GoRouter createRouter({
             routes: [
               GoRoute(
                 path: '/packs/create',
-                builder: (context, state) => const PlaceholderPage(
-                  pageKey: Key('page-pack-editor'),
-                  title: 'pack editor',
-                ),
+                builder: (context, state) => const PackEditorPage(),
               ),
             ],
           ),

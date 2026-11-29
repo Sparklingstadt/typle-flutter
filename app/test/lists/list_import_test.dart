@@ -26,6 +26,10 @@ class _FakeOpener implements FileOpener {
     }
     return file;
   }
+
+  @override
+  Future<PickedFile?> pickFile({required List<String> extensions}) =>
+      throw UnimplementedError();
 }
 
 ({String name, Uint8List bytes}) _file(String name, String text) =>

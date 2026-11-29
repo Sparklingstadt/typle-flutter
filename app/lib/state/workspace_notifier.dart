@@ -76,25 +76,38 @@ class WorkspaceNotifier extends AsyncNotifier<WorkspaceDocument> {
   Future<void> deleteList(String id) =>
       updateLibrary((library) => deleteListInLibrary(library, id: id));
 
-  /// パックとそのリストを、記録なしで自分のパックにコピーし、保存したパックを返す（名前に（コピー）などが付く。
-  /// Swift 版の `AppModel.copyPack`）。
-  Future<WordPack> copyPack(
-    String id, {
-    required String Function(int) suffix,
-  }) async {
-    final count = state.value?.library.lists
-        .where((l) => l.packId == id)
-        .length;
-    final ids = NewPackIds.random(count ?? 0);
-    final saved = await updateLibrary(
-      (library) => core.copyPack(library, packId: id, ids: ids, suffix: suffix),
-    );
+  /// 新しい id のパックを足す変更を保存し、保存されたパックを返す（名前に（2）（3）…が付くことがある。
+  /// Swift 版の `AppModel.addPack`）。
+  Future<WordPack> _addPack(
+    NewPackIds ids,
+    Library Function(Library, NewPackIds) change,
+  ) async {
+    final saved = await updateLibrary((library) => change(library, ids));
     final pack = saved.packs.where((p) => p.id == ids.pack).firstOrNull;
     if (pack == null) {
       throw const TypleError('packDeleted');
     }
     return pack;
   }
+
+  /// パックとそのリストを、記録なしで自分のパックにコピーし、保存したパックを返す（名前に（コピー）などが付く。
+  /// Swift 版の `AppModel.copyPack`）。
+  Future<WordPack> copyPack(String id, {required String Function(int) suffix}) {
+    final count = state.value?.library.lists
+        .where((l) => l.packId == id)
+        .length;
+    return _addPack(
+      NewPackIds.random(count ?? 0),
+      (library, ids) =>
+          core.copyPack(library, packId: id, ids: ids, suffix: suffix),
+    );
+  }
+
+  /// パックファイルを新しいパックとして足す（Swift 版の `AppModel.importPack`）。規則に反すれば何も保存しない。
+  Future<WordPack> importPack(PackFile file) => _addPack(
+    NewPackIds.random(file.lists.length),
+    (library, ids) => importPackFile(library, file, ids: ids),
+  );
 
   /// パックをリストと記録ごと消す。フォローしているパックは、これでフォローを外す。
   Future<void> deletePack(String id) =>
