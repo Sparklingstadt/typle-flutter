@@ -82,6 +82,14 @@ void main() {
       '{"version":1,"accountId":"a","revision":-1,"lists":[],"devices":[]}',
       '{"version":1,"accountId":"a","revision":0,"lists":"x","devices":[]}',
       '{"version":1,"accountId":"a","revision":0,"lists":[1],"devices":[]}',
+      // 入れ子の読み（リスト・パック・端末・関心）で断られても、同じ savedDataUnreadable にする。
+      '{"version":1,"accountId":"a","revision":0,"lists":[{"id":"l","name":"n","words":"x"}],"devices":[]}',
+      '{"version":1,"accountId":"a","revision":0,"lists":[{"id":"l","name":"n","words":[],"records":[{"x":1}]}],"devices":[]}',
+      '{"version":1,"accountId":"a","revision":0,"lists":[],"packs":[{"id":1}],"devices":[]}',
+      '{"version":1,"accountId":"a","revision":0,"lists":[],"packs":"x","devices":[]}',
+      '{"version":1,"accountId":"a","revision":0,"lists":[],"devices":[{"id":1}]}',
+      '{"version":1,"accountId":"a","revision":0,"lists":[],"devices":[],"interests":[1]}',
+      '{"version":1.5,"accountId":"a","revision":0,"lists":[],"devices":[]}',
     ]) {
       expect(
         () => decodeWorkspaceFile(json, accountId: 'a'),

@@ -187,9 +187,24 @@ String _write(Object value, [String indent = '']) {
   };
 }
 
+/// JSON.stringify と同じ（ES2019 の well-formed）：対になっていないサロゲートは `\udXXX` で書く。
 String _quoted(String value) {
   final out = StringBuffer('"');
-  for (final unit in value.codeUnits) {
+  final units = value.codeUnits;
+  bool isHigh(int u) => u >= 0xD800 && u <= 0xDBFF;
+  bool isLow(int u) => u >= 0xDC00 && u <= 0xDFFF;
+  for (var i = 0; i < units.length; i++) {
+    final unit = units[i];
+    if (isHigh(unit) && i + 1 < units.length && isLow(units[i + 1])) {
+      out
+        ..writeCharCode(unit)
+        ..writeCharCode(units[++i]);
+      continue;
+    }
+    if (isHigh(unit) || isLow(unit)) {
+      out.write('\\u${unit.toRadixString(16)}');
+      continue;
+    }
     switch (unit) {
       case 0x22:
         out.write(r'\"');

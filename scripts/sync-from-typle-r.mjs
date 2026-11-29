@@ -125,5 +125,7 @@ if (!out) {
   for (const dir of ['writing', 'records', 'packs', 'follow', 'pack-file']) copy(path.join(fixtures, dir), `test/fixtures/${dir}`)
   put('test/fixtures/default-interests.json', fs.readFileSync(path.join(fixtures, 'default-interests.json'), 'utf8'))
   const before = path.resolve(ipad ?? path.join(typleR, '../typle-ipad'), 'TypleCore/Tests/TypleCoreTests/Fixtures/migration/before-packs.json')
-  put('test/fixtures/migration/before-packs.json', fs.readFileSync(before, 'utf8'))
+  // typle-ipad がない場所でも、ほかの写しは終えて成功にする（テストの側は skip する）。
+  if (fs.existsSync(before)) put('test/fixtures/migration/before-packs.json', fs.readFileSync(before, 'utf8'))
+  else console.warn(`warning: ${before} がないので、移行の fixture は写さない`)
 }

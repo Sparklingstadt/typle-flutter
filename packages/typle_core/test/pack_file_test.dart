@@ -173,6 +173,30 @@ void main() {
     );
   });
 
+  test('孤立サロゲートは JSON.stringify と同じく \\uXXXX で書き、対のものはそのまま書く', () {
+    var lib = sampleLibrary();
+    lib = Library(
+      packs: lib.packs,
+      lists: [
+        lib.lists[0],
+        lib.lists[1].copyWith(
+          words: [
+            Word(
+              display:
+                  'a${String.fromCharCode(0xD800)}b'
+                  '${String.fromCharCode(0xDFFF)}😀'
+                  '${String.fromCharCode(0xDBFF)}',
+              input: 'go',
+            ),
+          ],
+        ),
+        lib.lists[2],
+      ],
+    );
+    final text = encodePackFile(lib, packId: 'q');
+    expect(text, contains(r'"display": "a\ud800b\udfff😀\udbff"'));
+  });
+
   test('testDecodeKeepsTheKnownFieldsOnlyAndTreatsNullAsLeftOut', () {
     const text =
         '{"format":"typle-pack","version":1,"id":"y","pack":{"name":"P","description":null,"category":"c","tags":["t"],"id":"x"},"lists":[{"name":"L","levels":null,"extra":1,"words":[{"display":"A","input":"a","annotation":"n","more":2}]}]}';
