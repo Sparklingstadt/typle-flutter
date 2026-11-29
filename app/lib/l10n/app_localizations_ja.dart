@@ -2745,9 +2745,6 @@ class AppLocalizationsJa extends AppLocalizations {
       '手書きのモデルをダウンロードできませんでした。ネットワークの接続と空き容量を確認してください。';
 
   @override
-  String get practiceFeedbackBackspace => '1文字戻る';
-
-  @override
   String get practiceResultWords => '単語';
 
   @override

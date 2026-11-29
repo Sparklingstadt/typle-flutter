@@ -2342,7 +2342,6 @@
   "practiceWritingModelFailed": "手書きのモデルを入れられないため、OS の手書き入力を使います。",
   "practiceWritingModelRetry": "もう一度ダウンロード",
   "errorsWritingModelUnavailable": "手書きのモデルをダウンロードできませんでした。ネットワークの接続と空き容量を確認してください。",
-  "practiceFeedbackBackspace": "1文字戻る",
   "practiceResultWords": "単語",
   "practiceResultWordUnit": "{p0, plural, other{語}}",
   "@practiceResultWordUnit": {

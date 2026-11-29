@@ -3245,9 +3245,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn’t download the handwriting model. Check your network connection and free storage.';
 
   @override
-  String get practiceFeedbackBackspace => 'Delete one character';
-
-  @override
   String get practiceResultWords => 'Words';
 
   @override

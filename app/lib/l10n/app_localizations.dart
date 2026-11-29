@@ -4634,12 +4634,6 @@ abstract class AppLocalizations {
   /// **'手書きのモデルをダウンロードできませんでした。ネットワークの接続と空き容量を確認してください。'**
   String get errorsWritingModelUnavailable;
 
-  /// No description provided for @practiceFeedbackBackspace.
-  ///
-  /// In ja, this message translates to:
-  /// **'1文字戻る'**
-  String get practiceFeedbackBackspace;
-
   /// No description provided for @practiceResultWords.
   ///
   /// In ja, this message translates to:
