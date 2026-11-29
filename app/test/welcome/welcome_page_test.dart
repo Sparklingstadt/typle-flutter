@@ -187,6 +187,66 @@ void main() {
       );
     });
 
+    testWidgets('Tab で関心のキーに届き、Space で選び、Return で進める', (tester) async {
+      _reduceMotion(tester);
+      await _open(tester);
+      const chip = Key('interest-language/zh');
+      bool focused() {
+        final inner = find
+            .descendant(
+              of: find.byKey(chip),
+              matching: find.byType(MouseRegion),
+            )
+            .first;
+        return Focus.of(tester.element(inner)).hasFocus;
+      }
+
+      var tabs = 0;
+      while (!focused() && tabs < 8) {
+        await _key(tester, LogicalKeyboardKey.tab);
+        tabs++;
+      }
+      expect(focused(), isTrue);
+      expect(tester.widget<KeyToggle>(find.byKey(chip)).checked, isFalse);
+      await _key(tester, LogicalKeyboardKey.space);
+      expect(tester.widget<KeyToggle>(find.byKey(chip)).checked, isTrue);
+      // 選んだキーにフォーカスがあっても、Return は主ボタン。
+      expect(focused(), isTrue);
+      await _key(tester, LogicalKeyboardKey.enter);
+      expect(find.byKey(const Key('welcome-add')), findsOneWidget);
+      expect(find.byKey(const Key('pack-toggle-$_zhId')), findsOneWidget);
+    });
+
+    testWidgets('関心を変えて戻ると、残るパックのチェックは保ち、新しいパックはチェック済み、外したパックは消える', (
+      tester,
+    ) async {
+      _reduceMotion(tester);
+      const koId = 'pack-korean-basics';
+      const frId = 'pack-french-basics';
+      await _open(tester);
+      for (final id in ['language/zh', 'language/ko', 'language/en']) {
+        await _pickInterest(tester, id);
+      }
+      await _key(tester, LogicalKeyboardKey.enter);
+      bool on(String id) =>
+          tester.widget<KeyToggle>(find.byKey(Key('pack-toggle-$id'))).checked;
+      expect([on(_zhId), on(koId), on(_enId)], [true, true, true]);
+      // 順は zh, ko, en。ko のチェックを外す。
+      await _key(tester, LogicalKeyboardKey.digit2);
+      expect([on(_zhId), on(koId), on(_enId)], [true, false, true]);
+
+      await _key(tester, LogicalKeyboardKey.arrowLeft);
+      await _pickInterest(tester, 'language/en'); // 外す
+      await _pickInterest(tester, 'language/fr'); // 足す
+      await _key(tester, LogicalKeyboardKey.enter);
+
+      expect(find.byKey(const Key('pack-toggle-$_enId')), findsNothing);
+      expect(find.byKey(const Key('pack-card-$_enId')), findsNothing);
+      expect(on(_zhId), isTrue); // 残って、チェックのまま
+      expect(on(koId), isFalse); // 残って、外したまま
+      expect(on(frId), isTrue); // 新しく出て、チェック済み
+    });
+
     testWidgets('ステップ3では Esc は何もしない', (tester) async {
       _reduceMotion(tester);
       await _open(tester);
