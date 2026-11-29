@@ -258,6 +258,8 @@ class _WordsPageState extends ConsumerState<WordsPage> {
     final c = TypleColors.of(context);
     return showModalBottomSheet<void>(
       context: context,
+      // 画面全体（サイドバーの上）に出す。キーボードは中身が避ける。
+      useRootNavigator: true,
       isScrollControlled: true,
       backgroundColor: c.card,
       builder: (sheetContext) => ListPickerSheet(

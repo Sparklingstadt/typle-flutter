@@ -198,6 +198,30 @@ void main() {
       );
     });
 
+    testWidgets('キーボードが出ても、検索欄と候補はその上に出る（375×812）', (tester) async {
+      await pumpLists(
+        tester,
+        library: _own,
+        path: '/practice',
+        width: 375,
+        height: 812,
+      );
+      await _openPicker(tester);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      addTearDown(tester.view.resetViewInsets);
+      await tester.pumpAndSettle();
+      const keyboardTop = 812.0 - 300;
+      final filter = find.byKey(const Key('picker-filter'));
+      await tester.enterText(filter, 'Kot');
+      await tester.pumpAndSettle();
+      expect(tester.getRect(filter).bottom, lessThanOrEqualTo(keyboardTop));
+      expect(
+        tester.getRect(find.byKey(const Key('option-k1'))).top,
+        lessThan(keyboardTop),
+      );
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('375×812 でもはみ出さない', (tester) async {
       await pumpLists(
         tester,

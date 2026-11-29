@@ -219,6 +219,37 @@ void main() {
       expect(find.byKey(const Key('pack-option-p1')), findsOneWidget);
     });
 
+    testWidgets('キーボードが出ても、シートの検索欄と候補はその上に出る（375×812）', (tester) async {
+      await pumpLists(
+        tester,
+        library: _own,
+        path: '/words?list=e1',
+        width: 375,
+        height: 812,
+      );
+      await _tap(tester, find.byKey(const Key('words-switch')));
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      addTearDown(tester.view.resetViewInsets);
+      await tester.pumpAndSettle();
+      const keyboardTop = 812.0 - 300;
+      final filter = find.byKey(const Key('picker-filter'));
+      await tester.enterText(filter, 'zzz');
+      await tester.pumpAndSettle();
+      expect(tester.getRect(filter).bottom, lessThanOrEqualTo(keyboardTop));
+      expect(
+        tester.getRect(find.text('一致するリストがありません。')).bottom,
+        lessThanOrEqualTo(keyboardTop),
+      );
+      await tester.enterText(filter, '');
+      await tester.pumpAndSettle();
+      expect(tester.getRect(filter).bottom, lessThanOrEqualTo(keyboardTop));
+      expect(
+        tester.getRect(find.byKey(const Key('pack-option-p1'))).top,
+        lessThan(keyboardTop),
+      );
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('リストの指定がなければ先頭のリストを出す', (tester) async {
       await pumpLists(tester, library: _own, path: '/words');
       expect(

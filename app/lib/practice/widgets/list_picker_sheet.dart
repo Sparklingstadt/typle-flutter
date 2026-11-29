@@ -875,12 +875,16 @@ class _ListPickerSheetState extends State<ListPickerSheet> {
       ),
     );
     if (widget.bottomSheet) {
-      return SafeArea(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.sizeOf(context).height * 0.9,
+      // 下のシートはキーボードを避けないので、中身をキーボードの上に持ち上げ、高さも残りに収める。
+      final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+      final height = MediaQuery.sizeOf(context).height;
+      return Padding(
+        padding: EdgeInsets.only(bottom: keyboard),
+        child: SafeArea(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: (height - keyboard) * 0.9),
+            child: content,
           ),
-          child: content,
         ),
       );
     }
