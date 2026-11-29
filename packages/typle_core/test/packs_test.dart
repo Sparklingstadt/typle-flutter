@@ -1,5 +1,4 @@
 import 'package:test/test.dart';
-import 'package:typle_core/src/packs.dart' show fit, unique;
 import 'package:typle_core/typle_core.dart';
 
 import 'support/account.dart';
@@ -157,16 +156,40 @@ void main() {
     expect(encodeAccountWorkspace(decoded).containsKey('packs'), isFalse);
   });
 
-  test('testFit', () {
-    expect(fit('${'a' * 199} b', '（2）', limit: 200), '${'a' * 197}（2）');
-    expect(fit('ab😀', '', limit: 3), 'ab');
+  // 名前の重なり除けと長さの切り詰めは libraryToSave を通して確かめる。
+  test('libraryToSave は小文字の重なりを避ける', () {
+    WordList list(String id, String name) => WordList(
+      id: id,
+      name: name,
+      words: const [Word(display: 'x', input: 'x')],
+      createdAt: '2026-02-01',
+    );
+    final saved = libraryToSave(
+      packs: const [],
+      lists: [list('1', 'a'), list('2', 'A'), list('3', 'A')],
+    );
+    expect(saved.packs.map((p) => p.name), ['a', 'A（2）', 'A（3）']);
   });
 
-  test('unique は小文字の重なりを避ける', () {
-    final taken = {'a'};
-    expect(unique(taken, 'A', limit: 200), 'A（2）');
-    expect(unique(taken, 'A', limit: 200), 'A（3）');
-    expect(taken, {'a', 'a（2）', 'a（3）'});
+  test('libraryToSave は長い名前を切って重なりを避け、サロゲートを割らない', () {
+    WordList list(String id, String name) => WordList(
+      id: id,
+      name: name,
+      words: const [Word(display: 'x', input: 'x')],
+      createdAt: '2026-02-01',
+    );
+    final name = '${'a' * 199} b';
+    final saved = libraryToSave(
+      packs: const [],
+      lists: [list('1', name), list('2', name)],
+    );
+    expect(saved.packs.map((p) => p.name), [name, '${'a' * 197}（2）']);
+    final emoji = '${'a' * 196}😀';
+    final more = libraryToSave(
+      packs: const [],
+      lists: [list('1', emoji), list('2', emoji)],
+    );
+    expect(more.packs[1].name, '${'a' * 196}（2）');
   });
 
   test('startingLibrary は公式パックを全部フォローし、最初の保存は単語なしで送る', () {

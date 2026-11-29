@@ -4,6 +4,7 @@ import 'package:collection/collection.dart';
 
 import 'devices.dart';
 import 'models.dart';
+import 'support.dart' show integralOrNull;
 import 'welcome.dart';
 import 'word_lists.dart';
 
@@ -112,15 +113,8 @@ class WorkspaceFile {
   );
 }
 
-int _int(num value) {
-  if (value is int) {
-    return value;
-  }
-  if (value.isFinite && value == value.truncateToDouble()) {
-    return value.toInt();
-  }
-  throw const FormatException('expected an integer');
-}
+int _int(num value) =>
+    integralOrNull(value) ?? (throw const FormatException('expected an integer'));
 
 /// 保存した workspace は、アカウントと同じく 1 MiB までのリストを持てる。
 const maxWorkspaceBytes = 1024 * 1024;

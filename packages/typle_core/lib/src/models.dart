@@ -1,9 +1,9 @@
 import 'package:collection/collection.dart';
 
 import 'packs.dart' show WordPack;
+import 'support.dart' show integralOrNull;
 import 'writing.dart' show WritingMark;
 
-export 'support.dart' show randomId;
 
 const _listEq = ListEquality<Object?>();
 const Object _unset = Object();
@@ -71,8 +71,10 @@ double? _optionalDouble(Map<String, Object?> json, String key) {
 int? _optionalInt(Map<String, Object?> json, String key) {
   final v = json[key];
   if (v == null) return null;
-  if (v is int) return v;
-  if (v is double && v == v.truncateToDouble() && v.isFinite) return v.toInt();
+  if (v is num) {
+    final i = integralOrNull(v);
+    if (i != null) return i;
+  }
   throw _bad('$key has the wrong type');
 }
 

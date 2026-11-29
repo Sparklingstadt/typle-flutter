@@ -363,7 +363,7 @@ List<OfficialPack> officialPacks() => _catalog;
       all.add(
         WordPack.create(
           id: id,
-          name: unique(names, jsTrim(list.name), limit: maxPackName),
+          name: _unique(names, jsTrim(list.name), limit: maxPackName),
           createdAt: list.createdAt,
           category: labels.category,
           tags: labels.tags?.take(maxTags).toList(),
@@ -393,11 +393,11 @@ List<OfficialPack> officialPacks() => _catalog;
 
 /// unique（src/lib/workspaceDocument.ts）：wanted、または小文字がまだないものとして wanted（2）、wanted（3）… の
 /// 最初。
-String unique(Set<String> taken, String wanted, {required int limit}) {
+String _unique(Set<String> taken, String wanted, {required int limit}) {
   var value = wanted;
   var count = 2;
   while (taken.contains(value.toLowerCase())) {
-    value = fit(wanted, '（$count）', limit: limit);
+    value = _fit(wanted, '（$count）', limit: limit);
     count += 1;
   }
   taken.add(value.toLowerCase());
@@ -406,7 +406,7 @@ String unique(Set<String> taken, String wanted, {required int limit}) {
 
 /// fit（src/lib/workspaceDocument.ts）：name に suffix を続け、全体が limit UTF-16 コード単位に収まるよう name を
 /// 切る。切ったあとの終わりの空白は落とし、2 単位の文字は割らない。
-String fit(String name, String suffix, {required int limit}) {
+String _fit(String name, String suffix, {required int limit}) {
   var units = name.codeUnits;
   final keep = limit - suffix.length;
   if (units.length > keep) {

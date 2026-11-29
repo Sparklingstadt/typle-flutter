@@ -1,3 +1,5 @@
+import 'package:collection/collection.dart';
+
 import 'dates.dart';
 import 'models.dart';
 import 'support.dart';
@@ -23,10 +25,6 @@ enum PracticeMode {
     return null;
   }
 }
-
-/// Swift の「`a` が `b` より前」の関数を、安定な並べ替えが読む比較にする。
-int Function(T, T) byLess<T>(bool Function(T a, T b) less) =>
-    (a, b) => less(a, b) ? -1 : (less(b, a) ? 1 : 0);
 
 PracticeMode recordMode(StoredRecord record) {
   final mode = record.mode == null
@@ -465,19 +463,7 @@ class RecordDay {
       other is RecordDay &&
       other.day == day &&
       other.seconds == seconds &&
-      _sameRows(other.rows, rows);
-
-  static bool _sameRows(List<RecordRow> a, List<RecordRow> b) {
-    if (a.length != b.length) {
-      return false;
-    }
-    for (var i = 0; i < a.length; i++) {
-      if (a[i] != b[i]) {
-        return false;
-      }
-    }
-    return true;
-  }
+      const ListEquality<RecordRow>().equals(other.rows, rows);
 
   @override
   int get hashCode => Object.hash(day, seconds, Object.hashAll(rows));

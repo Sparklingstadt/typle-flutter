@@ -84,3 +84,18 @@ String randomId() {
   return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-${hex.substring(12, 16)}-'
       '${hex.substring(16, 20)}-${hex.substring(20)}';
 }
+
+/// Swift の「`a` が `b` より前」の関数を、安定な並べ替えが読む比較にする。
+int Function(T, T) byLess<T>(bool Function(T a, T b) less) =>
+    (a, b) => less(a, b) ? -1 : (less(b, a) ? 1 : 0);
+
+/// 整数として読める数（`int`、または有限で小数部のない `double`）を `int` にする。読めなければ null。
+int? integralOrNull(num value) {
+  if (value is int) {
+    return value;
+  }
+  if (value.isFinite && value == value.truncateToDouble()) {
+    return value.toInt();
+  }
+  return null;
+}
