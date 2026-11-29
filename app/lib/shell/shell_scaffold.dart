@@ -89,7 +89,7 @@ class _ShellScaffoldState extends ConsumerState<ShellScaffold> {
                 showsMenu: !wide,
                 showsStorage: constraints.maxWidth >= _compactWidth,
                 onMenu: () => _scaffoldKey.currentState?.openDrawer(),
-                onBrand: () => _select(NavDestination.practice),
+                onBrand: () => _select(NavDestination.home),
               ),
               Expanded(
                 child: SafeArea(
@@ -142,7 +142,7 @@ class _ShellScaffoldState extends ConsumerState<ShellScaffold> {
                 children: [
                   Brand(
                     onTap: () {
-                      _select(NavDestination.practice);
+                      _select(NavDestination.home);
                       _scaffoldKey.currentState?.closeDrawer();
                     },
                   ),

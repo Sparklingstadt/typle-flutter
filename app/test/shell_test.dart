@@ -164,7 +164,57 @@ void main() {
     expect(location, '/home');
   });
 
+  testWidgets('ブランドを押すとホームへ（広い幅）', (tester) async {
+    await pumpApp(tester, width: 1400);
+    router.go('/records');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('brand')));
+    await tester.pumpAndSettle();
+    expect(location, '/home');
+  });
+
+  testWidgets('ブランドを押すとホームへ（ドロワー）', (tester) async {
+    await pumpApp(tester, width: 375);
+    router.go('/records');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('menu-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('brand')).last);
+    await tester.pumpAndSettle();
+    expect(location, '/home');
+  });
+
   group('ツアーへの道筋', () {
+    testWidgets('閉じたあとは /home へ直接行っても移されない', (tester) async {
+      await pumpApp(tester, width: 1400, revision: 0);
+      await container.read(settingsProvider.notifier).dismissWelcome();
+      await tester.pumpAndSettle();
+      router.go('/lists');
+      await tester.pumpAndSettle();
+      router.go('/home');
+      await tester.pumpAndSettle();
+      expect(location, '/home');
+    });
+
+    testWidgets('/home にいるあいだに印が true になると /welcome へ移る', (tester) async {
+      final flag = ValueNotifier(false);
+      addTearDown(flag.dispose);
+      await pumpApp(tester, width: 1400);
+      final r = createRouter(shouldWelcome: flag);
+      addTearDown(r.dispose);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: TypleApp(router: r),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(r.routerDelegate.currentConfiguration.uri.path, '/home');
+      flag.value = true;
+      await tester.pumpAndSettle();
+      expect(r.routerDelegate.currentConfiguration.uri.path, '/welcome');
+    });
+
     testWidgets('保存したことがなくツアーを閉じていなければ、起動時は /welcome', (tester) async {
       await pumpApp(tester, width: 1400, revision: 0);
       expect(location, '/welcome');
