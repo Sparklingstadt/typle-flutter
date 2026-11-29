@@ -5,6 +5,7 @@ import 'package:typle_core/typle_core.dart';
 
 import '../design/typle_colors.dart';
 import '../design/widgets/badge.dart';
+import '../design/widgets/confirm.dart';
 import '../design/widgets/page_layout.dart';
 import '../design/widgets/status_message.dart';
 import '../design/widgets/typle_button.dart';
@@ -73,30 +74,15 @@ class _ListsPageState extends ConsumerState<ListsPage> {
 
   Future<void> _delete(WordList list) async {
     final l = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l.wordListsDeleteTitle(list.name)),
-        content: Text(
-          list.records.isEmpty
-              ? l.wordListsDeleteListOnly
-              : l.wordListsDeleteWithRecords,
-        ),
-        actions: [
-          TypleButton(
-            variant: TypleButtonVariant.outline,
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l.commonFormCancel),
-          ),
-          TypleButton(
-            variant: TypleButtonVariant.destructive,
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l.commonDeleteConfirm),
-          ),
-        ],
-      ),
+    final confirmed = await confirmDestructive(
+      context,
+      title: l.wordListsDeleteTitle(list.name),
+      message: list.records.isEmpty
+          ? l.wordListsDeleteListOnly
+          : l.wordListsDeleteWithRecords,
+      confirmLabel: l.commonDeleteConfirm,
     );
-    if (confirmed != true || !mounted) {
+    if (!confirmed || !mounted) {
       return;
     }
     await _run(() async {

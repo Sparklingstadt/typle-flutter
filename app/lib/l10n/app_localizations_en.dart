@@ -96,7 +96,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String dashboardWeekTimes(int p0) {
-    return '$p0 runs';
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 runs',
+      one: '1 run',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -172,7 +178,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String dashboardNextWords(int p0) {
-    return '$p0 words';
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 words',
+      one: '1 word',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -188,7 +200,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String dashboardNextStale(int p0) {
-    return 'Not practiced for $p0 days';
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 days',
+      one: '1 day',
+    );
+    return 'Not practiced for $_temp0';
   }
 
   @override
@@ -208,7 +226,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String dashboardTrendsSummary(int p0, String p1) {
-    return '$p0 runs · Last practiced $p1';
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 runs',
+      one: '1 run',
+    );
+    return '$_temp0 · Last practiced $p1';
   }
 
   @override
@@ -260,7 +284,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String devicesUsage(int p0, String p1) {
-    return 'Practised $p0 times · last $p1';
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 times',
+      one: '1 time',
+    );
+    return 'Practised $_temp0 · last $p1';
   }
 
   @override
@@ -271,7 +301,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String devicesCount(int p0) {
-    return '$p0 devices';
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 devices',
+      one: '1 device',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -321,7 +357,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String devicesDeleteRecords(int p0) {
-    return 'The $p0 records practised on this device will not be deleted and will keep the device name used at the time.';
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 records',
+      one: '1 record',
+    );
+    return 'The $_temp0 practised on this device will not be deleted and will keep the device name used at the time.';
   }
 
   @override
@@ -570,7 +612,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String practiceHeaderWordCount(int p0) {
-    return '$p0 words';
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 words',
+      one: '1 word',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -695,7 +743,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String practiceResultMistakes(int p0) {
-    return '$p0 mistakes';
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 mistakes',
+      one: '1 mistake',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -706,7 +760,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String practiceResultCorrect(int p0) {
-    return '$p0 characters';
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 characters',
+      one: '1 character',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -779,12 +839,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String practiceOptionsWithBest(int p0, String p1) {
-    return '$p0 words · best $p1 s';
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 words',
+      one: '1 word',
+    );
+    return '$_temp0 · best $p1 s';
   }
 
   @override
   String practiceOptionsNoRecord(int p0) {
-    return '$p0 words · no records';
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 words',
+      one: '1 word',
+    );
+    return '$_temp0 · no records';
   }
 
   @override
@@ -834,7 +906,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String rankingsListWords(int p0) {
-    return '$p0 words';
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 words',
+      one: '1 word',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -847,7 +925,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String rankingsListRuns(int p0) {
-    return '$p0 runs';
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 runs',
+      one: '1 run',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -869,12 +953,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String rankingsDetailWords(int p0) {
-    return '$p0 words';
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 words',
+      one: '1 word',
+    );
+    return '$_temp0';
   }
 
   @override
   String rankingsDetailRecords(int p0) {
-    return '$p0 records';
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 records',
+      one: '1 record',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -921,7 +1017,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String rankingsDetailStatsRecent(int p0) {
-    return 'Last $p0 runs';
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 runs',
+      one: '1 run',
+    );
+    return 'Last $_temp0';
   }
 
   @override
@@ -940,7 +1042,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String rankingsDetailTrendRecent(int p0) {
-    return 'last $p0 runs';
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 runs',
+      one: '1 run',
+    );
+    return 'last $_temp0';
   }
 
   @override
@@ -1004,7 +1112,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String recordsFilterCount(int p0) {
-    return '$p0 records';
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 records',
+      one: '1 record',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1060,7 +1174,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String recordsRowWords(int p0) {
-    return '$p0 words';
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 words',
+      one: '1 word',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1182,7 +1302,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String wordListsManagerCount(int p0) {
-    return '$p0 lists';
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 lists',
+      one: '1 list',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1238,7 +1364,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String wordListsRowWordCount(int p0) {
-    return '$p0 words';
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 words',
+      one: '1 word',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1396,7 +1528,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String wordListsEditorErrorCount(int p0) {
-    return 'There are $p0 errors';
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: 'There are $p0 errors',
+      one: 'There is 1 error',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1407,7 +1545,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String wordListsEditorWordTotal(int p0) {
-    return '· $p0 words';
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 words',
+      one: '1 word',
+    );
+    return '· $_temp0';
   }
 
   @override
@@ -1439,12 +1583,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String wordListsImportAdd(int p0) {
-    return 'Add $p0 words';
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 words',
+      one: '1 word',
+    );
+    return 'Add $_temp0';
   }
 
   @override
   String wordListsImportReplaceWith(int p0) {
-    return 'Replace with $p0 words';
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 words',
+      one: '1 word',
+    );
+    return 'Replace with $_temp0';
   }
 
   @override
@@ -1703,7 +1859,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String practiceResultWritingMistakes(int p0) {
-    return '$p0 mistakes';
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 mistakes',
+      one: '1 mistake',
+    );
+    return '$_temp0';
   }
 
   @override

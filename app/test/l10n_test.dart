@@ -100,6 +100,23 @@ void main() {
     );
   });
 
+  test('英語の数の文言は 1 のとき単数になる', () {
+    final e = lookupAppLocalizations(const Locale('en'));
+    expect(e.practiceHeaderWordCount(1), '1 word');
+    expect(e.practiceHeaderWordCount(2), '2 words');
+    expect(e.practiceHeaderWordCount(0), '0 words');
+    expect(e.devicesUsage(1, 'x'), startsWith('Practised 1 time · '));
+    expect(e.devicesUsage(3, 'x'), startsWith('Practised 3 times · '));
+    expect(e.dashboardWeekTimes(1), '1 run');
+    expect(e.devicesCount(1), '1 device');
+    expect(e.recordsFilterCount(1), '1 record');
+    expect(e.practiceResultMistakes(1), '1 mistake');
+    expect(e.practiceResultCorrect(1), '1 character');
+    // 日本語はそのまま。
+    final j = lookupAppLocalizations(const Locale('ja'));
+    expect(j.practiceHeaderWordCount(1), '1語');
+  });
+
   test('知らないキーでも例外にならず、キーを返す', () {
     final l = lookupAppLocalizations(const Locale('ja'));
     expect(errorText(l, const TypleError('noSuchKey')), 'noSuchKey');

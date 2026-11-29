@@ -47,6 +47,24 @@ class _WordRowState extends State<WordRow> {
   /// 打っている途中の欄を書き戻さない（入力欄の中身が正。親が別の理由で変えたときだけ取り込む）。
   Word? _pending;
 
+  final _focusNodes = [FocusNode(), FocusNode(), FocusNode()];
+
+  @override
+  void initState() {
+    super.initState();
+    for (final node in _focusNodes) {
+      node.addListener(_focusChanged);
+    }
+  }
+
+  /// 3 つの欄のどれにもフォーカスがなくなったら、「待ち」を捨てる。
+  /// 親が追いつかないまま打ち終えた行でも、そのあとの外からの変更を欄に出せるようにする。
+  void _focusChanged() {
+    if (_focusNodes.every((node) => !node.hasFocus)) {
+      _pending = null;
+    }
+  }
+
   @override
   void didUpdateWidget(WordRow old) {
     super.didUpdateWidget(old);
@@ -82,6 +100,10 @@ class _WordRowState extends State<WordRow> {
 
   @override
   void dispose() {
+    for (final node in _focusNodes) {
+      node.removeListener(_focusChanged);
+      node.dispose();
+    }
     _display.dispose();
     _input.dispose();
     _annotation.dispose();
@@ -108,7 +130,8 @@ class _WordRowState extends State<WordRow> {
     String name,
     TextEditingController controller,
     String hint,
-    String label, {
+    String label,
+    FocusNode focusNode, {
     required bool invalid,
   }) {
     final c = TypleColors.of(context);
@@ -121,6 +144,7 @@ class _WordRowState extends State<WordRow> {
       child: TextField(
         key: Key('$name-${widget.index}'),
         controller: controller,
+        focusNode: focusNode,
         readOnly: widget.readOnly,
         onChanged: (_) => _emit(),
         textInputAction: TextInputAction.next,
@@ -158,6 +182,7 @@ class _WordRowState extends State<WordRow> {
       _display,
       l.wordListsEditorDisplayPlaceholder,
       l.wordListsEditorDisplayLabel(i + 1),
+      _focusNodes[0],
       invalid: error != null && displayBlank,
     );
     // 入力する文字が空欄のときは、表示する単語が薄く出る（同じ意味になる）。
@@ -166,6 +191,7 @@ class _WordRowState extends State<WordRow> {
       _input,
       widget.word.display,
       l.wordListsEditorInputLabel(i + 1),
+      _focusNodes[1],
       invalid: error != null && widget.word.input.isNotEmpty,
     );
     final annotationCell = _cell(
@@ -173,6 +199,7 @@ class _WordRowState extends State<WordRow> {
       _annotation,
       l.wordListsEditorAnnotationPlaceholder,
       l.wordListsEditorAnnotationLabel(i + 1),
+      _focusNodes[2],
       invalid: false,
     );
 

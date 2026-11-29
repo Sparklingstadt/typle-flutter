@@ -589,6 +589,40 @@ void main() {
     expect(_text(tester, _display(0)), 'zzz');
   });
 
+  testWidgets('欄からフォーカスが外れたら「待ち」を捨て、そのあとの外からの変更が出る', (tester) async {
+    Future<void> show(Word word) => tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('ja'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: ReorderableListView(
+            onReorderItem: (_, _) {},
+            children: [
+              WordRow(
+                key: const ValueKey('r'),
+                index: 0,
+                count: 1,
+                word: word,
+                onChanged: (_) {},
+                onMove: (_, _) {},
+                onRemove: (_) {},
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await show(const Word(display: '', input: ''));
+    await tester.tap(_display(0));
+    await tester.enterText(_display(0), 'ab');
+    // 親は追いつかないまま、行の欄からフォーカスが外れる。
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pump();
+    await show(const Word(display: 'zzz', input: 'y'));
+    expect(_text(tester, _display(0)), 'zzz');
+  });
+
   testWidgets('幅 375 でもはみ出さない', (tester) async {
     await pumpLists(
       tester,

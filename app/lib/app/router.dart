@@ -11,9 +11,9 @@ import '../settings/general_page.dart';
 import '../shell/shell_scaffold.dart';
 
 /// 画面の道筋。枝の並びは [ShellScaffold] と `nav_list.dart` の `NavDestination.branch` に合わせる。
-GoRouter createRouter() {
+GoRouter createRouter({String initialLocation = '/practice'}) {
   return GoRouter(
-    initialLocation: '/practice',
+    initialLocation: initialLocation,
     routes: [
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => ShellScaffold(shell: shell),
