@@ -75,6 +75,18 @@ class _PracticePageState extends ConsumerState<PracticePage> {
     return lists.isEmpty ? null : lists.first;
   }
 
+  /// 他の画面からの練習の依頼を受ける。同じリストなら確認なしで最初から、別のリストなら練習中は確認を挟む。
+  void _handleRequest(String id) {
+    ref.read(practiceRequestProvider.notifier).clear();
+    final lists = ref.read(workspaceProvider).value?.lists ?? const [];
+    final state = ref.read(practiceProvider);
+    if (state.running && _current(lists)?.id == id) {
+      ref.read(practiceProvider.notifier).select(id);
+      return;
+    }
+    _requestSwitch(lists, id);
+  }
+
   double _now() => DateTime.now().millisecondsSinceEpoch.toDouble();
 
   Future<void> _requestSwitch(List<WordList> lists, String id) async {
@@ -157,6 +169,11 @@ class _PracticePageState extends ConsumerState<PracticePage> {
     final c = TypleColors.of(context);
     ref.listen(practiceProvider.select((s) => s.restartCount), (_, _) {
       _requestFocus();
+    });
+    ref.listen(practiceRequestProvider, (_, id) {
+      if (id != null) {
+        _handleRequest(id);
+      }
     });
     final lists = ref.watch(workspaceProvider).value?.lists ?? const [];
     final state = ref.watch(practiceProvider);

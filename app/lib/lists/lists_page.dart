@@ -38,7 +38,7 @@ class _ListsPageState extends ConsumerState<ListsPage> {
   };
 
   void _practice(String id) {
-    ref.read(practiceProvider.notifier).select(id);
+    ref.read(practiceRequestProvider.notifier).request(id);
     context.go('/practice');
   }
 

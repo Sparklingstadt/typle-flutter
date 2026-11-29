@@ -132,8 +132,8 @@ class RankingDetail extends ConsumerWidget {
                     key: const Key('rankings-practice'),
                     onPressed: () {
                       ref
-                          .read(practiceProvider.notifier)
-                          .select(ranking.list.id);
+                          .read(practiceRequestProvider.notifier)
+                          .request(ranking.list.id);
                       context.go('/practice');
                     },
                     child: Row(

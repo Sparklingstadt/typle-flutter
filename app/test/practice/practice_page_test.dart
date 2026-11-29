@@ -249,6 +249,72 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('一覧の「練習する」でも、練習中なら確認が出て、続けるなら練習は残る', (tester) async {
+    await pumpPractice(tester, width: 1400);
+    await typeWord(tester, 'one');
+    router.go('/lists');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('practice-b')));
+    await tester.pumpAndSettle();
+    expect(router.routerDelegate.currentConfiguration.uri.path, '/practice');
+    expect(find.text('練習を中断しますか？'), findsOneWidget);
+    expect(container.read(practiceRequestProvider), isNull);
+
+    await tester.tap(find.byKey(const Key('switch-continue')));
+    await tester.pumpAndSettle();
+    var s = container.read(practiceProvider);
+    expect(s.listId, 'a');
+    expect(s.session.index, 1);
+
+    router.go('/lists');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('practice-b')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('switch-confirm')));
+    await tester.pumpAndSettle();
+    s = container.read(practiceProvider);
+    expect(s.listId, 'b');
+    expect(s.session.startedAt, isNull);
+    await unmount(tester);
+  });
+
+  testWidgets('一覧から同じリストの「練習する」は、確認なしで最初からやり直す', (tester) async {
+    await pumpPractice(tester, width: 1400);
+    await typeWord(tester, 'one');
+    router.go('/lists');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('practice-a')));
+    await tester.pumpAndSettle();
+    expect(find.text('練習を中断しますか？'), findsNothing);
+    expect(container.read(practiceProvider).session.startedAt, isNull);
+    expect(container.read(practiceProvider).listId, 'a');
+    await unmount(tester);
+  });
+
+  testWidgets('ランキングの詳細の「練習する」でも、練習中なら確認が出る', (tester) async {
+    await pumpPractice(tester, width: 1400);
+    await typeWord(tester, 'one');
+    router.go('/rankings?list=b');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('rankings-practice')));
+    await tester.pumpAndSettle();
+    expect(router.routerDelegate.currentConfiguration.uri.path, '/practice');
+    expect(find.text('練習を中断しますか？'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('switch-continue')));
+    await tester.pumpAndSettle();
+    expect(container.read(practiceProvider).listId, 'a');
+    expect(container.read(practiceProvider).session.index, 1);
+
+    router.go('/rankings?list=b');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('rankings-practice')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('switch-confirm')));
+    await tester.pumpAndSettle();
+    expect(container.read(practiceProvider).listId, 'b');
+    await unmount(tester);
+  });
+
   testWidgets('リストがなければ作成へ案内する', (tester) async {
     await pumpPractice(tester, width: 1400, lists: const []);
     expect(find.byKey(const Key('page-practice')), findsOneWidget);

@@ -64,6 +64,21 @@ final practiceProvider = NotifierProvider<PracticeController, PracticeState>(
   PracticeController.new,
 );
 
+/// 他の画面（一覧・ランキング）から「このリストを練習する」と頼む箱（Swift 版の `AppModel.practice(listId:)`）。
+/// 練習の画面が受け取って、練習中なら確認を挟んでから切り替え、受け取ったら空に戻す。
+final practiceRequestProvider = NotifierProvider<PracticeRequest, String?>(
+  PracticeRequest.new,
+);
+
+class PracticeRequest extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void request(String listId) => state = listId;
+
+  void clear() => state = null;
+}
+
 class PracticeController extends Notifier<PracticeState> {
   @override
   PracticeState build() => const PracticeState();
