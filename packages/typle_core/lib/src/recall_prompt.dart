@@ -1,3 +1,4 @@
+import 'hangul.dart';
 import 'latin_bases.dart' show combiningMarkRanges;
 import 'models.dart';
 import 'nfc_pairs.dart';
@@ -45,6 +46,17 @@ final Map<int, (int, int)> _decomposition = () {
 
 /// Dart には正規化がないので、NFD の代わりに [nfcPairs]・[nfcSingletons] から分解して、結合記号を除く。
 void _strip(int v, List<int> out) {
+  final index = v - hangulSBase;
+  if (index >= 0 && index < hangulSCount) {
+    // ハングルの音節は L・V（・T）の字母に分ける（NFD と同じ）。
+    out.add(hangulLBase + index ~/ (hangulVCount * hangulTCount));
+    out.add(
+      hangulVBase + (index % (hangulVCount * hangulTCount)) ~/ hangulTCount,
+    );
+    final t = index % hangulTCount;
+    if (t != 0) out.add(hangulTBase + t);
+    return;
+  }
   final single = nfcSingletons[v];
   if (single != null) {
     for (final s in single) {

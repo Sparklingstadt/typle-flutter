@@ -91,4 +91,22 @@ void main() {
       'go',
     );
   });
+
+  // Swift の NFD はハングルの音節を字母に分ける。
+  test('ハングルの音節も字母に分けて探し、元の音節ごと置き換える', () {
+    expect(
+      recallPrompt(const Word(display: '물', input: '물', annotation: '물：水')),
+      '＿＿：水',
+    );
+    expect(
+      recallPrompt(
+        const Word(display: 'x', input: '밥', annotation: '밥 / rice'),
+      ),
+      'rice',
+    );
+    expect(
+      recallPrompt(const Word(display: 'x', input: '사가', annotation: '사각형')),
+      '＿＿형',
+    );
+  });
 }

@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 
 import 'models.dart';
+import 'hangul.dart';
 import 'nfc_pairs.dart';
 import 'records.dart' show PracticeMode;
 import 'support.dart';
@@ -90,8 +91,9 @@ bool _isWhitespace(int c) =>
 /// 移していないもの：U+3200 以降の基底文字と U+0300–036F・かなの濁点以外の結合文字の合成（インド系文字など）、
 /// 結合文字の正準順序への並べ替え（連鎖の表で足りる範囲を超えて結合クラスの違う記号を重ねた並び）。
 List<int> _compose(Iterable<int> input) {
-  const sBase = 0xAC00, lBase = 0x1100, vBase = 0x1161, tBase = 0x11A7;
-  const lCount = 19, vCount = 21, tCount = 28;
+  const sBase = hangulSBase, lBase = hangulLBase, vBase = hangulVBase;
+  const tBase = hangulTBase;
+  const lCount = hangulLCount, vCount = hangulVCount, tCount = hangulTCount;
   final out = <int>[];
   for (final c in input.expand((c) => nfcSingletons[c] ?? [c])) {
     if (out.isNotEmpty) {
