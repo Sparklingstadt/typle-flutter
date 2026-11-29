@@ -5,6 +5,35 @@ import '../state/providers.dart';
 
 enum SaveState { idle, saving, saved, failed }
 
+/// 手書きの判定のあとに見せる、読み取れた文字（Swift 版の `WritingFeedback`）。
+sealed class WritingFeedback {
+  const WritingFeedback();
+}
+
+/// 読み取れたが合わなかった文字。
+class WritingRead extends WritingFeedback {
+  final String text;
+
+  const WritingRead(this.text);
+
+  @override
+  bool operator ==(Object other) => other is WritingRead && other.text == text;
+
+  @override
+  int get hashCode => Object.hash(WritingRead, text);
+}
+
+/// 何も読み取れなかった。
+class WritingUnreadable extends WritingFeedback {
+  const WritingUnreadable();
+
+  @override
+  bool operator ==(Object other) => other is WritingUnreadable;
+
+  @override
+  int get hashCode => (WritingUnreadable).hashCode;
+}
+
 /// 練習 1 回分の状態（Swift 版の `PracticeModel`）。
 class PracticeState {
   /// 練習しているリスト。null なら先頭のリスト（画面が決める）。
@@ -26,6 +55,15 @@ class PracticeState {
   /// やり直した回数。単語を区別する鍵に使う。
   final int restartCount;
 
+  /// 練習のしかた。手書きのときだけ `writing`。
+  final PracticeMode mode;
+
+  /// 手書きで読み取る言語。
+  final WritingLanguage language;
+
+  /// 最後の判定で読み取れた文字。次の語に進む・やり直す・飛ばすと消える。
+  final WritingFeedback? writingFeedback;
+
   const PracticeState({
     this.listId,
     this.session = const TypingSession(),
@@ -36,6 +74,9 @@ class PracticeState {
     this.wordCount,
     this.composing = false,
     this.restartCount = 0,
+    this.mode = PracticeMode.normal,
+    this.language = WritingLanguage.en,
+    this.writingFeedback,
   });
 
   bool get started => session.startedAt != null;
@@ -52,6 +93,9 @@ class PracticeState {
     TypleError? saveError,
     bool clearSaveError = false,
     bool? composing,
+    int? wordCount,
+    WritingFeedback? writingFeedback,
+    bool clearWritingFeedback = false,
   }) => PracticeState(
     listId: listId ?? this.listId,
     session: session ?? this.session,
@@ -59,9 +103,14 @@ class PracticeState {
     record: record ?? this.record,
     saveState: saveState ?? this.saveState,
     saveError: clearSaveError ? null : (saveError ?? this.saveError),
-    wordCount: wordCount,
+    wordCount: wordCount ?? this.wordCount,
     composing: composing ?? this.composing,
     restartCount: restartCount,
+    mode: mode,
+    language: language,
+    writingFeedback: clearWritingFeedback
+        ? null
+        : (writingFeedback ?? this.writingFeedback),
   );
 }
 
@@ -89,13 +138,29 @@ class PracticeController extends Notifier<PracticeState> {
   PracticeState build() => const PracticeState();
 
   /// 練習するリストを選んで、最初からやり直す。
-  void select(String? listId) => _reset(listId: listId);
+  void select(
+    String? listId, {
+    PracticeMode mode = PracticeMode.normal,
+    WritingLanguage? language,
+  }) => _reset(listId: listId, mode: mode, language: language);
 
   /// 同じリストで最初からやり直す。
-  void restart() => _reset(listId: state.listId);
+  void restart({
+    PracticeMode mode = PracticeMode.normal,
+    WritingLanguage? language,
+  }) => _reset(listId: state.listId, mode: mode, language: language);
 
-  void _reset({required String? listId}) {
-    state = PracticeState(listId: listId, restartCount: state.restartCount + 1);
+  void _reset({
+    required String? listId,
+    required PracticeMode mode,
+    required WritingLanguage? language,
+  }) {
+    state = PracticeState(
+      listId: listId,
+      restartCount: state.restartCount + 1,
+      mode: mode,
+      language: language ?? state.language,
+    );
   }
 
   void setComposing(bool value) {
@@ -110,33 +175,123 @@ class PracticeController extends Notifier<PracticeState> {
       return state.session.input;
     }
     final next = typeInput(state.session, list.words, value, now);
+    _apply(next, list);
+    return next.input;
+  }
+
+  // 手書き（Swift 版の `PracticeModel` の Handwriting）。
+
+  bool get _writingActive =>
+      state.mode == PracticeMode.writing &&
+      state.record == null &&
+      !state.finished;
+
+  /// 最初のストロークで時計を動かす。
+  void beginWriting({required double now}) {
+    if (!_writingActive) {
+      return;
+    }
+    _applyWriting(startWriting(state.session, now: now));
+  }
+
+  /// 書いたものを判定する。黙った読み取り（explicit: false）は、合ったときだけ次へ進む。
+  void judgeWritten(
+    List<String> candidates, {
+    required WordList list,
+    required bool explicit,
+    required double now,
+  }) {
+    if (!_writingActive) {
+      return;
+    }
+    final index = state.session.index;
+    final next = judgeWriting(
+      state.session,
+      words: list.words,
+      candidates: candidates,
+      now: now,
+      language: state.language,
+      options: const TypingOptions(),
+      explicit: explicit,
+    );
+    WritingFeedback? feedback;
+    var clear = false;
+    if (next.index != index || next.finishedAt != null) {
+      clear = true;
+    } else if (explicit) {
+      feedback = const WritingUnreadable();
+      for (final c in candidates) {
+        if (normalizeWriting(c, language: state.language).isNotEmpty) {
+          feedback = WritingRead(c);
+          break;
+        }
+      }
+    }
+    _apply(next, list, feedback: feedback, clearFeedback: clear);
+  }
+
+  /// 今の語を飛ばす（ミスに数える）。
+  void skip({required WordList list, required double now}) {
+    if (!_writingActive) {
+      return;
+    }
+    _apply(
+      skipWord(state.session, words: list.words, now: now),
+      list,
+      clearFeedback: true,
+    );
+  }
+
+  /// アプリが背景に行ったとき・欄の焦点が外れたときに時計を止める。
+  void pause({required double now}) {
+    if (state.mode != PracticeMode.writing) {
+      return;
+    }
+    _applyWriting(pauseSession(state.session, now));
+  }
+
+  void _applyWriting(TypingSession next) {
+    final starting = state.session.startedAt == null && next.startedAt != null;
+    state = state.copyWith(
+      session: next,
+      device: starting ? ref.read(chosenDeviceProvider) : state.device,
+    );
+  }
+
+  /// 判定した session を状態に入れ、終わっていれば記録を作って保存する（打つ・書くで共通）。
+  void _apply(
+    TypingSession next,
+    WordList list, {
+    WritingFeedback? feedback,
+    bool clearFeedback = false,
+  }) {
     final starting = state.session.startedAt == null && next.startedAt != null;
     final device = starting ? ref.read(chosenDeviceProvider) : state.device;
-    state = PracticeState(
+    state = state.copyWith(
       listId: list.id,
       session: next,
       device: device,
-      saveState: state.saveState,
       wordCount: list.words.length,
-      composing: state.composing,
-      restartCount: state.restartCount,
+      writingFeedback: feedback,
+      clearWritingFeedback: clearFeedback,
     );
-    if (next.finishedAt != null) {
-      StoredRecord record;
-      try {
-        record = makeRecord(
-          next,
-          wordCount: list.words.length,
-          id: randomId(),
-          device: device,
-        );
-      } on TypleError {
-        return next.input;
-      }
-      state = state.copyWith(record: record);
-      _save(record, list.id);
+    if (next.finishedAt == null) {
+      return;
     }
-    return next.input;
+    StoredRecord record;
+    try {
+      record = makeRecord(
+        next,
+        wordCount: list.words.length,
+        id: randomId(),
+        device: device,
+        mode: state.mode,
+      );
+    } on TypleError {
+      return;
+    }
+    state = state.copyWith(record: record);
+    _save(record, list.id);
   }
 
   Future<void> retrySave() {
