@@ -99,7 +99,9 @@ void main() {
     expect(commits, ['蚊']);
   });
 
-  testWidgets('Esc で onEscape、Return で onReturn', (tester) async {
+  testWidgets('Esc は onEscape、Return は IME の done の1つの経路だけで onReturn', (
+    tester,
+  ) async {
     var escapes = 0;
     var returns = 0;
     await tester.pumpWidget(
@@ -107,8 +109,12 @@ void main() {
     );
     await tester.showKeyboard(find.byType(TextField));
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     expect(escapes, 1);
+    // Focus は Enter を扱わない。onReturn は onSubmitted だけから呼ばれる。
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    expect(returns, 0);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
     expect(returns, 1);
   });
 
@@ -144,6 +150,128 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pump();
     expect(returns, 1);
+  });
+
+  testWidgets('変換中の done は onReturn を呼ばない', (tester) async {
+    var returns = 0;
+    await tester.pumpWidget(host(onReturn: () => returns++));
+    await tester.showKeyboard(find.byType(TextField));
+    tester.testTextInput.updateEditingValue(
+      const TextEditingValue(
+        text: 'か',
+        selection: TextSelection.collapsed(offset: 1),
+        composing: TextRange(start: 0, end: 1),
+      ),
+    );
+    await tester.pump();
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+    expect(returns, 0);
+  });
+
+  testWidgets('変換中に wordKey が変わったら judged が同じでも欄を戻し、前の文字を判定に渡さない', (
+    tester,
+  ) async {
+    final commits = <String>[];
+    final composing = <bool>[];
+    Widget build(String key) => MaterialApp(
+      home: Scaffold(
+        body: PracticeField(
+          judged: '',
+          wordKey: key,
+          onCommit: (v) {
+            commits.add(v);
+            return v;
+          },
+          onEscape: () {},
+          onComposingChange: composing.add,
+        ),
+      ),
+    );
+    await tester.pumpWidget(build('a'));
+    await tester.showKeyboard(find.byType(TextField));
+    tester.testTextInput.updateEditingValue(
+      const TextEditingValue(
+        text: 'かな',
+        selection: TextSelection.collapsed(offset: 2),
+        composing: TextRange(start: 0, end: 2),
+      ),
+    );
+    await tester.pump();
+    await tester.pumpWidget(build('b'));
+    final controller = tester
+        .widget<TextField>(find.byType(TextField))
+        .controller!;
+    expect(controller.text, '');
+    expect(controller.value.composing.isCollapsed, true);
+    tester.testTextInput.updateEditingValue(
+      const TextEditingValue(
+        text: 'かな',
+        selection: TextSelection.collapsed(offset: 2),
+      ),
+    );
+    await tester.pump();
+    expect(commits, isEmpty);
+    expect(controller.text, '');
+    expect(composing.last, false);
+  });
+
+  testWidgets('wordKey が同じなら変換中の更新で欄を戻さない', (tester) async {
+    Widget build() => MaterialApp(
+      home: Scaffold(
+        body: PracticeField(
+          judged: '',
+          wordKey: 'a',
+          onCommit: (v) => v,
+          onEscape: () {},
+          onComposingChange: (_) {},
+        ),
+      ),
+    );
+    await tester.pumpWidget(build());
+    await tester.showKeyboard(find.byType(TextField));
+    tester.testTextInput.updateEditingValue(
+      const TextEditingValue(
+        text: 'か',
+        selection: TextSelection.collapsed(offset: 1),
+        composing: TextRange(start: 0, end: 1),
+      ),
+    );
+    await tester.pump();
+    await tester.pumpWidget(build());
+    final controller = tester
+        .widget<TextField>(find.byType(TextField))
+        .controller!;
+    expect(controller.text, 'か');
+  });
+
+  testWidgets('wordKey と judged が同時に変わっても欄を戻すのは1回', (tester) async {
+    final composing = <bool>[];
+    Widget build(String key, String judged) => MaterialApp(
+      home: Scaffold(
+        body: PracticeField(
+          judged: judged,
+          wordKey: key,
+          onCommit: (v) => v,
+          onEscape: () {},
+          onComposingChange: composing.add,
+        ),
+      ),
+    );
+    await tester.pumpWidget(build('a', 'x'));
+    await tester.showKeyboard(find.byType(TextField));
+    tester.testTextInput.updateEditingValue(
+      const TextEditingValue(
+        text: 'xか',
+        selection: TextSelection.collapsed(offset: 2),
+        composing: TextRange(start: 1, end: 2),
+      ),
+    );
+    await tester.pump();
+    composing.clear();
+    await tester.pumpWidget(build('b', ''));
+    await tester.pump();
+    expect(composing, [false]);
   });
 
   testWidgets('変換中に親が judged を変えたら欄を戻し、古い入力を新しい語に渡さない', (tester) async {
