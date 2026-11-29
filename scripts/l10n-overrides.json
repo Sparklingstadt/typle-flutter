@@ -1,0 +1,46 @@
+{
+  "ja": {
+    "dashboard.sourceLocal": "このアプリに保存された記録から集計しています。",
+    "devices.description": "練習に使うキーボードを端末として登録します。「練習する」で選ぶと、どの端末で練習したかが記録に残ります。",
+    "devices.empty.example": "例：Magic Keyboard（JIS）、HHKB（US）",
+    "devices.current.heading": "練習に使う端末",
+    "devices.current.changeLabel": "練習に使う端末を変更（現在：%@）",
+    "devices.dialog.namePlaceholder": "例：Magic Keyboard",
+    "devices.dialog.use": "練習に使う端末にする",
+    "storage.local": "このアプリに保存",
+    "settings.language.note": "選んだ言語はこのアプリに保存されます。",
+    "errors.localReadFailed": "このアプリの保存データを読み込めません。元のデータは変更していません。",
+    "errors.localWriteFailed": "このアプリに保存できません。空き容量を確認して再試行してください。"
+  },
+  "en": {
+    "dashboard.sourceLocal": "Totals are based on the records saved in this app.",
+    "devices.description": "Register the keyboards you practise on as devices. Choose one in “Practice” and your records will show which device you used.",
+    "devices.empty.example": "e.g. Magic Keyboard (JIS), HHKB (US)",
+    "devices.current.heading": "Device used for practice",
+    "devices.current.changeLabel": "Change the device used for practice (current: %@)",
+    "devices.dialog.namePlaceholder": "e.g. Magic Keyboard",
+    "devices.dialog.use": "Use this device for practice",
+    "storage.local": "Saved in this app",
+    "settings.language.note": "The language you choose is saved in this app.",
+    "errors.localReadFailed": "Cannot read the data saved in this app. The original data has not been changed.",
+    "errors.localWriteFailed": "Cannot save in this app. Check the free space and try again."
+  },
+  "additions": {
+    "ja": {
+      "settings.appearance.heading": "外観",
+      "settings.appearance.description": "画面の明るさを選びます。「システム」はOSの設定に合わせます。",
+      "settings.appearance.system": "システム",
+      "settings.appearance.light": "ライト",
+      "settings.appearance.dark": "ダーク",
+      "settings.appearance.current": "使用中"
+    },
+    "en": {
+      "settings.appearance.heading": "Appearance",
+      "settings.appearance.description": "Choose the screen brightness. “System” follows your system setting.",
+      "settings.appearance.system": "System",
+      "settings.appearance.light": "Light",
+      "settings.appearance.dark": "Dark",
+      "settings.appearance.current": "In use"
+    }
+  }
+}

@@ -148,8 +148,50 @@ Flutter の `TextField` と `TextEditingController` で作る。
 - **変換中は判定しない**：`TextEditingValue.composing` が空でない間は判定せず、確定した文字だけを判定に渡す（Swift 版の `markedTextRange`、Web 版の `compositionstart`/`compositionend` と同じ）。
 - **入れなかったキーを戻す**：間違ったキーや、ローマ字でまだかなにならないキーは、判定のあとで controller の値を判定済みの入力に戻す（Swift 版の `currentText` と同じ）。変換中は戻さない（変換が取り消されるため）。
 - **補助を切る**：`autocorrect: false`、`enableSuggestions: false`、`smartDashesType`・`smartQuotesType` を無効、`textCapitalization: none`。貼り付け・ドロップは、メニューを出さず、`contentInsertionConfiguration` なしで、1回で2文字以上増えた入力を受け付けない形で防ぐ。
-- **キー**：Esc でやり直し、Return で結果画面のもう一度・Handwriting の判定（`Shortcuts`/`CallbackShortcuts`）。ハードウェアキーボードのある iPad・Android タブレットで使う。
+- **キー**：Esc でやり直し、Return で結果画面のもう一度・Handwriting の判定。ハードウェアキーボードのある iPad・Android タブレットで使う。変換中の Esc・Return は IME に渡す（`Focus(onKeyEvent)` で `ignored` を返す。`CallbackShortcuts` は変換中もキーを取ってしまうので使わない）。
 - **Android の注意**：Gboard などは、英字でも単語の候補のために文字を「変換中」にしたまま持つことがある。そのままでは英語のリストで判定がいつまでも始まらない。`enableSuggestions: false` と `TextInputType` の組み合わせで変換中にならないかを、最初に実機かエミュレーターで確かめる。だめなら、かなを含まないリストだけ `keyboardType` を英数字向けに変える（上の「決めたこと」）。変換中の文字を判定に入れる、`TextField` を使わない自前の受け口を作る、といった手は取らない。それでもだめなら止めて本人と相談する。**この確かめは実装の最初の段階で行い、結果をこの設計書に書き足す。**
+
+### 計画1で決まった `PracticeField` の約束（計画2はこの形で使う）
+
+- `onCommit(String committed)` は、判定したあとの判定済みの入力をその場で返す。欄は同じ処理の中でその値に戻す（次のフレームを待たない。1フレームに2回の更新が来てもキーを落とさない）。
+- 貼り付けの判断は、直前の欄の文字列から1回の更新で2文字以上増え、その前が変換中でなかったとき（`gate` の `wasComposing`）。
+- 親が `judged` を変えたとき（やり直し・リストの切り替え・飛ばす）は、変換中でも欄を戻し、変換を取り消す。判定済みの入力が変わらないまま単語だけが変わる場合（最初の文字の変換中に飛ばす）のために `wordKey`（`Object?`。練習画面は `'${listId}:${session.index}:${restartCount}'` のような値を渡す）を持ち、変わったら `judged` が同じでも同じように欄を戻す。両方が同時に変わっても戻すのは1回。
+- Return は `onSubmitted` の1つの経路だけで受ける（ハードウェアの Return も IME の確定の動作として来る）。`Focus(onKeyEvent)` は Esc だけを扱い、Enter は扱わない。変換中でなければ `onReturn` を呼び、欄からフォーカスは外さない。100 ms の待ちはなくした。
+
+### 確かめた結果（2026-11-29）
+
+iOS は iPad Pro 13-inch (M5) のシミュレーター（iOS 27.2）、Flutter 3.47.9 の debug ビルド。
+
+| 確かめること | iOS 画面キーボード | iOS ハードウェアキーボード | Android Gboard | Android ハードウェアキーボード |
+|---|---|---|---|---|
+| 英語リスト：1文字ごとに判定が進む | OK | OK | OK | OK |
+| 英語リスト：間違いがミスに数えられる（間違えた文字は消して打ち直す） | OK | OK | OK | OK |
+| 日本語リスト（日本語入力）：変換中は判定せず、確定で進む | OK | OK | OK（文節ごとの確定でも、変換中が残るあいだは判定しない） | OK |
+| かなリスト（ローマ字）：`shi`・`si` で「し」、途中のキーは欄に入らない | OK | OK | OK | OK |
+| Esc でやり直し（変換中は変換の取り消し） | — | OK | — | OK |
+| 変換中の Return は変換の確定になり、アプリには届かない | — | OK | OK（Gboard の確定キー。欄のフォーカスも外れない） | OK |
+| 貼り付けできない | OK | OK | 長押しのメニューは出ない。Gboard のクリップボードからの貼り付けは未 | 未 |
+
+- Android は Pixel 8 のエミュレーター（Android 37、Gboard）。ハードウェアキーボードの列は、エミュレーターの設定を `hw.keyboard=yes` に変えて Mac のキーボードで確かめた。
+- **Android の欄の種類（決定）**：Flutter は Android で `enableSuggestions: false` を「表示するパスワード」の欄として IME に伝える（`TextInputPlugin.java`）。この欄では Gboard は英字を変換中に持たない一方、日本語に切り替えられない。また、候補ありの欄ではローマ字の途中のキーを欄から消しても Gboard に伝わらず、同じキーが何度も判定に入った。そこで、リストごとに `needsInputMethod`（`app/lib/practice/practice_keyboard.dart`）で決める：英字だけ・かなだけのリストは候補なし、それ以外（漢字・中国語など）は候補あり。可否が変わったら `TextField` を作り直して IME につなぎ直す（つないだままでは欄の種類の変更が伝わらない）。判定の規則は変えない。これにより Android では、かなのリストは日本語入力では打てず、ローマ字だけになる。
+- 残る心配：候補ありの欄（漢字などのリスト）で、アプリが欄を戻したとき（貼り付けを拒んだとき、親がやり直したとき）も Gboard に伝わらない可能性がある。計画2で確かめる。
+### 計画2の画面の確かめ（2026-11-29）
+
+iPad Pro 13-inch (M5) シミュレーター（iOS 27.2）と Pixel 8 エミュレーター（Android 37、Gboard）で、Flutter 3.47.9 の debug ビルドを使った。
+
+| 確かめること | iPad | Android |
+|---|---|---|
+| 単語リストを作る（名前・単語を入れて保存） | OK | OK |
+| 作ったリストで練習し、結果と「1位」が出る | OK | OK |
+| アプリを終了して開き直しても、リストと記録が残る | OK | OK |
+| 上部バーが状態バーに重ならない | OK（直した） | OK |
+| スマホの幅で画面が崩れない | — | OK |
+| 端末の言語に合わせて表示言語が変わる（設定なし） | 日本語 | 英語 |
+
+- 確かめで見つけて直したもの：上部バーが iOS の状態バーに重なっていた（安全領域）、編集画面のキーの表示が横に伸びていた、編集画面の単語の欄が遅れて届いた古い内容で新しい入力を上書きしうる箇所。
+- まだ：ハードウェアキーボードの Return が1回だけ効くか、Android で貼り付けを拒むか（Gboard のクリップボード、Ctrl+V）、英語の文言の単数・複数（「1 words」「1 times」。Swift 版の文言のまま）。
+
+- iOS のバンドル ID は iPad 版（SwiftUI）と分け、`io.github.sparklingstadt.typle.flutter` にした。同じ ID だと同じ端末に両方を入れられず、シミュレーターでは iPad 版の画面の状態を引き継いで Flutter の画面が立ち上がらなかった。
 
 ## Handwriting
 
