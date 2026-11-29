@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:typle/practice/practice_controller.dart';
+import 'package:typle/state/providers.dart';
 import 'package:typle_core/typle_core.dart';
 
 import '../lists/harness.dart';
@@ -12,6 +13,7 @@ StoredRecord _rec(
   double? accuracy = 100,
   int words = 2,
   String? mode,
+  PracticeDevice? device,
 }) => StoredRecord(
   id: id,
   time: time,
@@ -20,7 +22,10 @@ StoredRecord _rec(
   mistakes: 0,
   wordCount: words,
   mode: mode,
+  device: device,
 );
+
+const _pad = PracticeDevice(id: 'd2', name: 'Pad', layout: '');
 
 late List<WordList> _lists;
 
@@ -45,7 +50,12 @@ Future<void> _open(
       ],
     ),
     makeList('b', 'Bravo', ['p']),
-    makeList('c', 'Charlie', ['x', 'y'], records: [_rec('c1', 1, time: 3)]),
+    makeList(
+      'c',
+      'Charlie',
+      ['x', 'y'],
+      records: [_rec('c1', 1, time: 3, device: _pad)],
+    ),
   ];
   await pumpLists(tester, lists: _lists, path: path, width: width);
 }
@@ -138,6 +148,28 @@ void main() {
     await tester.tap(find.byKey(const Key('ranking-a')));
     await tester.pumpAndSettle();
     expect(find.text('直近5回の平均'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('端末の記録がなくなると、端末の絞り込みは外れる', (tester) async {
+    await _open(tester);
+    await tester.tap(find.byKey(const Key('rankings-filter-device')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('device-opt-d2')).last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('ranking-a')), findsNothing);
+    await container
+        .read(workspaceProvider.notifier)
+        .deleteRecord(_lists[2].records.first, listId: 'c');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('ranking-a')), findsOneWidget);
+  });
+
+  testWidgets('mode や list が不正でも描ける', (tester) async {
+    await _open(tester, path: '/rankings?mode=bogus');
+    expect(find.byKey(const Key('ranking-a')), findsOneWidget);
+    await _open(tester, path: '/rankings?list=missing');
+    expect(find.byKey(const Key('ranking-a')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

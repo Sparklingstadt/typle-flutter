@@ -109,23 +109,19 @@ void main() {
     expect(find.byKey(const Key('row-a-a1')), findsNothing);
   });
 
-  testWidgets('条件に合う記録がなければその旨が出る', (tester) async {
+  testWidgets('別のリストに移って端末の選択肢がなければ、端末の絞り込みは外れる', (tester) async {
     await _open(tester);
+    await tester.tap(find.byKey(const Key('records-filter-device')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('device-opt-d2')).last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('row-a-a1')), findsNothing);
     await tester.tap(find.byKey(const Key('records-filter-list')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('list-opt-b')).last);
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('records-filter-device')));
-    await tester.pumpAndSettle();
-    // Bravo の記録は端末なしだけ。
-    await tester.tap(find.byKey(const Key('device-opt-none')).last);
-    await tester.pumpAndSettle();
     expect(find.byKey(const Key('row-b-b1')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('records-filter-list')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('list-opt-a')).last);
-    await tester.pumpAndSettle();
-    expect(find.text('条件に合う記録はありません'), findsOneWidget);
+    expect(find.text('条件に合う記録はありません'), findsNothing);
   });
 
   testWidgets('削除は確認のあとで消える', (tester) async {

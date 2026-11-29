@@ -103,7 +103,10 @@ class _RecordsPageState extends ConsumerState<RecordsPage> {
       for (final r in all)
         if (listFilter == _all || r.list.id == listFilter) r.record,
     ]);
-    final deviceFilter = _device;
+    // 選択肢にない端末（別のリストへ移った、記録を消した）は「すべて」に戻す。
+    final deviceFilter = options.any((o) => o.value == _device)
+        ? _device
+        : _all;
     final rows = filterRows(
       all,
       list: listFilter == _all ? null : listFilter,

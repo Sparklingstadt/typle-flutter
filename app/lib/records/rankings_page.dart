@@ -77,7 +77,7 @@ class _RankingsPageState extends ConsumerState<RankingsPage> {
     final c = TypleColors.of(context);
     final lists = ref.watch(workspaceProvider).value?.lists ?? const [];
     final devices = deviceOptions([for (final x in lists) ...x.records]);
-    final device = _device == _allDevices ? null : _device;
+    final device = devices.any((o) => o.value == _device) ? _device : null;
     final selected = lists.where((x) => x.id == widget.listId).firstOrNull;
 
     final deviceLabel = device == null
@@ -116,7 +116,7 @@ class _RankingsPageState extends ConsumerState<RankingsPage> {
               menuKey: const Key('rankings-filter-device'),
               name: l.rankingsFilterDevice,
               value: deviceLabel,
-              selected: _device,
+              selected: device ?? _allDevices,
               items: [
                 (
                   key: const Key('device-opt-all'),
@@ -134,7 +134,7 @@ class _RankingsPageState extends ConsumerState<RankingsPage> {
             ),
             Segmented<RankOrder>(
               keyPrefix: 'rankings-order',
-              label: l.rankingsFilterDevice,
+              label: l.rankingsDetailTopTitle,
               options: [
                 (RankOrder.accuracy, l.rankingsOrderAccuracy),
                 (RankOrder.speed, l.rankingsOrderSpeed),
