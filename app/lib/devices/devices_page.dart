@@ -5,6 +5,7 @@ import 'package:typle_core/typle_core.dart';
 
 import '../design/typle_colors.dart';
 import '../design/widgets/badge.dart';
+import '../design/widgets/confirm.dart';
 import '../design/widgets/page_layout.dart';
 import '../design/widgets/status_message.dart';
 import '../design/widgets/typle_button.dart';
@@ -46,31 +47,17 @@ class _DevicesPageState extends ConsumerState<DevicesPage> {
 
   Future<void> _delete(PracticeDevice device, int records) async {
     final l = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l.devicesDeleteTitle(device.name)),
-        content: Text(
+    final confirmed = await confirmDestructive(
+      context,
+      title: l.devicesDeleteTitle(device.name),
+      message:
           l.devicesDeleteRemoval(device.name) +
-              (records > 0
-                  ? l.devicesDeleteRecords(records)
-                  : l.devicesDeleteNoRecords),
-        ),
-        actions: [
-          TypleButton(
-            variant: TypleButtonVariant.outline,
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l.commonFormCancel),
-          ),
-          TypleButton(
-            variant: TypleButtonVariant.destructive,
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l.commonDeleteConfirm),
-          ),
-        ],
-      ),
+          (records > 0
+              ? l.devicesDeleteRecords(records)
+              : l.devicesDeleteNoRecords),
+      confirmLabel: l.commonDeleteConfirm,
     );
-    if (confirmed != true || !mounted) {
+    if (!confirmed || !mounted) {
       return;
     }
     String text;

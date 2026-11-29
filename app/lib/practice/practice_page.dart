@@ -39,6 +39,16 @@ class _PracticePageState extends ConsumerState<PracticePage> {
     super.initState();
     _focusNode.addListener(_focusChanged);
     _requestFocus();
+    // 画面が作られる前に出された依頼（ホームなど、別の画面からの「練習する」）も受ける。
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      final id = ref.read(practiceRequestProvider);
+      if (id != null) {
+        _handleRequest(id);
+      }
+    });
   }
 
   @override

@@ -90,3 +90,9 @@ String formatDateWithWeekday(AppLocalizations l, DateTime date) {
     DateFormat.E(l.localeName).format(local),
   );
 }
+
+/// 練習時間の合計を整数の単位で、数と単位の組に：「18」「分」「32」「秒」（Swift 版の `Format.totalParts`）。
+List<(String, String)> formatTotalParts(AppLocalizations l, double seconds) => [
+  for (final (value, unit) in durationParts(seconds))
+    (value, _unitName(l, unit)),
+];

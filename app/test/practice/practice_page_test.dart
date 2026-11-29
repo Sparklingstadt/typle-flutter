@@ -29,6 +29,7 @@ Future<void> pumpPractice(
   required double width,
   double height = 900,
   List<WordList>? lists,
+  String location = '/practice',
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = Size(width, height);
@@ -55,7 +56,7 @@ Future<void> pumpPractice(
     ],
   );
   addTearDown(container.dispose);
-  router = createRouter();
+  router = createRouter(initialLocation: location);
   addTearDown(router.dispose);
   await tester.pumpWidget(
     UncontrolledProviderScope(
@@ -275,6 +276,17 @@ void main() {
     s = container.read(practiceProvider);
     expect(s.listId, 'b');
     expect(s.session.startedAt, isNull);
+    await unmount(tester);
+  });
+
+  testWidgets('練習の画面がまだ作られていないうちの依頼も、あとで開いたときに処理される', (tester) async {
+    await pumpPractice(tester, width: 1400, location: '/lists');
+    expect(find.byKey(const Key('page-practice')), findsNothing);
+    container.read(practiceRequestProvider.notifier).request('b');
+    router.go('/practice');
+    await tester.pumpAndSettle();
+    expect(container.read(practiceRequestProvider), isNull);
+    expect(container.read(practiceProvider).listId, 'b');
     await unmount(tester);
   });
 

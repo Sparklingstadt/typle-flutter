@@ -27,9 +27,23 @@
     }
   },
   "dashboardWeekCount": "今週の練習",
-  "dashboardWeekCountUnit": "回",
+  "dashboardWeekCountUnit": "{p0, plural, other{回}}",
+  "@dashboardWeekCountUnit": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
   "dashboardWeekStreak": "連続練習",
-  "dashboardWeekStreakUnit": "日",
+  "dashboardWeekStreakUnit": "{p0, plural, other{日}}",
+  "@dashboardWeekStreakUnit": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
   "dashboardWeekAccuracy": "平均正確率（直近{p0}回）",
   "@dashboardWeekAccuracy": {
     "placeholders": {
@@ -573,7 +587,14 @@
     }
   },
   "practiceResultWords": "単語",
-  "practiceResultWordUnit": "語",
+  "practiceResultWordUnit": "{p0, plural, other{語}}",
+  "@practiceResultWordUnit": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
   "practiceResultFirstAtCount": "今の{p0}語では最初の記録",
   "@practiceResultFirstAtCount": {
     "placeholders": {
@@ -791,7 +812,14 @@
     }
   },
   "rankingsDetailStatsRuns": "練習回数",
-  "rankingsDetailStatsRunsUnit": "回",
+  "rankingsDetailStatsRunsUnit": "{p0, plural, other{回}}",
+  "@rankingsDetailStatsRunsUnit": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
   "rankingsDetailStatsAtCount": "今の{p0}語で練習",
   "@rankingsDetailStatsAtCount": {
     "placeholders": {

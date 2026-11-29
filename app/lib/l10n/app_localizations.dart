@@ -203,8 +203,8 @@ abstract class AppLocalizations {
   /// No description provided for @dashboardWeekCountUnit.
   ///
   /// In ja, this message translates to:
-  /// **'回'**
-  String get dashboardWeekCountUnit;
+  /// **'{p0, plural, other{回}}'**
+  String dashboardWeekCountUnit(int p0);
 
   /// No description provided for @dashboardWeekStreak.
   ///
@@ -215,8 +215,8 @@ abstract class AppLocalizations {
   /// No description provided for @dashboardWeekStreakUnit.
   ///
   /// In ja, this message translates to:
-  /// **'日'**
-  String get dashboardWeekStreakUnit;
+  /// **'{p0, plural, other{日}}'**
+  String dashboardWeekStreakUnit(int p0);
 
   /// No description provided for @dashboardWeekAccuracy.
   ///
@@ -1277,8 +1277,8 @@ abstract class AppLocalizations {
   /// No description provided for @practiceResultWordUnit.
   ///
   /// In ja, this message translates to:
-  /// **'語'**
-  String get practiceResultWordUnit;
+  /// **'{p0, plural, other{語}}'**
+  String practiceResultWordUnit(int p0);
 
   /// No description provided for @practiceResultFirstAtCount.
   ///
@@ -1607,8 +1607,8 @@ abstract class AppLocalizations {
   /// No description provided for @rankingsDetailStatsRunsUnit.
   ///
   /// In ja, this message translates to:
-  /// **'回'**
-  String get rankingsDetailStatsRunsUnit;
+  /// **'{p0, plural, other{回}}'**
+  String rankingsDetailStatsRunsUnit(int p0);
 
   /// No description provided for @rankingsDetailStatsAtCount.
   ///

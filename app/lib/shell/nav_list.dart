@@ -7,12 +7,13 @@ import '../platform/links.dart';
 
 /// サイドバーの項目。[branch] は `createRouter` の枝の番号。
 enum NavDestination {
-  practice('practice', 0, Icons.keyboard_outlined),
-  lists('lists', 1, Icons.format_list_bulleted),
-  records('records', 2, Icons.history),
-  rankings('rankings', 3, Icons.emoji_events_outlined),
-  devices('devices', 4, Icons.computer_outlined),
-  general('general', 5, Icons.settings_outlined);
+  home('home', 0, Icons.home_outlined),
+  practice('practice', 1, Icons.keyboard_outlined),
+  lists('lists', 2, Icons.format_list_bulleted),
+  records('records', 3, Icons.history),
+  rankings('rankings', 4, Icons.emoji_events_outlined),
+  devices('devices', 5, Icons.computer_outlined),
+  general('general', 6, Icons.settings_outlined);
 
   const NavDestination(this.id, this.branch, this.icon);
 
@@ -21,6 +22,7 @@ enum NavDestination {
   final IconData icon;
 
   String title(AppLocalizations l) => switch (this) {
+    home => l.navLinksHome,
     practice => l.navLinksPlay,
     lists => l.navLinksEdit,
     records => l.navLinksRecords,
@@ -51,10 +53,10 @@ class NavList extends ConsumerWidget {
     final c = TypleColors.of(context);
     final open = ref.watch(linkOpenerProvider);
 
-    Widget group(String label, List<NavDestination> items) => Column(
+    Widget group(String? label, List<NavDestination> items) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _GroupLabel(label),
+        if (label != null) _GroupLabel(label),
         for (final item in items)
           Padding(
             padding: const EdgeInsets.only(bottom: 2),
@@ -89,6 +91,7 @@ class NavList extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        group(null, [NavDestination.home]),
         group(l.navGroupsPractice, [
           NavDestination.practice,
           NavDestination.records,

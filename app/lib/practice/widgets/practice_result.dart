@@ -169,7 +169,7 @@ class PracticeResult extends StatelessWidget {
                       tile(
                         l.practiceResultWords,
                         '${list.words.length}',
-                        l.practiceResultWordUnit,
+                        l.practiceResultWordUnit(list.words.length),
                         formatDevice(l, device),
                         icon: Icons.keyboard_outlined,
                       ),

@@ -189,7 +189,29 @@ iPad Pro 13-inch (M5) シミュレーター（iOS 27.2）と Pixel 8 エミュ�
 | 端末の言語に合わせて表示言語が変わる（設定なし） | 日本語 | 英語 |
 
 - 確かめで見つけて直したもの：上部バーが iOS の状態バーに重なっていた（安全領域）、編集画面のキーの表示が横に伸びていた、編集画面の単語の欄が遅れて届いた古い内容で新しい入力を上書きしうる箇所。
-- まだ：ハードウェアキーボードの Return が1回だけ効くか、Android で貼り付けを拒むか（Gboard のクリップボード、Ctrl+V）、英語の文言の単数・複数（「1 words」「1 times」。Swift 版の文言のまま）。
+- 計画3で確かめた：ハードウェアキーボードの Return が1回だけ効くか、Android で貼り付けを拒むか（Gboard のクリップボード、Ctrl+V）。英語の文言の単数・複数は計画3で ICU の plural に直した（`scripts/l10n-overrides.json`）。
+
+### 計画3の確かめ（ホーム・ツアー・CSV）
+
+自動で確かめたもの（2026-11-29、Flutter 3.47.9）：
+
+- `cd app && flutter test`：262 件すべて通過（一般の「関心から公式パックを追加」→ `/welcome` が開き、保存後なので既存のリストを残して後ろに足すテストを含む）。
+- `flutter analyze`（ルート）：問題なし。
+- `dart format --output=none --set-exit-if-changed packages/typle_core app/lib app/test`：変更なし。
+- `cd packages/typle_core && dart test`：163 件通過（3 件はスキップ）。
+- `cd app && flutter build apk --debug`：成功。
+- `cd app && flutter build ios --simulator --no-codesign`：成功。
+
+実機・シミュレーターでの確かめ（iPad Pro 13-inch シミュレーターと Android エミュレーター API 37。本人と確かめた）：
+
+| 確かめること | iPad | Android |
+|---|---|---|
+| 初回のツアー → パックを選ぶ → 練習 → ホームに出る | OK | OK |
+| CSV の取り込み | OK | OK |
+| CSV の書き出し（共有シート。iPad は表示位置） | OK | OK |
+| 一般の「関心から公式パックを追加」でツアーが開き、後ろに足される | OK | OK |
+| 計画2で残した Return の1回だけの効き | OK | OK |
+| 計画2で残した Android の貼り付け（Gboard のクリップボード、Ctrl+V） | — | OK |
 
 - iOS のバンドル ID は iPad 版（SwiftUI）と分け、`io.github.sparklingstadt.typle.flutter` にした。同じ ID だと同じ端末に両方を入れられず、シミュレーターでは iPad 版の画面の状態を引き継いで Flutter の画面が立ち上がらなかった。
 

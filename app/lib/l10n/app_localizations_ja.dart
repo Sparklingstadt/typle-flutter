@@ -63,13 +63,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dashboardWeekCount => '今週の練習';
 
   @override
-  String get dashboardWeekCountUnit => '回';
+  String dashboardWeekCountUnit(int p0) {
+    String _temp0 = intl.Intl.pluralLogic(p0, locale: localeName, other: '回');
+    return '$_temp0';
+  }
 
   @override
   String get dashboardWeekStreak => '連続練習';
 
   @override
-  String get dashboardWeekStreakUnit => '日';
+  String dashboardWeekStreakUnit(int p0) {
+    String _temp0 = intl.Intl.pluralLogic(p0, locale: localeName, other: '日');
+    return '$_temp0';
+  }
 
   @override
   String dashboardWeekAccuracy(int p0) {
@@ -697,7 +703,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get practiceResultWords => '単語';
 
   @override
-  String get practiceResultWordUnit => '語';
+  String practiceResultWordUnit(int p0) {
+    String _temp0 = intl.Intl.pluralLogic(p0, locale: localeName, other: '語');
+    return '$_temp0';
+  }
 
   @override
   String practiceResultFirstAtCount(int p0) {
@@ -908,7 +917,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get rankingsDetailStatsRuns => '練習回数';
 
   @override
-  String get rankingsDetailStatsRunsUnit => '回';
+  String rankingsDetailStatsRunsUnit(int p0) {
+    String _temp0 = intl.Intl.pluralLogic(p0, locale: localeName, other: '回');
+    return '$_temp0';
+  }
 
   @override
   String rankingsDetailStatsAtCount(int p0) {

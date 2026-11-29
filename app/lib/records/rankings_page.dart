@@ -4,12 +4,13 @@ import 'package:go_router/go_router.dart';
 import 'package:typle_core/typle_core.dart';
 
 import '../design/typle_colors.dart';
+import '../design/widgets/filter_menu.dart';
 import '../design/widgets/page_layout.dart';
+import '../design/widgets/segmented.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/format.dart';
 import '../state/providers.dart';
 import 'ranking_detail.dart';
-import 'records_page.dart' show FilterMenu;
 
 /// 「すべての端末」を表す選択肢の値。
 const _allDevices = '';
@@ -98,13 +99,12 @@ class _RankingsPageState extends ConsumerState<RankingsPage> {
         Align(
           alignment: Alignment.centerLeft,
           child: Segmented<PracticeMode>(
-            keyPrefix: 'rankings-mode',
-            label: l.rankingsModeLabel,
-            options: [
-              for (final m in PracticeMode.values) (m, _modeLabel(l, m)),
-            ],
+            values: PracticeMode.values,
             selected: _mode,
-            onSelected: (m) => setState(() => _mode = m),
+            onChanged: (m) => setState(() => _mode = m),
+            label: (m) => _modeLabel(l, m),
+            semanticLabel: l.rankingsModeLabel,
+            keyOf: (m) => Key('rankings-mode-${m.value}'),
           ),
         ),
         Wrap(
@@ -133,14 +133,15 @@ class _RankingsPageState extends ConsumerState<RankingsPage> {
               onSelected: (v) => setState(() => _device = v),
             ),
             Segmented<RankOrder>(
-              keyPrefix: 'rankings-order',
-              label: l.rankingsDetailTopTitle,
-              options: [
-                (RankOrder.accuracy, l.rankingsOrderAccuracy),
-                (RankOrder.speed, l.rankingsOrderSpeed),
-              ],
+              values: RankOrder.values,
               selected: _order,
-              onSelected: (o) => setState(() => _order = o),
+              onChanged: (o) => setState(() => _order = o),
+              label: (o) => switch (o) {
+                RankOrder.accuracy => l.rankingsOrderAccuracy,
+                RankOrder.speed => l.rankingsOrderSpeed,
+              },
+              semanticLabel: l.rankingsDetailTopTitle,
+              keyOf: (o) => Key('rankings-order-${o.value}'),
             ),
             Row(
               mainAxisSize: MainAxisSize.min,
@@ -445,78 +446,6 @@ class _RankingRow extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Icon(Icons.chevron_right, size: 16, color: c.mutedForeground),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// 角の丸い切り替え（Swift 版の `SegmentedPills`）。選択肢の鍵は `<keyPrefix>-<value>`。
-class Segmented<T extends Object> extends StatelessWidget {
-  const Segmented({
-    super.key,
-    required this.keyPrefix,
-    required this.label,
-    required this.options,
-    required this.selected,
-    required this.onSelected,
-  });
-
-  final String keyPrefix;
-  final String label;
-  final List<(T, String)> options;
-  final T selected;
-  final ValueChanged<T> onSelected;
-
-  String _name(T value) => value is PracticeMode
-      ? value.value
-      : value is RankOrder
-      ? value.value
-      : value.toString();
-
-  @override
-  Widget build(BuildContext context) {
-    final c = TypleColors.of(context);
-    return Semantics(
-      container: true,
-      label: label,
-      child: Container(
-        padding: const EdgeInsets.all(3),
-        decoration: BoxDecoration(
-          color: c.muted,
-          borderRadius: BorderRadius.circular(40),
-        ),
-        child: Wrap(
-          children: [
-            for (final (value, text) in options)
-              InkWell(
-                key: Key('$keyPrefix-${_name(value)}'),
-                borderRadius: BorderRadius.circular(40),
-                onTap: () => onSelected(value),
-                child: Container(
-                  height: 32,
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: value == selected ? c.card : null,
-                    borderRadius: BorderRadius.circular(40),
-                    border: value == selected
-                        ? Border.all(color: c.border)
-                        : null,
-                  ),
-                  child: Text(
-                    text,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                      color: value == selected
-                          ? c.foreground
-                          : c.mutedForeground,
-                    ),
-                  ),
-                ),
-              ),
           ],
         ),
       ),

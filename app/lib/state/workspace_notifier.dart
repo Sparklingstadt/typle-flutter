@@ -27,6 +27,16 @@ class WorkspaceNotifier extends AsyncNotifier<WorkspaceDocument> {
     return next;
   }
 
+  /// 選んだ公式パックのリストを足す。`replacing` なら今のリスト（最初の保存まで見せる入門のリスト）を捨てて入れ替える。
+  Future<void> addOfficialPacks(
+    List<OfficialPack> entries, {
+    required bool replacing,
+  }) => _apply(
+    (d) => d.copyWith(
+      lists: core.addOfficialLists(replacing ? [] : d.lists, entries),
+    ),
+  );
+
   Future<void> saveList(WordList list, {required bool editing}) => _apply(
     (d) => d.copyWith(lists: core.saveList(d.lists, list, editing: editing)),
   );

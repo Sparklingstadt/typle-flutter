@@ -18,7 +18,11 @@ Map<String, String> _messages(String locale) {
 }
 
 Set<String> _placeholders(String message) =>
-    RegExp(r'\{(\w+)\}').allMatches(message).map((m) => m.group(1)!).toSet();
+    // plural/select の枝（=1{run}・other{runs}）は引数ではない。
+    RegExp(r'(?<!=\d|other)\{(\w+)\}')
+        .allMatches(message)
+        .map((m) => m.group(1)!)
+        .toSet();
 
 void main() {
   final ja = _messages('ja');
@@ -100,8 +104,46 @@ void main() {
     );
   });
 
+  test('英語の数の文言は 1 のとき単数になる', () {
+    final e = lookupAppLocalizations(const Locale('en'));
+    expect(e.practiceHeaderWordCount(1), '1 word');
+    expect(e.practiceHeaderWordCount(2), '2 words');
+    expect(e.practiceHeaderWordCount(0), '0 words');
+    expect(e.devicesUsage(1, 'x'), startsWith('Practised 1 time · '));
+    expect(e.devicesUsage(3, 'x'), startsWith('Practised 3 times · '));
+    expect(e.dashboardWeekTimes(1), '1 run');
+    expect(e.devicesCount(1), '1 device');
+    expect(e.recordsFilterCount(1), '1 record');
+    expect(e.practiceResultMistakes(1), '1 mistake');
+    expect(e.practiceResultCorrect(1), '1 character');
+    expect(e.wordListsRowPracticed(1, 'x'), startsWith('Practiced 1 time · '));
+    expect(e.wordListsRowPracticed(2, 'x'), startsWith('Practiced 2 times'));
+    expect(e.recordsDaySummary(1, 'x'), '1 run · x');
+    expect(e.practiceProgressValue(1, 1), '1 / 1 word');
+    expect(e.practiceProgressValue(1, 5), '1 / 5 words');
+    expect(e.wordListsImportAppendHint(3, 1), contains('add 1 word after'));
+    expect(e.tourPacksStats(1, 2), '1 list · 2 words');
+    // 日本語はそのまま。
+    final j = lookupAppLocalizations(const Locale('ja'));
+    expect(j.practiceHeaderWordCount(1), '1語');
+  });
+
   test('知らないキーでも例外にならず、キーを返す', () {
     final l = lookupAppLocalizations(const Locale('ja'));
     expect(errorText(l, const TypleError('noSuchKey')), 'noSuchKey');
+  });
+
+  test('英語の単位は 1 のとき単数（1 run・1 day・1 word）', () {
+    final e = lookupAppLocalizations(const Locale('en'));
+    expect(e.dashboardWeekCountUnit(1), 'run');
+    expect(e.dashboardWeekCountUnit(2), 'runs');
+    expect(e.dashboardWeekStreakUnit(1), 'day');
+    expect(e.dashboardWeekStreakUnit(0), 'days');
+    expect(e.rankingsDetailStatsRunsUnit(1), 'run');
+    expect(e.practiceResultWordUnit(1), 'word');
+    expect(e.practiceResultWordUnit(5), 'words');
+    final j = lookupAppLocalizations(const Locale('ja'));
+    expect(j.dashboardWeekCountUnit(1), '回');
+    expect(j.dashboardWeekStreakUnit(3), '日');
   });
 }

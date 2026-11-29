@@ -44,6 +44,10 @@ const camel = (key) =>
 
 // 値を ARB の書式に直す。戻り値: { text, tokens }（tokens は p0, p1 … の型の並び）
 function convert(value, where) {
+  // 上書きの値は ICU の plural／select をそのまま書ける（例: `{p0, plural, =1{1 word} other{{p0} words}}`）。
+  // その場合は波括弧の釣り合いだけを確かめ、引数の名前を拾う。plural の引数は数値、ほかは文字列。
+  const icu = /\{(\w+)\s*,\s*(plural|select)\s*,/g;
+  if (icu.test(value)) return convertIcu(value, where);
   const tokens = []; // { name, numeric }
   let sequential = 0;
   let out = '';
@@ -66,6 +70,30 @@ function convert(value, where) {
     fail(`${where}: 変換できない % が残っている: ${value}`);
   }
   return { text: out, tokens };
+}
+
+function convertIcu(value, where) {
+  let depth = 0;
+  for (const ch of value) {
+    if (ch === '{') depth++;
+    if (ch === '}' && --depth < 0) break;
+  }
+  if (depth !== 0) fail(`${where}: ICU の波括弧が釣り合っていない: ${value}`);
+  if (/%(?:\d+\$)?(?:lld|ld|d|@)/.test(value)) fail(`${where}: ICU の値に Swift の書式（%ld など）は書けない: ${value}`);
+  for (const m of value.matchAll(/\{(\w+)\s*,\s*(?:plural|select)\s*,/g)) {
+    if (!/^[A-Za-z_]\w*$/.test(m[1])) fail(`${where}: ICU の引数名が不正: ${m[1]}`);
+  }
+  const numeric = new Set();
+  for (const m of value.matchAll(/\{(\w+)\s*,\s*plural\s*,/g)) numeric.add(m[1]);
+  const names = new Set();
+  // plural/select の枝（`=1{run}`・`other{runs}`）は引数ではない。
+  for (const m of value.matchAll(/(?<!=\d|other|zero|one|two|few|many)\{(\w+)\s*[,}]/g)) names.add(m[1]);
+  for (const n of numeric) names.add(n);
+  return {
+    text: value,
+    // plural の引数でない名前は型を決めない（null）。型は ja 側の書式（%ld か %@）で決まる。
+    tokens: [...names].map((name) => ({ name, numeric: numeric.has(name) ? true : null })),
+  };
 }
 
 const overrides = JSON.parse(readFileSync(join(here, 'l10n-overrides.json'), 'utf8'));
@@ -115,7 +143,7 @@ for (const key of keys) {
   const placeholders = {};
   for (const n of [...jaNames].sort()) {
     const numeric = [...converted.ja.tokens, ...converted.en.tokens]
-      .filter((t) => t.name === n)
+      .filter((t) => t.name === n && t.numeric !== null)
       .every((t) => t.numeric);
     placeholders[n] = { type: numeric ? 'int' : 'String' };
   }

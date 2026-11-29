@@ -209,7 +209,7 @@ class RankingDetail extends ConsumerWidget {
                 _Figure(
                   term: l.rankingsDetailStatsRuns,
                   value: '${ranking.ranked.length}',
-                  unit: l.rankingsDetailStatsRunsUnit,
+                  unit: l.rankingsDetailStatsRunsUnit(ranking.ranked.length),
                   note: l.rankingsDetailStatsAtCount(ranking.list.words.length),
                 ),
               ],
