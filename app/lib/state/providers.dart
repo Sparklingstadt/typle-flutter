@@ -1,0 +1,47 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:typle_core/typle_core.dart' as core;
+import 'package:typle_core/typle_core.dart'
+    show PracticeDevice, WorkspaceDocument;
+
+import '../storage/settings_store.dart';
+import '../storage/workspace_repository.dart';
+import 'settings_notifier.dart';
+import 'workspace_notifier.dart';
+
+export 'settings_notifier.dart';
+export 'workspace_notifier.dart';
+
+/// `main.dart` とテストで override する。
+final workspaceRepositoryProvider = Provider<WorkspaceRepository>(
+  (ref) => throw UnimplementedError(),
+);
+
+final settingsStoreProvider = Provider<SettingsStore>(
+  (ref) => throw UnimplementedError(),
+);
+
+/// 既定の端末の名前（文言 `format.defaultDevice`）。`main.dart` で現在の言語の文言を入れて override する。
+final defaultDeviceNameProvider = Provider<String>(
+  (ref) => throw UnimplementedError(),
+);
+
+/// 読めないファイルは待っても直らないので、Riverpod 3 の自動の再試行はしない（`reload()` で読み直す）。
+final workspaceProvider =
+    AsyncNotifierProvider<WorkspaceNotifier, WorkspaceDocument>(
+      WorkspaceNotifier.new,
+      retry: (_, _) => null,
+    );
+
+final settingsProvider = NotifierProvider<SettingsNotifier, Settings>(
+  SettingsNotifier.new,
+);
+
+/// 練習に使う端末。未選択（""）なら null。
+final chosenDeviceProvider = Provider<PracticeDevice?>((ref) {
+  final devices = ref.watch(workspaceProvider).value?.devices ?? const [];
+  return core.chosenDevice(
+    devices,
+    id: ref.watch(settingsProvider.select((s) => s.deviceId)),
+    defaultName: ref.watch(defaultDeviceNameProvider),
+  );
+});
