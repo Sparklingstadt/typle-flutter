@@ -210,4 +210,30 @@ void main() {
     expect(previous('2026-03-05T17:00:00Z'), 1); // ちょうど境目は含む
     expect(previous('2026-03-05T17:00:01Z'), 0);
   });
+
+  group('夏時間の当日を含む先週の同じ時点', () {
+    int previous(String now, String date) => summarize(
+      [list('a', [record(date)])],
+      now: parseDate(now),
+      calendar: newYorkCalendar,
+    ).previousWeekCount;
+
+    test('now が夏時間に入る日（3/8）の午後でも暦の時刻で測る', () {
+      // now は 3/8 15:00 EDT（19:00Z）。日の始まりからの経過は 14 時間だが、暦では 15 時間。
+      // 先週の同じ時点は 3/1 15:00 EST（20:00Z）。経過で足すと 19:00Z になり、境目の手前が外れる。
+      const now = '2026-03-08T19:00:00Z';
+      expect(previous(now, '2026-03-01T19:30:00Z'), 1); // 14:30 EST
+      expect(previous(now, '2026-03-01T20:00:00Z'), 1); // ちょうど境目は含む
+      expect(previous(now, '2026-03-01T20:00:01Z'), 0);
+    });
+
+    test('先週の同じ時点が夏時間に入る日（3/8）にあっても暦の時刻で測る', () {
+      // now は 3/15 12:00 EDT（16:00Z）。先週の同じ時点は 3/8 12:00 EDT（16:00Z）。
+      // 先週の日の始まり（3/8 00:00 EST = 05:00Z）に経過の 12 時間を足すと 17:00Z になり、境目の先が入ってしまう。
+      const now = '2026-03-15T16:00:00Z';
+      expect(previous(now, '2026-03-08T15:30:00Z'), 1); // 11:30 EDT
+      expect(previous(now, '2026-03-08T16:00:00Z'), 1);
+      expect(previous(now, '2026-03-08T16:30:00Z'), 0); // 12:30 EDT：経過で足すと入ってしまう
+    });
+  });
 }
