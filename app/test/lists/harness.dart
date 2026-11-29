@@ -62,12 +62,16 @@ Future<void> pumpLists(
 
   /// 渡せば、画面はこれを通してリポジトリを読む（読み込みを待たせるなど）。
   WorkspaceRepository Function(MemoryWorkspaceRepository repo)? wrapRepository,
+
+  /// 渡せば、設定はこれに保存する（保存を待たせる・失敗させるなど）。
+  SettingsStore Function(SharedPreferences prefs)? settingsStore,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = Size(width, height);
   addTearDown(tester.view.reset);
   SharedPreferences.setMockInitialValues(prefs);
-  final store = SettingsStore(await SharedPreferences.getInstance());
+  final shared = await SharedPreferences.getInstance();
+  final store = settingsStore?.call(shared) ?? SettingsStore(shared);
   repo = MemoryWorkspaceRepository(
     document: library != null
         ? WorkspaceDocument(library: library, devices: devices)

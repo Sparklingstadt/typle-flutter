@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:typle/design/widgets/typle_button.dart';
 import 'package:typle/practice/practice_controller.dart';
 import 'package:typle/practice/widgets/target_text.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:typle/state/providers.dart';
+import 'package:typle/storage/settings_store.dart';
 import 'package:typle/welcome/widgets/key_toggle.dart';
 import 'package:typle/welcome/widgets/step_dots.dart';
 import 'package:typle/welcome/widgets/typed_heading.dart';
@@ -25,6 +29,7 @@ Future<void> _open(
   double width = 1400,
   double height = 1000,
   Object? failNextWriteWith,
+  SettingsStore Function(SharedPreferences prefs)? settingsStore,
 }) => pumpLists(
   tester,
   lists: lists ?? const [],
@@ -35,7 +40,29 @@ Future<void> _open(
   width: width,
   height: height,
   failNextWriteWith: failNextWriteWith,
+  settingsStore: settingsStore,
 );
+
+/// ツアーを閉じた印の保存を数え、[gate] が終わるまで待たせる。[error] があれば投げる。
+class _DismissStore extends SettingsStore {
+  _DismissStore(super.prefs);
+
+  var dismisses = 0;
+  Completer<void>? gate;
+  Object? error;
+
+  @override
+  Future<void> dismissWelcome() async {
+    dismisses++;
+    await gate?.future;
+    final e = error;
+    if (e != null) {
+      error = null;
+      throw e;
+    }
+    await super.dismissWelcome();
+  }
+}
 
 Future<void> _pickInterest(WidgetTester tester, String id) async {
   final finder = find.byKey(Key('interest-$id'));
@@ -165,6 +192,48 @@ void main() {
     expect(location, '/home');
   });
 
+  testWidgets('あとでを続けて押しても、閉じた印の保存は 1 回', (tester) async {
+    _reduceMotion(tester);
+    late _DismissStore store;
+    await _open(
+      tester,
+      settingsStore: (prefs) =>
+          store = _DismissStore(prefs)..gate = Completer<void>(),
+    );
+    await _pickInterest(tester, 'language/en');
+    await tester.tap(find.byKey(const Key('welcome-later')));
+    await tester.pump();
+    await tester.tap(
+      find.byKey(const Key('welcome-later')),
+      warnIfMissed: false,
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    expect(store.dismisses, 1);
+    store.gate!.complete();
+    await tester.pumpAndSettle();
+    expect(location, '/home');
+    expect(store.dismisses, 1);
+  });
+
+  testWidgets('閉じた印を保存できなければ、ツアーのまま失敗を出し、もう一度押せる', (tester) async {
+    _reduceMotion(tester);
+    late _DismissStore store;
+    await _open(
+      tester,
+      settingsStore: (prefs) =>
+          store = _DismissStore(prefs)..error = Exception('disk'),
+    );
+    await _pickInterest(tester, 'language/en');
+    await _tap(tester, 'welcome-later');
+    expect(tester.takeException(), isNull);
+    expect(location, '/welcome');
+    expect(find.byKey(const Key('welcome-status')), findsOneWidget);
+    await _tap(tester, 'welcome-later');
+    expect(store.dismisses, 2);
+    expect(location, '/home');
+  });
+
   group('キー', () {
     testWidgets('Esc で「あとで」', (tester) async {
       await _open(tester);
@@ -197,6 +266,12 @@ void main() {
       await _key(tester, LogicalKeyboardKey.digit1);
       await _key(tester, LogicalKeyboardKey.digit9); // 範囲外は何もしない
       expect(on(_zhId), isTrue);
+      // 文字でなくキーで読む：日本語入力で全角の「２」が来ても、テンキーでも同じ。
+      await tester.sendKeyEvent(LogicalKeyboardKey.digit2, character: '２');
+      await tester.pumpAndSettle();
+      expect(on(_enId), isTrue);
+      await _key(tester, LogicalKeyboardKey.numpad2);
+      expect(on(_enId), isFalse);
 
       // ← で関心に戻ると、残るパックのチェックは保たれる。
       await _key(tester, LogicalKeyboardKey.arrowLeft);

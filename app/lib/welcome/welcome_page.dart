@@ -42,6 +42,9 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
   /// チェックを付けたときのパック。関心から戻ってきたとき、残るパックのチェックを保つ。
   List<String> _checkedFor = [];
   var _saving = false;
+
+  /// 「あとで」で閉じた印を保存しているあいだ。重ねて保存しない。
+  var _leaving = false;
   String? _error;
 
   /// 足したパック（最後のステップ用）。
@@ -71,12 +74,35 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
   // MARK: Actions
 
   Future<void> _later() async {
-    if (_saving) {
+    if (_saving || _leaving) {
       return;
     }
-    await ref.read(settingsProvider.notifier).dismissWelcome();
+    final l = AppLocalizations.of(context);
+    setState(() {
+      _leaving = true;
+      _error = null;
+    });
+    try {
+      await ref.read(settingsProvider.notifier).dismissWelcome();
+    } on TypleError catch (e) {
+      _fail(errorText(l, e));
+      return;
+    } catch (_) {
+      // 閉じた印を残せなければ、ホームへ移ってもツアーに戻されるので、ここで失敗を出す。
+      _fail(l.errorsLocalWriteFailed);
+      return;
+    }
     if (mounted) {
       context.go('/home');
+    }
+  }
+
+  void _fail(String text) {
+    if (mounted) {
+      setState(() {
+        _leaving = false;
+        _error = text;
+      });
     }
   }
 
@@ -166,6 +192,34 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
 
   // MARK: Keys
 
+  /// 1〜9 のキー（上の段とテンキー）と、その数。
+  static final _digits = <LogicalKeyboardKey, int>{
+    for (final (i, key) in const [
+      LogicalKeyboardKey.digit1,
+      LogicalKeyboardKey.digit2,
+      LogicalKeyboardKey.digit3,
+      LogicalKeyboardKey.digit4,
+      LogicalKeyboardKey.digit5,
+      LogicalKeyboardKey.digit6,
+      LogicalKeyboardKey.digit7,
+      LogicalKeyboardKey.digit8,
+      LogicalKeyboardKey.digit9,
+    ].indexed)
+      key: i + 1,
+    for (final (i, key) in const [
+      LogicalKeyboardKey.numpad1,
+      LogicalKeyboardKey.numpad2,
+      LogicalKeyboardKey.numpad3,
+      LogicalKeyboardKey.numpad4,
+      LogicalKeyboardKey.numpad5,
+      LogicalKeyboardKey.numpad6,
+      LogicalKeyboardKey.numpad7,
+      LogicalKeyboardKey.numpad8,
+      LogicalKeyboardKey.numpad9,
+    ].indexed)
+      key: i + 1,
+  };
+
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent) {
       return KeyEventResult.ignored;
@@ -200,12 +254,10 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
         _goTo(_Step.interests);
         return KeyEventResult.handled;
       }
-      final digit = int.tryParse(event.character ?? '');
+      // 文字（日本語入力では全角になる）でなくキーで読む。テンキーも同じ。
+      final digit = _digits[key];
       final entries = _entries;
-      if (digit != null &&
-          digit >= 1 &&
-          digit <= 9 &&
-          digit <= entries.length) {
+      if (digit != null && digit <= entries.length) {
         _toggle(entries[digit - 1].catalogId);
         return KeyEventResult.handled;
       }
@@ -304,7 +356,7 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
               key: const Key('welcome-later'),
               variant: TypleButtonVariant.ghost,
               size: TypleButtonSize.sm,
-              onPressed: _saving ? null : _later,
+              onPressed: _saving || _leaving ? null : _later,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
