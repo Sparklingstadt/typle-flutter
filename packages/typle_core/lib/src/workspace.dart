@@ -153,9 +153,8 @@ WorkspaceFile decodeWorkspaceFile(
       throw const FormatException('workspace file must be an object');
     }
     body = _WorkspaceBody.fromJson(decoded.cast<String, Object?>());
-  } on FormatException {
-    throw const TypleError('savedDataUnreadable');
-  } on TypeError {
+  } catch (_) {
+    // Swift 版の JSONDecoder と同じく、読みの中のどの失敗も（TypleError も）読めないファイルにする。
     throw const TypleError('savedDataUnreadable');
   }
   if (body.version != 1 || body.accountId != accountId || body.revision < 0) {
