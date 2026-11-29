@@ -388,6 +388,57 @@ void main() {
     });
   });
 
+  group('「単語リスト」を押したとき', () {
+    Future<void> tapLists(WidgetTester tester, {required bool drawer}) async {
+      if (drawer) {
+        await tester.tap(find.byKey(const Key('menu-button')));
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.byKey(const Key('nav-lists')));
+      await tester.pumpAndSettle();
+    }
+
+    for (final drawer in [false, true]) {
+      final where = drawer ? '幅 375 のドロワー' : 'サイドバー';
+      testWidgets('$where：変更があれば確認が出て、続けるなら編集は残り、破棄なら一覧へ', (tester) async {
+        await pumpLists(
+          tester,
+          lists: [_base()],
+          path: '/lists/a/edit',
+          width: drawer ? 375 : 1400,
+        );
+        await tester.enterText(find.byKey(const Key('name-field')), 'Changed');
+        await tester.pump();
+        await tapLists(tester, drawer: drawer);
+        expect(find.text('保存していない変更があります'), findsOneWidget);
+        await tester.tap(find.text('編集を続ける'));
+        await tester.pumpAndSettle();
+        expect(location, '/lists/a/edit');
+        expect(_text(tester, find.byKey(const Key('name-field'))), 'Changed');
+
+        await tapLists(tester, drawer: drawer);
+        await tester.tap(find.text('破棄して移動'));
+        await tester.pumpAndSettle();
+        expect(location, '/lists');
+        expect(find.byKey(const Key('name-field')), findsNothing);
+        expect(container.read(editorGuardProvider).dirty, isFalse);
+      });
+
+      testWidgets('$where：変更がなければ確認なしで一覧へ', (tester) async {
+        await pumpLists(
+          tester,
+          lists: [_base()],
+          path: '/lists/a/edit',
+          width: drawer ? 375 : 1400,
+        );
+        await tapLists(tester, drawer: drawer);
+        expect(find.text('保存していない変更があります'), findsNothing);
+        expect(location, '/lists');
+        expect(find.byKey(const Key('name-field')), findsNothing);
+      });
+    }
+  });
+
   testWidgets('幅 375 でもはみ出さない', (tester) async {
     await pumpLists(
       tester,

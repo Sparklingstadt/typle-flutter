@@ -34,31 +34,42 @@ class ShellScaffold extends ConsumerStatefulWidget {
 class _ShellScaffoldState extends ConsumerState<ShellScaffold> {
   final _scaffoldKey = GlobalKey<ScaffoldState>();
 
+  /// 移動の途中（確認や畳む待ち）に、もう一度押されても無視する。
+  bool _selecting = false;
+
   Future<void> _select(NavDestination item) async {
-    final shell = widget.shell;
-    final leavingLists =
-        shell.currentIndex == NavDestination.lists.branch &&
-        item.branch != NavDestination.lists.branch;
-    if (leavingLists) {
-      // 単語リストの編集で保存していない変更があるうちは、移る前に確認する。
-      if (ref.read(editorGuardProvider).dirty &&
-          (!await confirmDiscard(context) || !mounted)) {
-        return;
-      }
-      // 編集の画面を畳んで、リストの枝が一覧に戻った状態で離れる（残った編集画面を、あとで開き直さない）。
-      final router = GoRouter.of(context);
-      if (router.routerDelegate.currentConfiguration.uri.path != '/lists') {
-        router.go('/lists');
-        await WidgetsBinding.instance.endOfFrame;
-        if (!mounted) {
+    if (_selecting) {
+      return;
+    }
+    _selecting = true;
+    try {
+      final shell = widget.shell;
+      if (shell.currentIndex == NavDestination.lists.branch) {
+        // 単語リストの編集で保存していない変更があるうちは、移り先が一覧自身でも確認する。
+        if (ref.read(editorGuardProvider).dirty &&
+            (!await confirmDiscard(context) || !mounted)) {
+          return;
+        }
+        // 編集の画面を畳んで、リストの枝が一覧に戻った状態にする（残った編集画面を、あとで開き直さない）。
+        final router = GoRouter.of(context);
+        if (router.routerDelegate.currentConfiguration.uri.path != '/lists') {
+          router.go('/lists');
+          await WidgetsBinding.instance.endOfFrame;
+          if (!mounted) {
+            return;
+          }
+        }
+        if (item.branch == NavDestination.lists.branch) {
           return;
         }
       }
+      shell.goBranch(
+        item.branch,
+        initialLocation: item.branch == shell.currentIndex,
+      );
+    } finally {
+      _selecting = false;
     }
-    shell.goBranch(
-      item.branch,
-      initialLocation: item.branch == shell.currentIndex,
-    );
   }
 
   @override
