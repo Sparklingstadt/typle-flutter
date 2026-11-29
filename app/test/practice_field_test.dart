@@ -26,7 +26,15 @@ Widget host({
 void main() {
   testWidgets('入力は判定に渡る', (tester) async {
     final commits = <String>[];
-    await tester.pumpWidget(host(judged: 'ab', onCommit: (v) { commits.add(v); return judgedFor(v); }));
+    await tester.pumpWidget(
+      host(
+        judged: 'ab',
+        onCommit: (v) {
+          commits.add(v);
+          return judgedFor(v);
+        },
+      ),
+    );
     await tester.enterText(find.byType(TextField), 'abc');
     expect(commits, ['abc']);
   });
@@ -35,21 +43,42 @@ void main() {
     await tester.pumpWidget(host(judged: 'ab', onCommit: (_) => 'ab'));
     await tester.enterText(find.byType(TextField), 'abx');
     await tester.pump();
-    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'ab');
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      'ab',
+    );
   });
 
   testWidgets('貼り付けのような複数文字の増加は判定せず戻す', (tester) async {
     final commits = <String>[];
-    await tester.pumpWidget(host(judged: 'a', onCommit: (v) { commits.add(v); return judgedFor(v); }));
+    await tester.pumpWidget(
+      host(
+        judged: 'a',
+        onCommit: (v) {
+          commits.add(v);
+          return judgedFor(v);
+        },
+      ),
+    );
     await tester.enterText(find.byType(TextField), 'abcdef');
     await tester.pump();
     expect(commits, isEmpty);
-    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'a');
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      'a',
+    );
   });
 
   testWidgets('変換中は判定しない', (tester) async {
     final commits = <String>[];
-    await tester.pumpWidget(host(onCommit: (v) { commits.add(v); return judgedFor(v); }));
+    await tester.pumpWidget(
+      host(
+        onCommit: (v) {
+          commits.add(v);
+          return judgedFor(v);
+        },
+      ),
+    );
     await tester.showKeyboard(find.byType(TextField));
     tester.testTextInput.updateEditingValue(
       const TextEditingValue(
@@ -90,7 +119,10 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pump();
     expect(returns, 1);
-    expect(tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus, true);
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus,
+      true,
+    );
   });
 
   testWidgets('onReturn が null でもソフトキーボードの Return でフォーカスを保つ', (tester) async {
@@ -98,7 +130,10 @@ void main() {
     await tester.showKeyboard(find.byType(TextField));
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pump();
-    expect(tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus, true);
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus,
+      true,
+    );
   });
 
   testWidgets('実機の Return のあとに action が来ても onReturn は 1 回', (tester) async {
@@ -138,7 +173,9 @@ void main() {
     );
     await tester.pump();
     await tester.pumpWidget(build(''));
-    final controller = tester.widget<TextField>(find.byType(TextField)).controller!;
+    final controller = tester
+        .widget<TextField>(find.byType(TextField))
+        .controller!;
     expect(controller.text, '');
     expect(controller.value.composing.isCollapsed, true);
     tester.testTextInput.updateEditingValue(
@@ -168,7 +205,10 @@ void main() {
   testWidgets('judged が変わらないとき欄は同期で戻る', (tester) async {
     await tester.pumpWidget(host(judged: 'ab', onCommit: (_) => 'ab'));
     await tester.enterText(find.byType(TextField), 'abx');
-    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'ab');
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      'ab',
+    );
   });
 
   testWidgets('変換中の Esc と Return は渡さず、握りつぶさない', (tester) async {
@@ -212,11 +252,18 @@ void main() {
   });
 
   testWidgets('フレームの間に2つの更新が来ても英語の文字を落とさない', (tester) async {
-    await tester.pumpWidget(_Typing(words: const [Word(display: 'abcd', input: 'abcd')]));
+    await tester.pumpWidget(
+      _Typing(
+        words: const [Word(display: 'abcd', input: 'abcd')],
+      ),
+    );
     await tester.showKeyboard(find.byType(TextField));
     for (final text in ['a', 'ab', 'abc']) {
       tester.testTextInput.updateEditingValue(
-        TextEditingValue(text: text, selection: TextSelection.collapsed(offset: text.length)),
+        TextEditingValue(
+          text: text,
+          selection: TextSelection.collapsed(offset: text.length),
+        ),
       );
     }
     final state = _Typing.last!;
@@ -225,12 +272,19 @@ void main() {
   });
 
   testWidgets('フレームの間に2つの更新が来てもローマ字のキーを落とさない', (tester) async {
-    await tester.pumpWidget(_Typing(words: const [Word(display: 'し', input: 'しあ')]));
+    await tester.pumpWidget(
+      _Typing(
+        words: const [Word(display: 'し', input: 'しあ')],
+      ),
+    );
     await tester.showKeyboard(find.byType(TextField));
     for (final key in ['s', 'h', 'i']) {
       final text = _Typing.last!.session.input + key;
       tester.testTextInput.updateEditingValue(
-        TextEditingValue(text: text, selection: TextSelection.collapsed(offset: text.length)),
+        TextEditingValue(
+          text: text,
+          selection: TextSelection.collapsed(offset: text.length),
+        ),
       );
     }
     final state = _Typing.last!;

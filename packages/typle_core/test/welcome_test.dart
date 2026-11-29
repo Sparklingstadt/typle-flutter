@@ -90,7 +90,9 @@ void main() {
   });
 
   test('testSampleListsFillTheWeekOnAnyDay', () {
-    final weekStart = startOfWeek(DateTime.fromMillisecondsSinceEpoch(1800000000000, isUtc: true));
+    final weekStart = startOfWeek(
+      DateTime.fromMillisecondsSinceEpoch(1800000000000, isUtc: true),
+    );
     for (final offset in [0, 3600, 3 * 86400, 6 * 86400 + 3600]) {
       final now = weekStart.add(Duration(seconds: offset + 60));
       final lists = sampleLists(now: now, weekStart: weekStart);

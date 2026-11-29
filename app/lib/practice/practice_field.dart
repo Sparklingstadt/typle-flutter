@@ -35,6 +35,7 @@ class _PracticeFieldState extends State<PracticeField> {
   late final TextEditingController _controller = TextEditingController(
     text: widget.judged,
   );
+
   /// 判定済みの入力。[onCommit] の戻り値か、親から渡された [PracticeField.judged]。
   late String _judged;
   bool _wasComposing = false;
@@ -175,7 +176,8 @@ class _PracticeFieldState extends State<PracticeField> {
         onSubmitted: (_) {
           final at = _returnHandledAt;
           if (at != null &&
-              DateTime.now().difference(at) < const Duration(milliseconds: 100)) {
+              DateTime.now().difference(at) <
+                  const Duration(milliseconds: 100)) {
             return;
           }
           if (!_composing) {

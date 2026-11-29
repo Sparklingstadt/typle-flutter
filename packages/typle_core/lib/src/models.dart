@@ -4,7 +4,6 @@ import 'packs.dart' show WordPack;
 import 'support.dart' show integralOrNull;
 import 'writing.dart' show WritingMark;
 
-
 const _listEq = ListEquality<Object?>();
 const Object _unset = Object();
 
@@ -18,10 +17,13 @@ class TypleError implements Exception {
 
   @override
   bool operator ==(Object other) =>
-      other is TypleError && other.key == key && const MapEquality<String, String>().equals(other.values, values);
+      other is TypleError &&
+      other.key == key &&
+      const MapEquality<String, String>().equals(other.values, values);
 
   @override
-  int get hashCode => Object.hash(key, const MapEquality<String, String>().hash(values));
+  int get hashCode =>
+      Object.hash(key, const MapEquality<String, String>().hash(values));
 
   @override
   String toString() => 'TypleError($key, $values)';
@@ -53,7 +55,12 @@ T? _optional<T>(Map<String, Object?> json, String key) {
 
 /// 整数の値は整数で書く（Swift の JSONEncoder と JSON.stringify は `5` と書き、Dart の double は `5.0` と書く）。
 /// 大きさの上限の計測が Web 版・Swift と同じバイト数になる。
-num _jsonNumber(double value) => value.isFinite && value == value.truncateToDouble() && value.abs() < 9007199254740992 ? value.toInt() : value;
+num _jsonNumber(double value) =>
+    value.isFinite &&
+        value == value.truncateToDouble() &&
+        value.abs() < 9007199254740992
+    ? value.toInt()
+    : value;
 
 double _requiredDouble(Map<String, Object?> json, String key) {
   final v = json[key];
@@ -85,7 +92,10 @@ List<String>? _optionalStrings(Map<String, Object?> json, String key) {
   throw _bad('$key has the wrong type');
 }
 
-List<Map<String, Object?>> _requiredObjects(Map<String, Object?> json, String key) {
+List<Map<String, Object?>> _requiredObjects(
+  Map<String, Object?> json,
+  String key,
+) {
   final v = json[key];
   if (v is List) return [for (final e in v) _object(e, key)];
   throw _bad('$key is missing or has the wrong type');
@@ -99,28 +109,40 @@ class Word {
   /// command・code・word（v0.108.0）。保存されたまま持ち、ないときは書き出さない。
   final String? inputType;
 
-  const Word({required this.display, required this.input, this.annotation = '', this.inputType});
+  const Word({
+    required this.display,
+    required this.input,
+    this.annotation = '',
+    this.inputType,
+  });
 
   factory Word.fromJson(Map<String, Object?> json) => Word(
-        display: _required<String>(json, 'display'),
-        input: _required<String>(json, 'input'),
-        annotation: _required<String>(json, 'annotation'),
-        inputType: _optional<String>(json, 'input_type'),
-      );
+    display: _required<String>(json, 'display'),
+    input: _required<String>(json, 'input'),
+    annotation: _required<String>(json, 'annotation'),
+    inputType: _optional<String>(json, 'input_type'),
+  );
 
   Map<String, Object?> toJson() => {
-        'display': display,
-        'input': input,
-        'annotation': annotation,
-        if (inputType != null) 'input_type': inputType,
-      };
+    'display': display,
+    'input': input,
+    'annotation': annotation,
+    if (inputType != null) 'input_type': inputType,
+  };
 
-  Word copyWith({String? display, String? input, String? annotation, Object? inputType = _unset}) => Word(
-        display: display ?? this.display,
-        input: input ?? this.input,
-        annotation: annotation ?? this.annotation,
-        inputType: identical(inputType, _unset) ? this.inputType : inputType as String?,
-      );
+  Word copyWith({
+    String? display,
+    String? input,
+    String? annotation,
+    Object? inputType = _unset,
+  }) => Word(
+    display: display ?? this.display,
+    input: input ?? this.input,
+    annotation: annotation ?? this.annotation,
+    inputType: identical(inputType, _unset)
+        ? this.inputType
+        : inputType as String?,
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -139,22 +161,33 @@ class PracticeDevice {
   final String name;
   final String layout;
 
-  const PracticeDevice({required this.id, required this.name, this.layout = ''});
+  const PracticeDevice({
+    required this.id,
+    required this.name,
+    this.layout = '',
+  });
 
   factory PracticeDevice.fromJson(Map<String, Object?> json) => PracticeDevice(
-        id: _required<String>(json, 'id'),
-        name: _required<String>(json, 'name'),
-        layout: _required<String>(json, 'layout'),
-      );
+    id: _required<String>(json, 'id'),
+    name: _required<String>(json, 'name'),
+    layout: _required<String>(json, 'layout'),
+  );
 
   Map<String, Object?> toJson() => {'id': id, 'name': name, 'layout': layout};
 
   PracticeDevice copyWith({String? id, String? name, String? layout}) =>
-      PracticeDevice(id: id ?? this.id, name: name ?? this.name, layout: layout ?? this.layout);
+      PracticeDevice(
+        id: id ?? this.id,
+        name: name ?? this.name,
+        layout: layout ?? this.layout,
+      );
 
   @override
   bool operator ==(Object other) =>
-      other is PracticeDevice && other.id == id && other.name == name && other.layout == layout;
+      other is PracticeDevice &&
+      other.id == id &&
+      other.name == name &&
+      other.layout == layout;
 
   @override
   int get hashCode => Object.hash(id, name, layout);
@@ -197,22 +230,24 @@ class StoredRecord {
       date: _required<String>(json, 'date'),
       mistakes: _optionalInt(json, 'mistakes'),
       accuracy: _optionalDouble(json, 'accuracy'),
-      device: device == null ? null : PracticeDevice.fromJson(_object(device, 'device')),
+      device: device == null
+          ? null
+          : PracticeDevice.fromJson(_object(device, 'device')),
       wordCount: _optionalInt(json, 'wordCount'),
       mode: json['mode'] as String?,
     );
   }
 
   Map<String, Object?> toJson() => {
-        if (id != null) 'id': id,
-        'time': _jsonNumber(time),
-        'date': date,
-        if (mistakes != null) 'mistakes': mistakes,
-        if (accuracy != null) 'accuracy': _jsonNumber(accuracy!),
-        if (device != null) 'device': device!.toJson(),
-        if (wordCount != null) 'wordCount': wordCount,
-        if (mode != null) 'mode': mode,
-      };
+    if (id != null) 'id': id,
+    'time': _jsonNumber(time),
+    'date': date,
+    if (mistakes != null) 'mistakes': mistakes,
+    if (accuracy != null) 'accuracy': _jsonNumber(accuracy!),
+    if (device != null) 'device': device!.toJson(),
+    if (wordCount != null) 'wordCount': wordCount,
+    if (mode != null) 'mode': mode,
+  };
 
   StoredRecord copyWith({
     Object? id = _unset,
@@ -223,17 +258,18 @@ class StoredRecord {
     Object? device = _unset,
     Object? wordCount = _unset,
     Object? mode = _unset,
-  }) =>
-      StoredRecord(
-        id: identical(id, _unset) ? this.id : id as String?,
-        time: time ?? this.time,
-        date: date ?? this.date,
-        mistakes: identical(mistakes, _unset) ? this.mistakes : mistakes as int?,
-        accuracy: identical(accuracy, _unset) ? this.accuracy : accuracy as double?,
-        device: identical(device, _unset) ? this.device : device as PracticeDevice?,
-        wordCount: identical(wordCount, _unset) ? this.wordCount : wordCount as int?,
-        mode: identical(mode, _unset) ? this.mode : mode as String?,
-      );
+  }) => StoredRecord(
+    id: identical(id, _unset) ? this.id : id as String?,
+    time: time ?? this.time,
+    date: date ?? this.date,
+    mistakes: identical(mistakes, _unset) ? this.mistakes : mistakes as int?,
+    accuracy: identical(accuracy, _unset) ? this.accuracy : accuracy as double?,
+    device: identical(device, _unset) ? this.device : device as PracticeDevice?,
+    wordCount: identical(wordCount, _unset)
+        ? this.wordCount
+        : wordCount as int?,
+    mode: identical(mode, _unset) ? this.mode : mode as String?,
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -248,7 +284,8 @@ class StoredRecord {
       other.mode == mode;
 
   @override
-  int get hashCode => Object.hash(id, time, date, mistakes, accuracy, device, wordCount, mode);
+  int get hashCode =>
+      Object.hash(id, time, date, mistakes, accuracy, device, wordCount, mode);
 }
 
 class ListOrigin {
@@ -256,12 +293,14 @@ class ListOrigin {
 
   const ListOrigin({required this.listId});
 
-  factory ListOrigin.fromJson(Map<String, Object?> json) => ListOrigin(listId: _required<String>(json, 'listId'));
+  factory ListOrigin.fromJson(Map<String, Object?> json) =>
+      ListOrigin(listId: _required<String>(json, 'listId'));
 
   Map<String, Object?> toJson() => {'listId': listId};
 
   @override
-  bool operator ==(Object other) => other is ListOrigin && other.listId == listId;
+  bool operator ==(Object other) =>
+      other is ListOrigin && other.listId == listId;
 
   @override
   int get hashCode => listId.hashCode;
@@ -316,29 +355,38 @@ class WordList {
       tags: _optionalStrings(json, 'tags'),
       group: _optional<String>(json, 'group'),
       levels: _optionalStrings(json, 'levels'),
-      words: [for (final w in _requiredObjects(json, 'words')) Word.fromJson(w)],
-      records: [for (final r in _requiredObjects(json, 'records')) StoredRecord.fromJson(r)],
+      words: [
+        for (final w in _requiredObjects(json, 'words')) Word.fromJson(w),
+      ],
+      records: [
+        for (final r in _requiredObjects(json, 'records'))
+          StoredRecord.fromJson(r),
+      ],
       createdAt: _required<String>(json, 'createdAt'),
       packId: _optional<String>(json, 'packId'),
-      origin: origin == null ? null : ListOrigin.fromJson(_object(origin, 'origin')),
-      writing: json.containsKey('writing') ? WritingMark.fromJson(_object(json['writing'], 'writing')) : null,
+      origin: origin == null
+          ? null
+          : ListOrigin.fromJson(_object(origin, 'origin')),
+      writing: json.containsKey('writing')
+          ? WritingMark.fromJson(_object(json['writing'], 'writing'))
+          : null,
     );
   }
 
   Map<String, Object?> toJson() => {
-        'id': id,
-        'name': name,
-        if (category != null) 'category': category,
-        if (tags != null) 'tags': tags,
-        if (group != null) 'group': group,
-        if (levels != null) 'levels': levels,
-        'words': [for (final w in words) w.toJson()],
-        'records': [for (final r in records) r.toJson()],
-        'createdAt': createdAt,
-        if (packId != null) 'packId': packId,
-        if (origin != null) 'origin': origin!.toJson(),
-        if (writing != null) 'writing': writing!.toJson(),
-      };
+    'id': id,
+    'name': name,
+    if (category != null) 'category': category,
+    if (tags != null) 'tags': tags,
+    if (group != null) 'group': group,
+    if (levels != null) 'levels': levels,
+    'words': [for (final w in words) w.toJson()],
+    'records': [for (final r in records) r.toJson()],
+    'createdAt': createdAt,
+    if (packId != null) 'packId': packId,
+    if (origin != null) 'origin': origin!.toJson(),
+    if (writing != null) 'writing': writing!.toJson(),
+  };
 
   /// フォローしている公式パックのリスト。変えられるのはカタログだけ（Web 版は編集を拒む）。
   bool get isFollowed => origin != null;
@@ -356,21 +404,22 @@ class WordList {
     Object? packId = _unset,
     Object? origin = _unset,
     Object? writing = _unset,
-  }) =>
-      WordList(
-        id: id ?? this.id,
-        name: name ?? this.name,
-        category: identical(category, _unset) ? this.category : category as String?,
-        tags: identical(tags, _unset) ? this.tags : tags as List<String>?,
-        group: identical(group, _unset) ? this.group : group as String?,
-        levels: identical(levels, _unset) ? this.levels : levels as List<String>?,
-        words: words ?? this.words,
-        records: records ?? this.records,
-        createdAt: createdAt ?? this.createdAt,
-        packId: identical(packId, _unset) ? this.packId : packId as String?,
-        origin: identical(origin, _unset) ? this.origin : origin as ListOrigin?,
-        writing: identical(writing, _unset) ? this.writing : writing as WritingMark?,
-      );
+  }) => WordList(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    category: identical(category, _unset) ? this.category : category as String?,
+    tags: identical(tags, _unset) ? this.tags : tags as List<String>?,
+    group: identical(group, _unset) ? this.group : group as String?,
+    levels: identical(levels, _unset) ? this.levels : levels as List<String>?,
+    words: words ?? this.words,
+    records: records ?? this.records,
+    createdAt: createdAt ?? this.createdAt,
+    packId: identical(packId, _unset) ? this.packId : packId as String?,
+    origin: identical(origin, _unset) ? this.origin : origin as ListOrigin?,
+    writing: identical(writing, _unset)
+        ? this.writing
+        : writing as WritingMark?,
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -390,19 +439,19 @@ class WordList {
 
   @override
   int get hashCode => Object.hash(
-        id,
-        name,
-        category,
-        tags == null ? null : _listEq.hash(tags),
-        group,
-        levels == null ? null : _listEq.hash(levels),
-        _listEq.hash(words),
-        _listEq.hash(records),
-        createdAt,
-        packId,
-        origin,
-        writing,
-      );
+    id,
+    name,
+    category,
+    tags == null ? null : _listEq.hash(tags),
+    group,
+    levels == null ? null : _listEq.hash(levels),
+    _listEq.hash(words),
+    _listEq.hash(records),
+    createdAt,
+    packId,
+    origin,
+    writing,
+  );
 }
 
 class WorkspaceDocument {
@@ -412,14 +461,21 @@ class WorkspaceDocument {
   /// アカウントが保存した単語パック。ないとき（この端末、パック以前のアカウント）は null。
   final List<WordPack>? packs;
 
-  const WorkspaceDocument({required this.lists, required this.devices, this.packs});
+  const WorkspaceDocument({
+    required this.lists,
+    required this.devices,
+    this.packs,
+  });
 
-  WorkspaceDocument copyWith({List<WordList>? lists, List<PracticeDevice>? devices, Object? packs = _unset}) =>
-      WorkspaceDocument(
-        lists: lists ?? this.lists,
-        devices: devices ?? this.devices,
-        packs: identical(packs, _unset) ? this.packs : packs as List<WordPack>?,
-      );
+  WorkspaceDocument copyWith({
+    List<WordList>? lists,
+    List<PracticeDevice>? devices,
+    Object? packs = _unset,
+  }) => WorkspaceDocument(
+    lists: lists ?? this.lists,
+    devices: devices ?? this.devices,
+    packs: identical(packs, _unset) ? this.packs : packs as List<WordPack>?,
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -429,5 +485,9 @@ class WorkspaceDocument {
       _listEq.equals(other.packs, packs);
 
   @override
-  int get hashCode => Object.hash(_listEq.hash(lists), _listEq.hash(devices), packs == null ? null : _listEq.hash(packs));
+  int get hashCode => Object.hash(
+    _listEq.hash(lists),
+    _listEq.hash(devices),
+    packs == null ? null : _listEq.hash(packs),
+  );
 }

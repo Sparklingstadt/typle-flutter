@@ -3,9 +3,12 @@
 // ゾーンのない時刻は端末のローカル。
 
 final _iso = RegExp(
-    r'^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d+))?)?(Z|[+-]\d{2}:\d{2})?$');
+  r'^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d+))?)?(Z|[+-]\d{2}:\d{2})?$',
+);
 final _dateOnly = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$');
-final _slash = RegExp(r'^(\d{4})/(\d{1,2})/(\d{1,2})(?: (\d{1,2}):(\d{2})(?::(\d{2}))?)?$');
+final _slash = RegExp(
+  r'^(\d{4})/(\d{1,2})/(\d{1,2})(?: (\d{1,2}):(\d{2})(?::(\d{2}))?)?$',
+);
 
 /// 保存された日付を読む。Typle が受け付けない形なら null。
 DateTime? parseDate(String value) {
@@ -14,7 +17,9 @@ DateTime? parseDate(String value) {
     final zone = iso[8];
     final second = iso[6];
     // ゾーン付きは「秒あり」か「秒なし」、ゾーンなしは秒の有無を問わない。
-    final y = int.parse(iso[1]!), mo = int.parse(iso[2]!), d = int.parse(iso[3]!);
+    final y = int.parse(iso[1]!),
+        mo = int.parse(iso[2]!),
+        d = int.parse(iso[3]!);
     final h = int.parse(iso[4]!), mi = int.parse(iso[5]!);
     final s = second == null ? 0 : int.parse(second);
     // Go や Python は9桁まで書くので、ミリ秒（3桁）に切る。
@@ -24,7 +29,8 @@ DateTime? parseDate(String value) {
       if (utc == null) return null;
       if (zone == 'Z') return utc;
       final sign = zone[0] == '-' ? -1 : 1;
-      final oh = int.parse(zone.substring(1, 3)), om = int.parse(zone.substring(4, 6));
+      final oh = int.parse(zone.substring(1, 3)),
+          om = int.parse(zone.substring(4, 6));
       if (oh > 23 || om > 59) return null;
       return utc.subtract(Duration(minutes: sign * (oh * 60 + om)));
     }
@@ -32,7 +38,16 @@ DateTime? parseDate(String value) {
   }
   final date = _dateOnly.firstMatch(value);
   if (date != null) {
-    return _build(int.parse(date[1]!), int.parse(date[2]!), int.parse(date[3]!), 0, 0, 0, 0, utc: true);
+    return _build(
+      int.parse(date[1]!),
+      int.parse(date[2]!),
+      int.parse(date[3]!),
+      0,
+      0,
+      0,
+      0,
+      utc: true,
+    );
   }
   final slash = _slash.firstMatch(value);
   if (slash != null) {
@@ -51,20 +66,39 @@ DateTime? parseDate(String value) {
 }
 
 /// 範囲外（2月30日・25時など）は null。ローカルの時刻は UTC にして返す。
-DateTime? _build(int y, int mo, int d, int h, int mi, int s, int ms, {required bool utc}) {
-  final date = utc ? DateTime.utc(y, mo, d, h, mi, s, ms) : DateTime(y, mo, d, h, mi, s, ms);
-  if (date.year != y || date.month != mo || date.day != d || date.hour != h || date.minute != mi || date.second != s) {
+DateTime? _build(
+  int y,
+  int mo,
+  int d,
+  int h,
+  int mi,
+  int s,
+  int ms, {
+  required bool utc,
+}) {
+  final date = utc
+      ? DateTime.utc(y, mo, d, h, mi, s, ms)
+      : DateTime(y, mo, d, h, mi, s, ms);
+  if (date.year != y ||
+      date.month != mo ||
+      date.day != d ||
+      date.hour != h ||
+      date.minute != mi ||
+      date.second != s) {
     return null;
   }
   return date.toUtc();
 }
 
 /// `Date.prototype.toISOString`：ミリ秒つきの UTC。例：`2026-10-10T02:00:00.000Z`。
-String isoString(DateTime date) =>
-    DateTime.fromMillisecondsSinceEpoch(date.millisecondsSinceEpoch, isUtc: true).toIso8601String();
+String isoString(DateTime date) => DateTime.fromMillisecondsSinceEpoch(
+  date.millisecondsSinceEpoch,
+  isUtc: true,
+).toIso8601String();
 
 /// 保存された日付の 1970 年からのミリ秒。読めなければ 0（記録は読むときに検証済み）。
-double timeOf(String value) => (parseDate(value)?.millisecondsSinceEpoch ?? 0).toDouble();
+double timeOf(String value) =>
+    (parseDate(value)?.millisecondsSinceEpoch ?? 0).toDouble();
 
 /// 日の区切りの規則。既定は端末のローカル時刻。テストはゾーンを決めた実装を渡す。
 /// 返す時刻はどれも UTC。
@@ -110,13 +144,25 @@ class LocalDayCalendar implements DayCalendar {
   @override
   DateTime addDaysKeepingTime(DateTime instant, int days) {
     final l = instant.toLocal();
-    return DateTime(l.year, l.month, l.day + days, l.hour, l.minute, l.second, l.millisecond).toUtc();
+    return DateTime(
+      l.year,
+      l.month,
+      l.day + days,
+      l.hour,
+      l.minute,
+      l.second,
+      l.millisecond,
+    ).toUtc();
   }
 
   @override
   int daysBetween(DateTime from, DateTime to) {
     final a = from.toLocal(), b = to.toLocal();
-    return DateTime.utc(b.year, b.month, b.day).difference(DateTime.utc(a.year, a.month, a.day)).inDays;
+    return DateTime.utc(
+      b.year,
+      b.month,
+      b.day,
+    ).difference(DateTime.utc(a.year, a.month, a.day)).inDays;
   }
 
   @override

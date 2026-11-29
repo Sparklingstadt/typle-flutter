@@ -1,4 +1,5 @@
 // scripts/gen-nfc-pairs.mjs が Node の NFC から作った。手で直さない。
+// dart format off
 // Unicode 18.0
 
 /// 基底文字 + 結合文字 → 合成した 1 文字。合成した文字も基底になるので、重ねた結合文字の連鎖も引ける。

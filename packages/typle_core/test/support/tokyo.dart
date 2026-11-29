@@ -36,13 +36,26 @@ class ZoneCalendar implements DayCalendar {
   @override
   DateTime addDaysKeepingTime(DateTime instant, int days) {
     final t = _at(instant);
-    return tz.TZDateTime(_location, t.year, t.month, t.day + days, t.hour, t.minute, t.second, t.millisecond).toUtc();
+    return tz.TZDateTime(
+      _location,
+      t.year,
+      t.month,
+      t.day + days,
+      t.hour,
+      t.minute,
+      t.second,
+      t.millisecond,
+    ).toUtc();
   }
 
   @override
   int daysBetween(DateTime from, DateTime to) {
     final a = _at(from), b = _at(to);
-    return DateTime.utc(b.year, b.month, b.day).difference(DateTime.utc(a.year, a.month, a.day)).inDays;
+    return DateTime.utc(
+      b.year,
+      b.month,
+      b.day,
+    ).difference(DateTime.utc(a.year, a.month, a.day)).inDays;
   }
 
   @override

@@ -1,7 +1,9 @@
 import 'dart:math';
 
 /// JavaScript の `Array.from(string)`。文字列をコードポイントごとに分ける。
-List<String> codePoints(String s) => [for (final r in s.runes) String.fromCharCode(r)];
+List<String> codePoints(String s) => [
+  for (final r in s.runes) String.fromCharCode(r),
+];
 
 /// Swift の `trimmed`（`whitespacesAndNewlines`）と同じ空白を両端から落とす。
 String jsTrim(String s) {
@@ -63,7 +65,9 @@ int _compareNumeric(String a, String b) {
     if (bothDigits) {
       final nx = x.replaceFirst(RegExp(r'^0+'), '');
       final ny = y.replaceFirst(RegExp(r'^0+'), '');
-      c = nx.length != ny.length ? nx.length.compareTo(ny.length) : nx.compareTo(ny);
+      c = nx.length != ny.length
+          ? nx.length.compareTo(ny.length)
+          : nx.compareTo(ny);
     } else {
       c = x.compareTo(y);
     }

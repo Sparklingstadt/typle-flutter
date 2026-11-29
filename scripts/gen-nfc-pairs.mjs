@@ -31,6 +31,7 @@ for (let cp = 0x20; cp <= 0x2fa1f; cp++) {
 }
 const out = [];
 out.push('// scripts/gen-nfc-pairs.mjs が Node の NFC から作った。手で直さない。');
+out.push('// dart format off');
 out.push(`// Unicode ${process.versions.unicode}`);
 out.push('');
 out.push('/// 基底文字 + 結合文字 → 合成した 1 文字。合成した文字も基底になるので、重ねた結合文字の連鎖も引ける。');

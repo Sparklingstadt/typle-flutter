@@ -224,7 +224,12 @@ const Map<String, String> cyrillicLatin = {
   'ч': 'ch',
   'ш': 'sh',
   'щ': 'shch',
-  'ъ': '"', 'ы': 'y', 'ь': "'", 'э': 'e', 'ю': 'yu', 'я': 'ya',
+  'ъ': '"',
+  'ы': 'y',
+  'ь': "'",
+  'э': 'e',
+  'ю': 'yu',
+  'я': 'ya',
 };
 
 List<String> cyrillicAlternatives(String target) {

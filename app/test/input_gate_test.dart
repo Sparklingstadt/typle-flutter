@@ -9,7 +9,12 @@ void main() {
     );
   });
   test('確定した1文字は判定に渡す', () {
-    final a = gate(judged: 'ab', text: 'abc', composing: false, wasComposing: false);
+    final a = gate(
+      judged: 'ab',
+      text: 'abc',
+      composing: false,
+      wasComposing: false,
+    );
     expect((a as Judge).committed, 'abc');
   });
   test('変換の確定で複数文字が一度に増えても判定に渡す', () {

@@ -114,7 +114,8 @@ class WorkspaceFile {
 }
 
 int _int(num value) =>
-    integralOrNull(value) ?? (throw const FormatException('expected an integer'));
+    integralOrNull(value) ??
+    (throw const FormatException('expected an integer'));
 
 /// 保存した workspace は、アカウントと同じく 1 MiB までのリストを持てる。
 const maxWorkspaceBytes = 1024 * 1024;
