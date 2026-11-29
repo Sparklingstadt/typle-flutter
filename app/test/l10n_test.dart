@@ -44,6 +44,24 @@ void main() {
     }
   });
 
+  test('保存先を指す文言は「この端末」でなく「このアプリ」と言う', () {
+    const keys = [
+      'dashboardSourceLocal',
+      'storageLocal',
+      'settingsLanguageNote',
+      'errorsLocalReadFailed',
+      'errorsLocalWriteFailed',
+      'devicesCurrentHeading',
+      'devicesCurrentChangeLabel',
+      'devicesDialogUse',
+      'devicesDescription',
+    ];
+    for (final k in keys) {
+      expect(ja[k], isNotNull, reason: k);
+      expect(ja[k], isNot(contains('この端末')), reason: k);
+    }
+  });
+
   test('errorText は {name} を埋める', () {
     final l = lookupAppLocalizations(const Locale('ja'));
     expect(

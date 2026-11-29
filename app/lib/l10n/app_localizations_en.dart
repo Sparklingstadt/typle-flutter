@@ -44,7 +44,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboardSourceLocal =>
-      'Totals are based on the records saved on this device.';
+      'Totals are based on the records saved in this app.';
 
   @override
   String get dashboardPractice => 'Practice';
@@ -256,7 +256,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get devicesDescription =>
-      'Register the devices and keyboards you practise on. Choose one in “Practice” and your records will show which device you used.';
+      'Register the keyboards you practise on as devices. Choose one in “Practice” and your records will show which device you used.';
 
   @override
   String devicesUsage(int p0, String p1) {
@@ -339,14 +339,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get devicesEmptyExample => 'e.g. Magic Keyboard (JIS), HHKB (US)';
 
   @override
-  String get devicesCurrentHeading => 'Device used for practice here';
+  String get devicesCurrentHeading => 'Device used for practice';
 
   @override
   String get devicesCurrentChange => 'Change';
 
   @override
   String devicesCurrentChangeLabel(String p0) {
-    return 'Change the device used for practice here (current: $p0)';
+    return 'Change the device used for practice (current: $p0)';
   }
 
   @override
@@ -404,7 +404,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Noting the layout or settings helps when you compare records.';
 
   @override
-  String get devicesDialogUse => 'Use this device for practice here';
+  String get devicesDialogUse => 'Use this device for practice';
 
   @override
   String get devicesDialogUseHelp =>
@@ -516,7 +516,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navThemeToDark => 'Switch to dark mode';
 
   @override
-  String get storageLocal => 'Saved on this device';
+  String get storageLocal => 'Saved in this app';
 
   @override
   String get practiceEmpty =>
@@ -1117,7 +1117,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsLanguageNote =>
-      'The language you choose is saved on this device.';
+      'The language you choose is saved in this app.';
 
   @override
   String get settingsLanguageCurrent => 'In use';
@@ -1626,11 +1626,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorsLocalReadFailed =>
-      'Cannot read the data saved on this device. The original data has not been changed.';
+      'Cannot read the data saved in this app. The original data has not been changed.';
 
   @override
   String get errorsLocalWriteFailed =>
-      'Cannot save on this device. Check the free space and try again.';
+      'Cannot save in this app. Check the free space and try again.';
 
   @override
   String get practiceModeLabel => 'Practice mode';

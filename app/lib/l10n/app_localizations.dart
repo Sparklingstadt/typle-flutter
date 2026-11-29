@@ -167,7 +167,7 @@ abstract class AppLocalizations {
   /// No description provided for @dashboardSourceLocal.
   ///
   /// In ja, this message translates to:
-  /// **'この端末に保存された記録から集計しています。'**
+  /// **'このアプリに保存された記録から集計しています。'**
   String get dashboardSourceLocal;
 
   /// No description provided for @dashboardPractice.
@@ -491,7 +491,7 @@ abstract class AppLocalizations {
   /// No description provided for @devicesDescription.
   ///
   /// In ja, this message translates to:
-  /// **'練習に使う端末やキーボードを登録します。「練習する」で選ぶと、どの端末で練習したかが記録に残ります。'**
+  /// **'練習に使うキーボードを端末として登録します。「練習する」で選ぶと、どの端末で練習したかが記録に残ります。'**
   String get devicesDescription;
 
   /// No description provided for @devicesUsage.
@@ -611,7 +611,7 @@ abstract class AppLocalizations {
   /// No description provided for @devicesCurrentHeading.
   ///
   /// In ja, this message translates to:
-  /// **'この端末で練習に使う端末'**
+  /// **'練習に使う端末'**
   String get devicesCurrentHeading;
 
   /// No description provided for @devicesCurrentChange.
@@ -623,7 +623,7 @@ abstract class AppLocalizations {
   /// No description provided for @devicesCurrentChangeLabel.
   ///
   /// In ja, this message translates to:
-  /// **'この端末で練習に使う端末を変更（現在：{p0}）'**
+  /// **'練習に使う端末を変更（現在：{p0}）'**
   String devicesCurrentChangeLabel(String p0);
 
   /// No description provided for @devicesCurrentPractice.
@@ -725,7 +725,7 @@ abstract class AppLocalizations {
   /// No description provided for @devicesDialogUse.
   ///
   /// In ja, this message translates to:
-  /// **'この端末で練習に使う端末にする'**
+  /// **'練習に使う端末にする'**
   String get devicesDialogUse;
 
   /// No description provided for @devicesDialogUseHelp.
@@ -935,7 +935,7 @@ abstract class AppLocalizations {
   /// No description provided for @storageLocal.
   ///
   /// In ja, this message translates to:
-  /// **'この端末に保存'**
+  /// **'このアプリに保存'**
   String get storageLocal;
 
   /// No description provided for @practiceEmpty.
@@ -1913,7 +1913,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsLanguageNote.
   ///
   /// In ja, this message translates to:
-  /// **'選んだ言語はこの端末に保存されます。'**
+  /// **'選んだ言語はこのアプリに保存されます。'**
   String get settingsLanguageNote;
 
   /// No description provided for @settingsLanguageCurrent.
@@ -2729,13 +2729,13 @@ abstract class AppLocalizations {
   /// No description provided for @errorsLocalReadFailed.
   ///
   /// In ja, this message translates to:
-  /// **'この端末の保存データを読み込めません。元のデータは変更していません。'**
+  /// **'このアプリの保存データを読み込めません。元のデータは変更していません。'**
   String get errorsLocalReadFailed;
 
   /// No description provided for @errorsLocalWriteFailed.
   ///
   /// In ja, this message translates to:
-  /// **'この端末に保存できません。空き容量を確認して再試行してください。'**
+  /// **'このアプリに保存できません。空き容量を確認して再試行してください。'**
   String get errorsLocalWriteFailed;
 
   /// No description provided for @practiceModeLabel.

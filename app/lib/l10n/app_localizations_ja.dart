@@ -43,7 +43,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dashboardTitle => '練習の状況';
 
   @override
-  String get dashboardSourceLocal => 'この端末に保存された記録から集計しています。';
+  String get dashboardSourceLocal => 'このアプリに保存された記録から集計しています。';
 
   @override
   String get dashboardPractice => '練習する';
@@ -251,7 +251,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get devicesDescription =>
-      '練習に使う端末やキーボードを登録します。「練習する」で選ぶと、どの端末で練習したかが記録に残ります。';
+      '練習に使うキーボードを端末として登録します。「練習する」で選ぶと、どの端末で練習したかが記録に残ります。';
 
   @override
   String devicesUsage(int p0, String p1) {
@@ -332,14 +332,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get devicesEmptyExample => '例：Magic Keyboard（JIS）、HHKB（US）';
 
   @override
-  String get devicesCurrentHeading => 'この端末で練習に使う端末';
+  String get devicesCurrentHeading => '練習に使う端末';
 
   @override
   String get devicesCurrentChange => '変更';
 
   @override
   String devicesCurrentChangeLabel(String p0) {
-    return 'この端末で練習に使う端末を変更（現在：$p0）';
+    return '練習に使う端末を変更（現在：$p0）';
   }
 
   @override
@@ -393,7 +393,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get devicesDialogLayoutHelp => '配列や設定の違いを書いておくと、記録を見比べるときの目印になります。';
 
   @override
-  String get devicesDialogUse => 'この端末で練習に使う端末にする';
+  String get devicesDialogUse => '練習に使う端末にする';
 
   @override
   String get devicesDialogUseHelp => '「練習する」で練習したとき、この端末が記録に残ります。';
@@ -504,7 +504,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get navThemeToDark => 'ダークモードに切り替え';
 
   @override
-  String get storageLocal => 'この端末に保存';
+  String get storageLocal => 'このアプリに保存';
 
   @override
   String get practiceEmpty => '単語がありません。単語リストを作成してください。';
@@ -1091,7 +1091,7 @@ class AppLocalizationsJa extends AppLocalizations {
       '画面に表示する言語を選びます。単語リストの内容や練習記録は変わりません。';
 
   @override
-  String get settingsLanguageNote => '選んだ言語はこの端末に保存されます。';
+  String get settingsLanguageNote => '選んだ言語はこのアプリに保存されます。';
 
   @override
   String get settingsLanguageCurrent => '使用中';
@@ -1574,10 +1574,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get errorsRecordListDeleted => '単語リストが削除されているため、記録を保存できません。';
 
   @override
-  String get errorsLocalReadFailed => 'この端末の保存データを読み込めません。元のデータは変更していません。';
+  String get errorsLocalReadFailed => 'このアプリの保存データを読み込めません。元のデータは変更していません。';
 
   @override
-  String get errorsLocalWriteFailed => 'この端末に保存できません。空き容量を確認して再試行してください。';
+  String get errorsLocalWriteFailed => 'このアプリに保存できません。空き容量を確認して再試行してください。';
 
   @override
   String get practiceModeLabel => '練習の方法';
