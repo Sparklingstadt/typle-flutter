@@ -135,4 +135,16 @@ void main() {
     expect(doc, WorkspaceDocument(lists: [WordList.fromJson(minimalList)], devices: const []));
     expect(doc.copyWith(packs: <WordPack>[]), isNot(doc));
   });
+
+  test('整数の time・accuracy は整数で書き、読むと double に戻る', () {
+    final whole = jsonEncode(const StoredRecord(time: 5, date: '2026-01-01', accuracy: 100).toJson());
+    expect(whole, contains('"time":5,'));
+    expect(whole, contains('"accuracy":100'));
+    expect(whole, isNot(contains('5.0')));
+    expect(jsonEncode(const StoredRecord(time: 5.5, date: '2026-01-01').toJson()), contains('"time":5.5'));
+    final back = StoredRecord.fromJson(jsonDecode(whole) as Map<String, Object?>);
+    expect(back.time, isA<double>());
+    expect(back.accuracy, isA<double>());
+    expect(back.time, 5.0);
+  });
 }

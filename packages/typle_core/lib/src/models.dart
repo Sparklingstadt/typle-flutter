@@ -50,6 +50,10 @@ T? _optional<T>(Map<String, Object?> json, String key) {
   throw _bad('$key has the wrong type');
 }
 
+/// 整数の値は整数で書く（Swift の JSONEncoder と JSON.stringify は `5` と書き、Dart の double は `5.0` と書く）。
+/// 大きさの上限の計測が Web 版・Swift と同じバイト数になる。
+num _jsonNumber(double value) => value.isFinite && value == value.truncateToDouble() && value.abs() < 9007199254740992 ? value.toInt() : value;
+
 double _requiredDouble(Map<String, Object?> json, String key) {
   final v = json[key];
   if (v is num) return v.toDouble();
@@ -198,10 +202,10 @@ class StoredRecord {
 
   Map<String, Object?> toJson() => {
         if (id != null) 'id': id,
-        'time': time,
+        'time': _jsonNumber(time),
         'date': date,
         if (mistakes != null) 'mistakes': mistakes,
-        if (accuracy != null) 'accuracy': accuracy,
+        if (accuracy != null) 'accuracy': _jsonNumber(accuracy!),
         if (device != null) 'device': device!.toJson(),
         if (wordCount != null) 'wordCount': wordCount,
         if (mode != null) 'mode': mode,
