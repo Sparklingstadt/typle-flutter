@@ -50,7 +50,23 @@
     "devices.usage": "Practised {p0, plural, =1{1 time} other{{p0} times}} · last {p1}",
     "dashboard.trends.summary": "{p0, plural, =1{1 run} other{{p0} runs}} · Last practiced {p1}",
     "devices.deleteRecords": "The {p0, plural, =1{1 record} other{{p0} records}} practised on this device will not be deleted and will keep the device name used at the time.",
-    "wordLists.editor.errorCount": "{p0, plural, =1{There is 1 error} other{There are {p0} errors}}"
+    "wordLists.editor.errorCount": "{p0, plural, =1{There is 1 error} other{There are {p0} errors}}",
+    "dashboard.next.description": "Shows up to 3 lists you have not practiced yet, have not practiced for {p0, plural, =1{1 day} other{{p0} days}} or more, or with recent accuracy below {p1}%.",
+    "dashboard.next.lowAccuracy": "Accuracy over last {p0, plural, =1{1 run} other{{p0} runs}}: {p1}%",
+    "practice.progress.value": "{p0} / {p1, plural, =1{1 word} other{{p1} words}}",
+    "practice.aside.bestOrderAtCount": "Highest accuracy first, then fastest · runs at the current {p0, plural, =1{1 word} other{{p0} words}}",
+    "practice.switch.description": "Your progress on “{p0}” ({p1} / {p2, plural, =1{1 word} other{{p2} words}}) won’t be recorded. You’ll switch to “{p3}”.",
+    "practice.result.firstAtCount": "First record at the current {p0, plural, =1{1 word} other{{p0} words}}",
+    "rankings.fallback": "There are no records at the current {p0, plural, =1{1 word} other{{p0} words}}, so all records are compared.",
+    "rankings.detail.stats.atCount": "At the current {p0, plural, =1{1 word} other{{p0} words}}",
+    "records.filter.filteredCount": "{p0} of {p1, plural, =1{1 record} other{{p1} records}}",
+    "records.day.summary": "{p0, plural, =1{1 run} other{{p0} runs}} · {p1}",
+    "wordLists.page.editDescription": "{p0, plural, =1{1 word} other{{p0} words}} · {p1}",
+    "wordLists.row.practiced": "Practiced {p0, plural, =1{1 time} other{{p0} times}} · Last: {p1}",
+    "wordLists.editor.recount": "The word count changes from {p0} to {p1}. The {p2, plural, =1{1 record} other{{p2} records}} practised at {p0, plural, =1{1 word} other{{p0} words}} are kept but no longer count toward the best records.",
+    "wordLists.import.appendHint": "You can add {p1, plural, =1{1 word} other{{p1} words}} after the {p0} already entered.",
+    "practice.modeSwitch.description": "Progress on “{p0}” ({p1} / {p2, plural, =1{1 word} other{{p2} words}}) will not be recorded. The practice mode will change.",
+    "tour.packs.stats": "{p0, plural, =1{1 list} other{{p0} lists}} · {p1, plural, =1{1 word} other{{p1} words}}"
   },
   "additions": {
     "ja": {

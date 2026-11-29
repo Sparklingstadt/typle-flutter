@@ -112,6 +112,13 @@ void main() {
     expect(e.recordsFilterCount(1), '1 record');
     expect(e.practiceResultMistakes(1), '1 mistake');
     expect(e.practiceResultCorrect(1), '1 character');
+    expect(e.wordListsRowPracticed(1, 'x'), startsWith('Practiced 1 time · '));
+    expect(e.wordListsRowPracticed(2, 'x'), startsWith('Practiced 2 times'));
+    expect(e.recordsDaySummary(1, 'x'), '1 run · x');
+    expect(e.practiceProgressValue(1, 1), '1 / 1 word');
+    expect(e.practiceProgressValue(1, 5), '1 / 5 words');
+    expect(e.wordListsImportAppendHint(3, 1), contains('add 1 word after'));
+    expect(e.tourPacksStats(1, 2), '1 list · 2 words');
     // 日本語はそのまま。
     final j = lookupAppLocalizations(const Locale('ja'));
     expect(j.practiceHeaderWordCount(1), '1語');

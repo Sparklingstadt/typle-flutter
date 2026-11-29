@@ -79,7 +79,10 @@ function convertIcu(value, where) {
     if (ch === '}' && --depth < 0) break;
   }
   if (depth !== 0) fail(`${where}: ICU の波括弧が釣り合っていない: ${value}`);
-  if (/%/.test(value)) fail(`${where}: ICU の値に % は書けない: ${value}`);
+  if (/%(?:\d+\$)?(?:lld|ld|d|@)/.test(value)) fail(`${where}: ICU の値に Swift の書式（%ld など）は書けない: ${value}`);
+  for (const m of value.matchAll(/\{(\w+)\s*,\s*(?:plural|select)\s*,/g)) {
+    if (!/^[A-Za-z_]\w*$/.test(m[1])) fail(`${where}: ICU の引数名が不正: ${m[1]}`);
+  }
   const numeric = new Set();
   for (const m of value.matchAll(/\{(\w+)\s*,\s*plural\s*,/g)) numeric.add(m[1]);
   const names = new Set();
@@ -87,7 +90,8 @@ function convertIcu(value, where) {
   for (const n of numeric) names.add(n);
   return {
     text: value,
-    tokens: [...names].map((name) => ({ name, numeric: numeric.has(name) })),
+    // plural の引数でない名前は型を決めない（null）。型は ja 側の書式（%ld か %@）で決まる。
+    tokens: [...names].map((name) => ({ name, numeric: numeric.has(name) ? true : null })),
   };
 }
 
@@ -138,7 +142,7 @@ for (const key of keys) {
   const placeholders = {};
   for (const n of [...jaNames].sort()) {
     const numeric = [...converted.ja.tokens, ...converted.en.tokens]
-      .filter((t) => t.name === n)
+      .filter((t) => t.name === n && t.numeric !== null)
       .every((t) => t.numeric);
     placeholders[n] = { type: numeric ? 'int' : 'String' };
   }

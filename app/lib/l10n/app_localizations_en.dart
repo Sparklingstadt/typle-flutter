@@ -169,7 +169,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String dashboardNextDescription(int p0, int p1) {
-    return 'Shows up to 3 lists you have not practiced yet, have not practiced for $p0 days or more, or with recent accuracy below $p1%.';
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 days',
+      one: '1 day',
+    );
+    return 'Shows up to 3 lists you have not practiced yet, have not practiced for $_temp0 or more, or with recent accuracy below $p1%.';
   }
 
   @override
@@ -211,7 +217,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String dashboardNextLowAccuracy(int p0, String p1) {
-    return 'Accuracy over last $p0 runs: $p1%';
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 runs',
+      one: '1 run',
+    );
+    return 'Accuracy over last $_temp0: $p1%';
   }
 
   @override
@@ -587,7 +599,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String practiceProgressValue(int p0, int p1) {
-    return '$p0 / $p1 words';
+    String _temp0 = intl.Intl.pluralLogic(
+      p1,
+      locale: localeName,
+      other: '$p1 words',
+      one: '1 word',
+    );
+    return '$p0 / $_temp0';
   }
 
   @override
@@ -676,7 +694,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String practiceAsideBestOrderAtCount(int p0) {
-    return 'Highest accuracy first, then fastest · runs at the current $p0 words';
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 words',
+      one: '1 word',
+    );
+    return 'Highest accuracy first, then fastest · runs at the current $_temp0';
   }
 
   @override
@@ -700,7 +724,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String practiceSwitchDescription(String p0, int p1, int p2, String p3) {
-    return 'Your progress on “$p0” ($p1 / $p2 words) won’t be recorded. You’ll switch to “$p3”.';
+    String _temp0 = intl.Intl.pluralLogic(
+      p2,
+      locale: localeName,
+      other: '$p2 words',
+      one: '1 word',
+    );
+    return 'Your progress on “$p0” ($p1 / $_temp0) won’t be recorded. You’ll switch to “$p3”.';
   }
 
   @override
@@ -777,7 +807,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String practiceResultFirstAtCount(int p0) {
-    return 'First record at the current $p0 words';
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 words',
+      one: '1 word',
+    );
+    return 'First record at the current $_temp0';
   }
 
   @override
@@ -888,7 +924,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String rankingsFallback(int p0) {
-    return 'There are no records at the current $p0 words, so all records are compared.';
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 words',
+      one: '1 word',
+    );
+    return 'There are no records at the current $_temp0, so all records are compared.';
   }
 
   @override
@@ -1034,7 +1076,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String rankingsDetailStatsAtCount(int p0) {
-    return 'At the current $p0 words';
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 words',
+      one: '1 word',
+    );
+    return 'At the current $_temp0';
   }
 
   @override
@@ -1123,7 +1171,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String recordsFilterFilteredCount(int p0, int p1) {
-    return '$p0 of $p1 records';
+    String _temp0 = intl.Intl.pluralLogic(
+      p1,
+      locale: localeName,
+      other: '$p1 records',
+      one: '1 record',
+    );
+    return '$p0 of $_temp0';
   }
 
   @override
@@ -1159,7 +1213,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String recordsDaySummary(int p0, String p1) {
-    return '$p0 runs · $p1';
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 runs',
+      one: '1 run',
+    );
+    return '$_temp0 · $p1';
   }
 
   @override
@@ -1273,7 +1333,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String wordListsPageEditDescription(int p0, String p1) {
-    return '$p0 words · $p1';
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 words',
+      one: '1 word',
+    );
+    return '$_temp0 · $p1';
   }
 
   @override
@@ -1378,7 +1444,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String wordListsRowPracticed(int p0, String p1) {
-    return 'Practiced $p0 times · Last: $p1';
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 times',
+      one: '1 time',
+    );
+    return 'Practiced $_temp0 · Last: $p1';
   }
 
   @override
@@ -1523,7 +1595,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String wordListsEditorRecount(int p0, int p1, int p2) {
-    return 'The word count changes from $p0 to $p1. The $p2 records practised at $p0 words are kept but no longer count toward the best records.';
+    String _temp0 = intl.Intl.pluralLogic(
+      p2,
+      locale: localeName,
+      other: '$p2 records',
+      one: '1 record',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 words',
+      one: '1 word',
+    );
+    return 'The word count changes from $p0 to $p1. The $_temp0 practised at $_temp1 are kept but no longer count toward the best records.';
   }
 
   @override
@@ -1578,7 +1662,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String wordListsImportAppendHint(int p0, int p1) {
-    return 'You can add $p1 words after the $p0 already entered.';
+    String _temp0 = intl.Intl.pluralLogic(
+      p1,
+      locale: localeName,
+      other: '$p1 words',
+      one: '1 word',
+    );
+    return 'You can add $_temp0 after the $p0 already entered.';
   }
 
   @override
@@ -1854,7 +1944,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String practiceModeSwitchDescription(String p0, int p1, int p2) {
-    return 'Progress on “$p0” ($p1 / $p2 words) will not be recorded. The practice mode will change.';
+    String _temp0 = intl.Intl.pluralLogic(
+      p2,
+      locale: localeName,
+      other: '$p2 words',
+      one: '1 word',
+    );
+    return 'Progress on “$p0” ($p1 / $_temp0) will not be recorded. The practice mode will change.';
   }
 
   @override
@@ -1976,7 +2072,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String tourPacksStats(int p0, int p1) {
-    return '$p0 lists · $p1 words';
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 lists',
+      one: '1 list',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      p1,
+      locale: localeName,
+      other: '$p1 words',
+      one: '1 word',
+    );
+    return '$_temp0 · $_temp1';
   }
 
   @override
