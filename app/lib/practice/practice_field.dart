@@ -16,6 +16,9 @@ class PracticeField extends StatefulWidget {
   final TextInputType? keyboardType;
   final FocusNode? focusNode;
 
+  /// 日本語入力などの入力方式を使えるようにするか（`needsInputMethod` で決める）。false なら候補を切る。
+  final bool allowInputMethod;
+
   const PracticeField({
     super.key,
     required this.judged,
@@ -25,6 +28,7 @@ class PracticeField extends StatefulWidget {
     required this.onComposingChange,
     this.keyboardType,
     this.focusNode,
+    this.allowInputMethod = false,
   });
 
   @override
@@ -170,6 +174,9 @@ class _PracticeFieldState extends State<PracticeField> {
         return KeyEventResult.ignored;
       },
       child: TextField(
+        // 入力方式の可否が変わったら作り直し、IME につなぎ直す。Android はつないだままの欄の種類
+        // （候補なし＝表示するパスワード）を変えても Gboard に伝えないため。
+        key: ValueKey(widget.allowInputMethod),
         controller: _controller,
         // 既定の done は欄のフォーカスを外すので、練習中は保つ。
         onEditingComplete: () {},
@@ -187,7 +194,7 @@ class _PracticeFieldState extends State<PracticeField> {
         focusNode: widget.focusNode,
         keyboardType: widget.keyboardType,
         autocorrect: false,
-        enableSuggestions: false,
+        enableSuggestions: widget.allowInputMethod,
         smartDashesType: SmartDashesType.disabled,
         smartQuotesType: SmartQuotesType.disabled,
         textCapitalization: TextCapitalization.none,

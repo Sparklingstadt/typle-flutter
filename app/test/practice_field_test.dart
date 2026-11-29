@@ -190,6 +190,25 @@ void main() {
     expect(composing.last, false);
   });
 
+  testWidgets('allowInputMethod のときだけ候補を有効にし、自動修正は止めたまま', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: PracticeField(
+            judged: '',
+            allowInputMethod: true,
+            onCommit: (v) => v,
+            onEscape: () {},
+            onComposingChange: (_) {},
+          ),
+        ),
+      ),
+    );
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.enableSuggestions, true);
+    expect(field.autocorrect, false);
+  });
+
   testWidgets('自動修正・候補・選択・メニューを止めている', (tester) async {
     await tester.pumpWidget(host());
     final field = tester.widget<TextField>(find.byType(TextField));

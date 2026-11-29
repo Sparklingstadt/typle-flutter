@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:typle_core/typle_core.dart';
 
 import 'practice/practice_field.dart';
+import 'practice/practice_keyboard.dart';
 
 void main() {
   runApp(const CheckApp());
@@ -117,6 +118,7 @@ class _CheckScreenState extends State<CheckScreen> {
             PracticeField(
               judged: _session.input,
               focusNode: _focus,
+              allowInputMethod: needsInputMethod(_words),
               onCommit: _commit,
               onEscape: _restart,
               onComposingChange: (composing) =>
