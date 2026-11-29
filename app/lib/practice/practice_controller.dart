@@ -350,6 +350,7 @@ class PracticeController extends Notifier<PracticeState> {
     WritingFeedback? feedback,
     bool clearFeedback = false,
   }) {
+    final wasFinished = state.finished;
     final starting = state.session.startedAt == null && next.startedAt != null;
     final device = starting ? ref.read(chosenDeviceProvider) : state.device;
     state = state.copyWith(
@@ -360,7 +361,8 @@ class PracticeController extends Notifier<PracticeState> {
       writingFeedback: feedback,
       clearWritingFeedback: clearFeedback,
     );
-    if (next.finishedAt == null) {
+    // 終えた回にもう一度入力が来ても、保存し直さない（Swift 版の `wasFinished`）。
+    if (next.finishedAt == null || wasFinished) {
       return;
     }
     // 復習は記録しない（ベストとも比べない）。

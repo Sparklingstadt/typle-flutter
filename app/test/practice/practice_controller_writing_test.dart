@@ -243,6 +243,29 @@ void main() {
         isNotNull,
       );
     });
+
+    test('終えた復習にもう一度入力が来ても、weakReview を保存し直さない', () async {
+      l = list(['one', 'two']);
+      c = await makeContainer(l);
+      ctl = c.read(practiceProvider.notifier);
+      ctl.startReview(ReviewKind.weak, l.words, listId: 'a');
+      final typing = state().practised(l);
+      ctl.enter('one', list: typing, now: 1000);
+      ctl.enter('two', list: typing, now: 2000);
+      await settle();
+      expect(state().saveState, SaveState.saved);
+      final review = state().weakReview;
+      final session = state().session;
+      expect(review, isNotNull);
+
+      // 終えたあとの入力：保存し直すと saveState が saving に戻る。
+      ctl.enter('two', list: typing, now: 3000);
+      expect(state().saveState, SaveState.saved);
+      expect(state().weakReview, review);
+      expect(state().session, session);
+      await settle();
+      expect(state().saveState, SaveState.saved);
+    });
   });
 
   group('保存のあいだにやり直したとき', () {
