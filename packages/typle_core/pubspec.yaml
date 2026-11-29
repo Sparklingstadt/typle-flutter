@@ -1,0 +1,12 @@
+name: typle_core
+description: Typle の規則（Swift の TypleCore の移植）。Flutter に依存しない純粋な Dart。
+version: 0.1.0
+publish_to: none
+resolution: workspace
+environment:
+  sdk: ^3.13.7
+dependencies:
+  collection: ^1.19.0
+dev_dependencies:
+  test: ^1.25.0
+  timezone: ^0.10.0
