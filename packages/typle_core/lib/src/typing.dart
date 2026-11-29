@@ -370,6 +370,32 @@ List<({String character, String key})> simpleInputKeys(String text) {
   return keys;
 }
 
+/// 思い出して打つで答えを見せる：打っていない文字を、1 単語に 1 度だけ、試行と間違いに数える。判定は変わらず、
+/// 単語全体を打たなければならない。
+TypingSession revealAnswer(
+  TypingSession session,
+  List<Word> words,
+  double now,
+) {
+  if (session.finishedAt != null ||
+      session.index >= words.length ||
+      session.revealed) {
+    return session;
+  }
+  final remaining = max(
+    0,
+    words[session.index].input.runes.length - session.input.runes.length,
+  );
+  var resumed = resumeSession(session, now);
+  if (resumed.startedAt == null) resumed = resumed.copyWith(startedAt: now);
+  resumed = resumed.copyWith(
+    attempts: resumed.attempts + remaining,
+    mistakes: resumed.mistakes + remaining,
+    revealed: true,
+  );
+  return resumed.copyWith(wordMistakes: noteMistake(resumed, revealed: true));
+}
+
 /// 今の単語の項目に足す。最初の間違いで項目を作る。最初の誤打はそのまま残す。
 List<WordMistake> noteMistake(
   TypingSession session, {
@@ -651,6 +677,38 @@ InputComparison compareInput({
     errorIndex: errorIndex,
   );
 }
+
+/// 隠した答えの文字（思い出して打つ）：打った文字は見せ、まだの文字は ＿ にする（空白はそのまま）。
+List<String> concealCharacters(
+  List<String> characters,
+  List<CharacterState> states,
+) => [
+  for (final (index, char) in characters.indexed)
+    () {
+      final state = index < states.length
+          ? states[index]
+          : CharacterState.pending;
+      if (state == CharacterState.done || state == CharacterState.error) {
+        return char;
+      }
+      final runes = char.runes.toList();
+      if (runes.length == 1 && _isWhiteSpace(runes.first)) return char;
+      return '＿';
+    }(),
+];
+
+bool _isWhiteSpace(int c) =>
+    (c >= 0x09 && c <= 0x0D) ||
+    c == 0x20 ||
+    c == 0x85 ||
+    c == 0xA0 ||
+    c == 0x1680 ||
+    (c >= 0x2000 && c <= 0x200A) ||
+    c == 0x2028 ||
+    c == 0x2029 ||
+    c == 0x202F ||
+    c == 0x205F ||
+    c == 0x3000;
 
 /// 1 分あたりの正しく打った文字数（入力方式では確定した文字数）。1 秒たつまでは null。
 int? typingSpeed(TypingSession session, double now) {

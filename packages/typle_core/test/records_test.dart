@@ -509,6 +509,7 @@ void main() {
       var s = typeInput(const TypingSession(), list, 'x', 1000);
       s = typeInput(s, list, 'ab', 1100);
       s = typeInput(s, list, 'cd', 1200);
+      s = revealAnswer(s, list, 1300);
       s = typeInput(s, list, 'q', 1350);
       s = typeInput(s, list, 'w', 1360);
       s = typeInput(s, list, 'ef', 1400);

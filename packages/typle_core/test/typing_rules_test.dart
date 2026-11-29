@@ -3,8 +3,7 @@ import 'package:typle_core/typle_core.dart';
 
 // Swift の TypingRulesTests.swift（typle-r の tests/typing.test.cjs v2.71）を写したもの：
 // 正しい文字だけが入力に入る、簡易入力、大文字と小文字を区別しない、間違えた単語。
-// 思い出して打つ（revealAnswer・concealCharacters・currentMode）と missedWords のテストは、
-// その関数を入れる計画5の Task 3・4 で写す。
+// 思い出して打つ（revealAnswer・concealCharacters）と currentMode も含む。
 
 List<Word> words(List<String> inputs) => [
   for (final i in inputs) Word(display: i, input: i),
@@ -415,7 +414,6 @@ void main() {
   });
 
   test('testWordMistakesKeepEachWrongWordOnce', () {
-    // Swift の続き（revealAnswer の後の誤打）は、revealAnswer を入れる Task 4 で写す。
     final list = words(['ab', 'cd', 'ef']);
     var s = typeInput(TypingSession(), list, 'a', 1000);
     s = typeInput(s, list, 'ax', 1100);
@@ -426,7 +424,137 @@ void main() {
     expect(s.wordMistakes, [
       const WordMistake(index: 0, count: 2, position: 1, typed: 'x'),
     ]);
-    expect(TypingSession().wordMistakes, isEmpty);
+    s = revealAnswer(s, list, 1600);
+    expect(
+      s.wordMistakes[1],
+      const WordMistake(index: 2, count: 0, revealed: true),
+    );
+    s = typeInput(s, list, 'q', 1700);
+    expect(
+      s.wordMistakes[1],
+      const WordMistake(
+        index: 2,
+        count: 1,
+        position: 0,
+        typed: 'q',
+        revealed: true,
+      ),
+    );
+    expect(const TypingSession().wordMistakes, isEmpty);
+  });
+
+  test('testRevealAnswerAddsTheUntypedCharactersOnce', () {
+    final list = words(['pwd']);
+    final s = typeInput(TypingSession(), list, 'p', 1000);
+    final revealed = revealAnswer(s, list, 1500);
+    expect(revealed.attempts, s.attempts + 2);
+    expect(revealed.mistakes, s.mistakes + 2);
+    expect(revealed.revealed, isTrue);
+    expect(revealAnswer(revealed, list, 1600), revealed);
+  });
+
+  test('testTypingAfterRevealingStillCountsWrongKeys', () {
+    final list = words(['pwd']);
+    var s = revealAnswer(
+      typeInput(TypingSession(), list, 'p', 1000),
+      list,
+      1500,
+    );
+    final before = s.mistakes;
+    s = typeInput(s, list, 'px', 2000);
+    expect(s.mistakes, before + 1);
+  });
+
+  test('testMovingToTheNextWordClearsRevealed', () {
+    final list = words(['ab', 'cd']);
+    var s = revealAnswer(TypingSession(), list, 1000);
+    expect(s.revealed, isTrue);
+    s = typeInput(s, list, 'ab', 2000);
+    expect(s.index, 1);
+    expect(s.revealed, isFalse);
+    expect(revealAnswer(s, list, 3000).mistakes, s.mistakes + 2);
+  });
+
+  test('testRevealingStartsTheClock', () {
+    expect(revealAnswer(TypingSession(), words(['ab']), 1234).startedAt, 1234);
+  });
+
+  test('testRevealingResumesAPause', () {
+    final list = words(['abc']);
+    final paused = pauseSession(
+      typeInput(TypingSession(), list, 'a', 1000),
+      2000,
+    );
+    final s = revealAnswer(paused, list, 5000);
+    expect(s.pausedAt, isNull);
+    expect(elapsedTime(s, 5000), 1000);
+  });
+
+  test('revealAnswer は終わった練習・最後の後・範囲外では何もしない', () {
+    final list = words(['a']);
+    final done = typeInput(TypingSession(), list, 'a', 1000);
+    expect(done.finishedAt, isNotNull);
+    expect(revealAnswer(done, list, 2000), done);
+    expect(revealAnswer(TypingSession(), const [], 2000), TypingSession());
+  });
+
+  test('testConcealCharactersHidesUntypedCharactersButKeepsSpaces', () {
+    final part = compareInput(target: 'cp -r', typed: 'c');
+    expect(concealCharacters(part.characters, part.states), [
+      'c',
+      '＿',
+      ' ',
+      '＿',
+      '＿',
+    ]);
+    final full = compareInput(target: 'cp -r', typed: 'cp -r');
+    expect(concealCharacters(full.characters, full.states), [
+      'c',
+      'p',
+      ' ',
+      '-',
+      'r',
+    ]);
+  });
+
+  // tests/practiceView.test.cjs
+  test('testCurrentMode', () {
+    expect(
+      currentMode(
+        writing: true,
+        started: true,
+        runMode: PracticeMode.recall,
+        chosen: PracticeMode.normal,
+      ),
+      PracticeMode.writing,
+    );
+    expect(
+      currentMode(
+        writing: false,
+        started: true,
+        runMode: PracticeMode.recall,
+        chosen: PracticeMode.normal,
+      ),
+      PracticeMode.recall,
+    );
+    expect(
+      currentMode(
+        writing: false,
+        started: true,
+        runMode: null,
+        chosen: PracticeMode.recall,
+      ),
+      PracticeMode.recall,
+    );
+    expect(
+      currentMode(
+        writing: false,
+        started: false,
+        runMode: PracticeMode.normal,
+        chosen: PracticeMode.recall,
+      ),
+      PracticeMode.recall,
+    );
   });
 
   // tests/writing.test.cjs: a wrong answer and a skip are noted for the word.

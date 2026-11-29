@@ -27,6 +27,19 @@ enum PracticeMode {
   }
 }
 
+/// 手書きが画面を取る。始めた練習は始めたときの方式のまま（端末と同じ）で、思い出して打つの選択は次の練習から効く。
+/// 手書きは思い出して打つと重ならない（src/lib/practiceView.ts の currentMode）。
+PracticeMode currentMode({
+  required bool writing,
+  required bool started,
+  PracticeMode? runMode,
+  required PracticeMode chosen,
+}) => writing
+    ? PracticeMode.writing
+    : started
+    ? (runMode ?? chosen)
+    : chosen;
+
 PracticeMode recordMode(StoredRecord record) {
   final mode = record.mode == null
       ? null

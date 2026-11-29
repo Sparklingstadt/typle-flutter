@@ -7,6 +7,7 @@ export 'src/devices.dart';
 export 'src/models.dart';
 export 'src/packs.dart';
 export 'src/rankings.dart';
+export 'src/recall_prompt.dart';
 export 'src/records.dart';
 export 'src/romaji.dart';
 export 'src/sample_lists.dart';
