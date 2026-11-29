@@ -33,6 +33,9 @@ class _ListsPageState extends ConsumerState<ListsPage> {
   ListOrder _order = ListOrder.added;
   ({String text, bool failed})? _status;
 
+  /// 共有シートを出しているあいだ。もう一度押しても重ねて共有しない。
+  var _exporting = false;
+
   String _orderLabel(AppLocalizations l, ListOrder order) => switch (order) {
     ListOrder.added => l.wordListsOrderAdded,
     ListOrder.practiced => l.wordListsOrderPracticed,
@@ -81,6 +84,10 @@ class _ListsPageState extends ConsumerState<ListsPage> {
   }
 
   Future<void> _export(WordList list, Rect origin) async {
+    if (_exporting) {
+      return;
+    }
+    _exporting = true;
     final l = AppLocalizations.of(context);
     final sharer = ref.read(fileSharerProvider);
     String? text;
@@ -94,9 +101,12 @@ class _ListsPageState extends ConsumerState<ListsPage> {
     } on TypleError catch (e) {
       text = errorText(l, e);
       failed = true;
-    } on Exception {
+    } catch (_) {
+      // Exception でも Error でも、保存の失敗として出す。
       text = errorText(l, const TypleError('saveFailed'));
       failed = true;
+    } finally {
+      _exporting = false;
     }
     if (mounted) {
       setState(

@@ -171,6 +171,22 @@ void main() {
       expect(find.byKey(const Key('import-replace')), findsNothing);
     });
 
+    testWidgets('確認のあいだに画面が閉じても、落ちずに何もしない', (tester) async {
+      final opener = _FakeOpener(_file('x.csv', _csv));
+      await _open(tester, opener, path: '/lists/a/edit');
+      await _import(tester);
+      expect(find.byKey(const Key('import-replace')), findsOneWidget);
+      // 確認を出したまま、別の画面へ移る（編集の画面ごと閉じる）。
+      router.go('/lists');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('name-field')), findsNothing);
+      // 確認は上に残る。答えても、閉じた画面には触らない。
+      await tester.tap(find.byKey(const Key('import-append')));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(savedLists.single.words.map((w) => w.display), ['one', 'two']);
+    });
+
     Future<void> expectReason(
       WidgetTester tester,
       _FakeOpener opener,

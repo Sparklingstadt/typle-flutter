@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:typle/platform/file_share.dart';
@@ -9,6 +11,9 @@ class _FakeSharer implements FileSharer {
   final calls = <({String fileName, String text, Rect origin})>[];
   Object? error;
 
+  /// 渡せば、共有シートが閉じるまで（complete するまで）待つ。
+  Completer<void>? sheet;
+
   @override
   Future<void> shareText({
     required String fileName,
@@ -16,6 +21,7 @@ class _FakeSharer implements FileSharer {
     required Rect origin,
   }) async {
     calls.add((fileName: fileName, text: text, origin: origin));
+    await sheet?.future;
     final e = error;
     if (e != null) {
       throw e;
@@ -112,5 +118,41 @@ void main() {
     await _export(tester, 'a');
 
     expect(find.text('保存に失敗しました。もう一度お試しください。'), findsNothing);
+  });
+
+  testWidgets('Error（Exception でないもの）も、保存の失敗として出す', (tester) async {
+    final sharer = _FakeSharer()..error = StateError('boom');
+    await pumpLists(
+      tester,
+      lists: [
+        makeList('a', 'Alpha', ['one']),
+      ],
+      overrides: [fileSharerProvider.overrideWithValue(sharer)],
+    );
+
+    await _export(tester, 'a');
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('保存に失敗しました。もう一度お試しください。'), findsOneWidget);
+  });
+
+  testWidgets('共有シートが出るまでにもう一度押しても、共有は 1 回', (tester) async {
+    final sharer = _FakeSharer()..sheet = Completer<void>();
+    await pumpLists(
+      tester,
+      lists: [
+        makeList('a', 'Alpha', ['one']),
+      ],
+      overrides: [fileSharerProvider.overrideWithValue(sharer)],
+    );
+
+    await _export(tester, 'a');
+    await _export(tester, 'a');
+    expect(sharer.calls, hasLength(1));
+
+    sharer.sheet!.complete();
+    await tester.pumpAndSettle();
+    await _export(tester, 'a');
+    expect(sharer.calls, hasLength(2));
   });
 }

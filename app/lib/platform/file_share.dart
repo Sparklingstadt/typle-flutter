@@ -29,7 +29,7 @@ class SharePlusFileSharer implements FileSharer {
     required Rect origin,
   }) async {
     try {
-      // 毎回新しいディレクトリーに置き、同じ名前のファイルとぶつからないようにする。
+      // 一時フォルダーの決まった typle-share に置く。同じ名前のファイルは上書きする（共有するのは最後に書いたもの）。
       final directory = await Directory(
         '${(await getTemporaryDirectory()).path}/typle-share',
       ).create(recursive: true);
@@ -38,7 +38,8 @@ class SharePlusFileSharer implements FileSharer {
       await SharePlus.instance.share(
         ShareParams(files: [XFile(file.path)], sharePositionOrigin: origin),
       );
-    } on Exception {
+    } catch (_) {
+      // プラグインの Error（null の結果など）も保存の失敗にする。
       throw const TypleError('saveFailed');
     }
   }

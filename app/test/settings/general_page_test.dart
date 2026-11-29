@@ -1,5 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:typle/design/widgets/typle_button.dart';
+import 'package:typle/storage/workspace_repository.dart';
 import 'package:typle/state/providers.dart';
 import 'package:typle/storage/settings_store.dart';
 import 'package:typle_core/typle_core.dart';
@@ -10,6 +14,28 @@ Future<void> _open(
   WidgetTester tester, {
   Map<String, Object> prefs = const {'typle-r:language': 'ja'},
 }) => pumpLists(tester, lists: const [], prefs: prefs, path: '/general');
+
+/// 読み込みを [gate] が終わるまで待たせる。
+class _SlowRepository implements WorkspaceRepository {
+  _SlowRepository(this.inner, this.gate);
+
+  final WorkspaceRepository inner;
+  final Completer<void> gate;
+
+  @override
+  int? get revision => inner.revision;
+
+  @override
+  Future<WorkspaceDocument> load() async {
+    await gate.future;
+    return inner.load();
+  }
+
+  @override
+  Future<WorkspaceDocument> change(
+    WorkspaceDocument Function(WorkspaceDocument current) transform,
+  ) => inner.change(transform);
+}
 
 // push で重ねた画面は currentConfiguration.uri には出ないので、いちばん上の一致を見る。
 String _top() =>
@@ -127,5 +153,22 @@ void main() {
     await tester.pumpAndSettle();
     expect(_top(), '/general');
     expect(find.byKey(const Key('page-welcome')), findsNothing);
+  });
+
+  testWidgets('読み込みが終わるまで「公式パック」は押せない', (tester) async {
+    final gate = Completer<void>();
+    await pumpLists(
+      tester,
+      lists: [],
+      path: '/general',
+      wrapRepository: (repo) => _SlowRepository(repo, gate),
+    );
+    final entry = find.byKey(const Key('settings-packs-open'));
+    expect(container.read(workspaceProvider).value, isNull);
+    expect(tester.widget<TypleButton>(entry).onPressed, isNull);
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(container.read(workspaceProvider).value, isNotNull);
+    expect(tester.widget<TypleButton>(entry).onPressed, isNotNull);
   });
 }

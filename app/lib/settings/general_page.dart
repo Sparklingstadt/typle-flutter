@@ -21,6 +21,8 @@ class GeneralPage extends ConsumerWidget {
     final notifier = ref.read(settingsProvider.notifier);
     // 保存した言語がないときは、表示している言語が使われている。
     final language = settings.language?.name ?? l.localeName;
+    // ツアーは読み込んだ workspace に足すので、読み終えるまで開かない（Swift 版は document が nil のあいだ無効）。
+    final loaded = ref.watch(workspaceProvider.select((w) => w.hasValue));
 
     return TyplePage(
       key: const Key('page-general'),
@@ -89,7 +91,7 @@ class GeneralPage extends ConsumerWidget {
               child: TypleButton(
                 key: const Key('settings-packs-open'),
                 variant: TypleButtonVariant.outline,
-                onPressed: () => context.push('/welcome'),
+                onPressed: loaded ? () => context.push('/welcome') : null,
                 child: Text(l.settingsPacksOpen),
               ),
             ),

@@ -10,6 +10,7 @@ import 'package:typle/app/typle_app.dart';
 import 'package:typle/state/providers.dart';
 import 'package:typle/storage/memory_workspace_repository.dart';
 import 'package:typle/storage/settings_store.dart';
+import 'package:typle/storage/workspace_repository.dart';
 import 'package:typle_core/typle_core.dart';
 
 WordList makeList(
@@ -58,6 +59,9 @@ Future<void> pumpLists(
   Object? failNextWriteWith,
   int revision = 1,
   List<Override> overrides = const [],
+
+  /// 渡せば、画面はこれを通してリポジトリを読む（読み込みを待たせるなど）。
+  WorkspaceRepository Function(MemoryWorkspaceRepository repo)? wrapRepository,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = Size(width, height);
@@ -73,7 +77,9 @@ Future<void> pumpLists(
   );
   container = ProviderContainer(
     overrides: [
-      workspaceRepositoryProvider.overrideWithValue(repo),
+      workspaceRepositoryProvider.overrideWithValue(
+        wrapRepository?.call(repo) ?? repo,
+      ),
       settingsStoreProvider.overrideWithValue(store),
       defaultDeviceNameProvider.overrideWith(localizedDefaultDeviceName),
       ...overrides,

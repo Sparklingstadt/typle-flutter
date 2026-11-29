@@ -114,6 +114,10 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
       var replacing = true;
       if (_draft.rows.any((r) => ListDraft.filled(r.word))) {
         final choice = await _askImport(words.length);
+        // 確認のあいだに画面が閉じたら、何もしない。
+        if (!mounted) {
+          return;
+        }
         if (choice == null) {
           setState(() {});
           return;
