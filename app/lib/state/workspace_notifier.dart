@@ -82,6 +82,20 @@ class WorkspaceNotifier extends AsyncNotifier<WorkspaceDocument> {
             addRecordInLibrary(library, listId: listId, record: record),
       );
 
+  /// 終えた苦手な単語だけの練習をリストに残す。そこで正しく打てた語は、もう苦手な単語でない（Swift 版の
+  /// `AppModel.saveWeakReview`）。
+  Future<void> saveWeakReview(WeakReview review, {required String listId}) =>
+      updateLibrary(
+        (library) => Library(
+          packs: library.packs,
+          lists: core.setWeakReview(
+            library.lists,
+            listId: listId,
+            review: review,
+          ),
+        ),
+      );
+
   Future<void> deleteRecord(StoredRecord record, {required String listId}) =>
       updateLibrary(
         (library) => Library(

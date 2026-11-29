@@ -65,9 +65,9 @@ class _PracticePageState extends ConsumerState<PracticePage> {
       if (!mounted) {
         return;
       }
-      final id = ref.read(practiceRequestProvider);
-      if (id != null) {
-        _handleRequest(id);
+      final ask = ref.read(practiceRequestProvider);
+      if (ask != null) {
+        _handleRequest(ask);
       }
       // 前に選んだ方法で、今のリストを始める。
       _syncMode();
@@ -278,16 +278,37 @@ class _PracticePageState extends ConsumerState<PracticePage> {
     return lists.isEmpty ? null : lists.first;
   }
 
-  /// 他の画面からの練習の依頼を受ける。同じリストなら確認なしで最初から、別のリストなら練習中は確認を挟む。
-  void _handleRequest(String id) {
+  /// 他の画面からの練習の依頼を受ける。同じリストなら確認なしで最初から、別のリストか苦手な単語の復習なら
+  /// 練習中は確認を挟む（Swift 版の `takeRequest`）。
+  void _handleRequest(PracticeAsk ask) {
+    final id = ask.listId;
     ref.read(practiceRequestProvider.notifier).clear();
     final lists = ref.read(workspaceProvider).value?.lists ?? const [];
     final state = ref.read(practiceProvider);
-    if (state.running && _current(lists)?.id == id) {
+    if (state.running && _current(lists)?.id == id && ask.review == null) {
       _select(id);
       return;
     }
-    _requestSwitch(lists, id);
+    _requestSwitch(lists, id, review: ask.review);
+  }
+
+  /// リストを開く。`review` が `ReviewKind.weak` なら、その苦手な単語だけを記録なしで練習する（苦手な単語が
+  /// なければリスト全体）（Swift 版の `switchTo(_:review:)`）。
+  void _switchTo(String id, {ReviewKind? review}) {
+    if (review != ReviewKind.weak) {
+      _select(id);
+      return;
+    }
+    final list = _lists.where((l) => l.id == id).firstOrNull;
+    ref
+        .read(practiceProvider.notifier)
+        .startReview(
+          ReviewKind.weak,
+          list == null ? const [] : [for (final w in weakWords(list)) w.word],
+          listId: id,
+          mode: _modeFor(list),
+          language: list?.writing?.language,
+        );
   }
 
   /// 練習しているリストが消えた、または単語数が変わったら、続きの位置が合わないので最初からにする。
@@ -310,14 +331,18 @@ class _PracticePageState extends ConsumerState<PracticePage> {
 
   double _now() => ref.read(clockProvider)().millisecondsSinceEpoch.toDouble();
 
-  Future<void> _requestSwitch(List<WordList> lists, String id) async {
+  Future<void> _requestSwitch(
+    List<WordList> lists,
+    String id, {
+    ReviewKind? review,
+  }) async {
     final state = ref.read(practiceProvider);
     final current = _current(lists);
     if (!state.running) {
-      _select(id);
+      _switchTo(id, review: review);
       return;
     }
-    if (current == null || id == current.id) {
+    if (current == null || (id == current.id && review == null)) {
       return;
     }
     final target = lists.where((l) => l.id == id).firstOrNull;
@@ -357,7 +382,7 @@ class _PracticePageState extends ConsumerState<PracticePage> {
     }
     setState(() => _paused = false);
     if (confirmed == true) {
-      _select(id);
+      _switchTo(id, review: review);
     } else {
       _requestFocus();
     }
@@ -392,9 +417,9 @@ class _PracticePageState extends ConsumerState<PracticePage> {
     ref.listen(practiceProvider.select((s) => s.restartCount), (_, _) {
       _requestFocus();
     });
-    ref.listen(practiceRequestProvider, (_, id) {
-      if (id != null) {
-        _handleRequest(id);
+    ref.listen(practiceRequestProvider, (_, ask) {
+      if (ask != null) {
+        _handleRequest(ask);
       }
     });
     ref.listen(workspaceProvider, (_, next) {

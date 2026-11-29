@@ -74,6 +74,9 @@ class PracticeState {
   /// 復習で練習する語。復習でなければ null。
   final List<Word>? reviewWords;
 
+  /// 終えた苦手な単語の復習で、リストに残す `weakReview`。保存し直すときに使う。
+  final WeakReview? weakReview;
+
   const PracticeState({
     this.listId,
     this.session = const TypingSession(),
@@ -89,6 +92,7 @@ class PracticeState {
     this.writingFeedback,
     this.review,
     this.reviewWords,
+    this.weakReview,
   });
 
   bool get started => session.startedAt != null;
@@ -116,6 +120,7 @@ class PracticeState {
     int? wordCount,
     WritingFeedback? writingFeedback,
     bool clearWritingFeedback = false,
+    WeakReview? weakReview,
   }) => PracticeState(
     listId: listId ?? this.listId,
     session: session ?? this.session,
@@ -133,6 +138,7 @@ class PracticeState {
         : (writingFeedback ?? this.writingFeedback),
     review: review,
     reviewWords: reviewWords,
+    weakReview: weakReview ?? this.weakReview,
   );
 }
 
@@ -140,17 +146,22 @@ final practiceProvider = NotifierProvider<PracticeController, PracticeState>(
   PracticeController.new,
 );
 
-/// 他の画面（一覧・ランキング）から「このリストを練習する」と頼む箱（Swift 版の `AppModel.practice(listId:)`）。
+/// 他の画面から頼む練習：リストと、復習なら何の復習か（Web 版の `/play?list=<id>&review=weak`）。
+typedef PracticeAsk = ({String listId, ReviewKind? review});
+
+/// 他の画面（ホーム・一覧・ランキング）から「このリストを練習する」と頼む箱（Swift 版の `AppModel.practice(listId:review:)`）。
 /// 練習の画面が受け取って、練習中なら確認を挟んでから切り替え、受け取ったら空に戻す。
-final practiceRequestProvider = NotifierProvider<PracticeRequest, String?>(
+final practiceRequestProvider = NotifierProvider<PracticeRequest, PracticeAsk?>(
   PracticeRequest.new,
 );
 
-class PracticeRequest extends Notifier<String?> {
+class PracticeRequest extends Notifier<PracticeAsk?> {
   @override
-  String? build() => null;
+  PracticeAsk? build() => null;
 
-  void request(String listId) => state = listId;
+  /// [review] が `ReviewKind.weak` なら、そのリストの苦手な単語だけを記録なしで練習する。
+  void request(String listId, {ReviewKind? review}) =>
+      state = (listId: listId, review: review);
 
   void clear() => state = null;
 }
@@ -369,33 +380,64 @@ class PracticeController extends Notifier<PracticeState> {
   }
 
   /// 終えた復習の後始末。間違えた単語の復習は何も残さない。苦手な単語の復習（打つ・思い出して打つ）は、リストに
-  /// `weakReview` を保存する（Swift 版の `saveWeakReview`。計画6の Task 6 でここに足す）。
-  void _finishReview(TypingSession finished, WordList list) {}
-
-  Future<void> retrySave() {
-    final record = state.record;
-    final listId = state.listId;
-    if (record == null || listId == null) {
-      return Future.value();
+  /// `weakReview` を保存し、そこで正しく打てた語を苦手でなくする（Swift 版の `PracticeModel.saveWeakReview`）。
+  /// Handwriting の回は苦手な単語に数えないので残さない。[list] は復習する語だけにしたリスト。
+  void _finishReview(TypingSession finished, WordList list) {
+    if (state.review != ReviewKind.weak || state.mode == PracticeMode.writing) {
+      return;
     }
-    return _save(record, listId);
+    WeakReview review;
+    try {
+      review = weakReviewOf(finished, words: list.words);
+    } on TypleError {
+      return;
+    }
+    state = state.copyWith(weakReview: review);
+    _saveWeakReview(review, list.id);
   }
 
-  Future<void> _save(StoredRecord record, String listId) async {
+  /// 保存に失敗した記録（苦手な単語の復習なら `weakReview`）を保存し直す。
+  Future<void> retrySave() {
+    final listId = state.listId;
+    if (listId == null) {
+      return Future.value();
+    }
+    if (state.weakReview case final review?) {
+      return _saveWeakReview(review, listId);
+    }
+    if (state.record case final record?) {
+      return _save(record, listId);
+    }
+    return Future.value();
+  }
+
+  Future<void> _save(StoredRecord record, String listId) => _persist(
+    () =>
+        ref.read(workspaceProvider.notifier).addRecord(record, listId: listId),
+  );
+
+  Future<void> _saveWeakReview(WeakReview review, String listId) => _persist(
+    () => ref
+        .read(workspaceProvider.notifier)
+        .saveWeakReview(review, listId: listId),
+  );
+
+  /// 保存して、その結果を `saveState` に出す。待つあいだにやり直した回には出さない。
+  Future<void> _persist(Future<void> Function() save) async {
+    final run = state.restartCount;
     state = state.copyWith(saveState: SaveState.saving, clearSaveError: true);
+    bool current() => ref.mounted && state.restartCount == run;
     try {
-      await ref
-          .read(workspaceProvider.notifier)
-          .addRecord(record, listId: listId);
-      if (ref.mounted && state.record == record) {
+      await save();
+      if (current()) {
         state = state.copyWith(saveState: SaveState.saved);
       }
     } on TypleError catch (e) {
-      if (ref.mounted && state.record == record) {
+      if (current()) {
         state = state.copyWith(saveState: SaveState.failed, saveError: e);
       }
     } on Object {
-      if (ref.mounted && state.record == record) {
+      if (current()) {
         state = state.copyWith(
           saveState: SaveState.failed,
           saveError: const TypleError('localWriteFailed'),

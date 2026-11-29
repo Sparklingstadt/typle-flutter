@@ -14,6 +14,7 @@ import '../l10n/error_text.g.dart';
 import '../l10n/format.dart';
 import '../platform/file_share.dart';
 import '../practice/practice_controller.dart';
+import '../records/records_page.dart' show recordsListRequestProvider;
 import '../state/providers.dart';
 
 /// 画面の幅がこれより狭いと、行の操作を下の段に回す。
@@ -42,6 +43,12 @@ class _ListsPageState extends ConsumerState<ListsPage> {
   void _practice(String id) {
     ref.read(practiceRequestProvider.notifier).request(id);
     context.go('/practice');
+  }
+
+  /// 記録の画面を、このリストで絞って開く（Swift 版の `AppModel.showRecords(listId:)`）。
+  void _showRecords(String id) {
+    ref.read(recordsListRequestProvider.notifier).request(id);
+    context.go('/records');
   }
 
   Future<void> _run(Future<String> Function() action) async {
@@ -288,6 +295,7 @@ class _ListsPageState extends ConsumerState<ListsPage> {
                         item: item,
                         full: ownCount >= maxLists,
                         onPractice: () => _practice(item.id),
+                        onRecords: () => _showRecords(item.id),
                         onDuplicate: () => _duplicate(item.list),
                         onExport: (origin) => _export(item.list, origin),
                         onDelete: () => _delete(item.list),
@@ -354,6 +362,7 @@ class _ListRow extends StatelessWidget {
     required this.item,
     required this.full,
     required this.onPractice,
+    required this.onRecords,
     required this.onDuplicate,
     required this.onExport,
     required this.onDelete,
@@ -364,6 +373,9 @@ class _ListRow extends StatelessWidget {
   /// リストの数が上限で、複製できない。
   final bool full;
   final VoidCallback onPractice;
+
+  /// 「練習記録を見る」：記録の画面をこのリストで絞って開く。
+  final VoidCallback onRecords;
   final VoidCallback onDuplicate;
 
   /// CSV を共有する。引数は、メニューを開いたボタンの、画面上の四角。
@@ -496,7 +508,7 @@ class _ListRow extends StatelessWidget {
                     '/rankings?list=${Uri.encodeQueryComponent(list.id)}',
                   );
                 case 'records':
-                  context.go('/records');
+                  onRecords();
                 case 'export':
                   final box = anchor.findRenderObject() as RenderBox;
                   onExport(box.localToGlobal(Offset.zero) & box.size);
