@@ -60,7 +60,16 @@ class SkeletonBlock extends StatelessWidget {
       );
     }
     if (width != null) {
-      return Align(alignment: Alignment.centerLeft, child: box);
+      // 狭い幅では置ける幅に縮める（Swift 版の frame が maxWidth で止まるのと同じ）。
+      return LayoutBuilder(
+        builder: (context, constraints) => Align(
+          alignment: Alignment.centerLeft,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: constraints.maxWidth),
+            child: box,
+          ),
+        ),
+      );
     }
     return box;
   }
@@ -416,8 +425,8 @@ class _ListLoading extends StatelessWidget {
       const SizedBox(height: 24),
       const Row(
         children: [
-          SkeletonBlock(height: 36, width: 288),
-          Spacer(),
+          Flexible(child: SkeletonBlock(height: 36, width: 288)),
+          SizedBox(width: 12),
           SkeletonBlock(height: 16, width: 96),
         ],
       ),
@@ -433,8 +442,8 @@ class _ListLoading extends StatelessWidget {
                 padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                 child: Row(
                   children: [
-                    SkeletonBlock(height: 16, width: 192),
-                    Spacer(),
+                    Flexible(child: SkeletonBlock(height: 16, width: 192)),
+                    SizedBox(width: 12),
                     SkeletonBlock(height: 16, width: 64),
                   ],
                 ),

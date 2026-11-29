@@ -75,6 +75,26 @@ void main() {
     });
   });
 
+  group('狭い幅でもはみ出さない', () {
+    for (final size in [const Size(375, 812), const Size(320, 568)]) {
+      for (final kind in SkeletonKind.values) {
+        testWidgets(
+          '${kind.name} を ${size.width.toInt()}x${size.height.toInt()} で',
+          (tester) async {
+            tester.view.devicePixelRatio = 1;
+            tester.view.physicalSize = size;
+            addTearDown(tester.view.reset);
+            await pumpSkeleton(tester, kind, width: size.width);
+            // pumpSkeleton は高さを 1000 にするので、ここで合わせ直す。
+            tester.view.physicalSize = size;
+            await tester.pump();
+            expect(tester.takeException(), isNull);
+          },
+        );
+      }
+    }
+  });
+
   group('脈動', () {
     testWidgets('2 秒で 1 → 0.5 → 1', (tester) async {
       await pumpSkeleton(tester, SkeletonKind.generic);
