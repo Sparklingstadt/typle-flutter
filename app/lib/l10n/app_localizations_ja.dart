@@ -1109,6 +1109,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsLanguagesEn => '英語';
 
   @override
+  String get settingsAppearanceHeading => '外観';
+
+  @override
+  String get settingsAppearanceDescription => '画面の明るさを選びます。「システム」はOSの設定に合わせます。';
+
+  @override
+  String get settingsAppearanceSystem => 'システム';
+
+  @override
+  String get settingsAppearanceLight => 'ライト';
+
+  @override
+  String get settingsAppearanceDark => 'ダーク';
+
+  @override
   String get wordListsPageTitle => '単語リスト';
 
   @override

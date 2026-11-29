@@ -1,18 +1,16 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:typle_core/typle_core.dart' show PracticeMode;
 
-import '../design/widgets/page_layout.dart';
-import '../l10n/app_localizations.dart';
+import '../devices/devices_page.dart';
 import '../lists/list_editor_page.dart';
 import '../lists/lists_page.dart';
 import '../practice/practice_page.dart';
 import '../records/rankings_page.dart';
 import '../records/records_page.dart';
+import '../settings/general_page.dart';
 import '../shell/shell_scaffold.dart';
 
 /// 画面の道筋。枝の並びは [ShellScaffold] と `nav_list.dart` の `NavDestination.branch` に合わせる。
-/// 各画面の中身は仮の見出しだけで、Task 7〜10 で置き換える。
 GoRouter createRouter() {
   return GoRouter(
     initialLocation: '/practice',
@@ -69,29 +67,24 @@ GoRouter createRouter() {
               ),
             ],
           ),
-          _branch('/devices', 'devices', (l) => l.navLinksDevices),
-          _branch('/general', 'general', (l) => l.navLinksGeneral),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/devices',
+                builder: (context, state) => const DevicesPage(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/general',
+                builder: (context, state) => const GeneralPage(),
+              ),
+            ],
+          ),
         ],
       ),
     ],
   );
 }
-
-StatefulShellBranch _branch(
-  String path,
-  String name,
-  String Function(AppLocalizations) title,
-) => StatefulShellBranch(
-  routes: [
-    GoRoute(path: path, builder: (context, state) => _placeholder(name, title)),
-  ],
-);
-
-Widget _placeholder(String name, String Function(AppLocalizations) title) =>
-    Builder(
-      builder: (context) => TyplePage(
-        key: Key('page-$name'),
-        title: title(AppLocalizations.of(context)),
-        children: const [],
-      ),
-    );

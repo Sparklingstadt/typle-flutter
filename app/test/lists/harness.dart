@@ -40,6 +40,8 @@ List<WordList> get savedLists => container.read(workspaceProvider).value!.lists;
 Future<void> pumpLists(
   WidgetTester tester, {
   required List<WordList> lists,
+  List<PracticeDevice> devices = const [],
+  Map<String, Object> prefs = const {'typle-r:language': 'ja'},
   String path = '/lists',
   double width = 1400,
   Object? failNextWriteWith,
@@ -47,10 +49,10 @@ Future<void> pumpLists(
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = Size(width, 1600);
   addTearDown(tester.view.reset);
-  SharedPreferences.setMockInitialValues({'typle-r:language': 'ja'});
+  SharedPreferences.setMockInitialValues(prefs);
   final store = SettingsStore(await SharedPreferences.getInstance());
   repo = MemoryWorkspaceRepository(
-    document: WorkspaceDocument(lists: lists, devices: const []),
+    document: WorkspaceDocument(lists: lists, devices: devices),
     failNextWriteWith: failNextWriteWith,
   );
   container = ProviderContainer(

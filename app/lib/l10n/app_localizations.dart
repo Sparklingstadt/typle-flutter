@@ -1946,6 +1946,36 @@ abstract class AppLocalizations {
   /// **'英語'**
   String get settingsLanguagesEn;
 
+  /// No description provided for @settingsAppearanceHeading.
+  ///
+  /// In ja, this message translates to:
+  /// **'外観'**
+  String get settingsAppearanceHeading;
+
+  /// No description provided for @settingsAppearanceDescription.
+  ///
+  /// In ja, this message translates to:
+  /// **'画面の明るさを選びます。「システム」はOSの設定に合わせます。'**
+  String get settingsAppearanceDescription;
+
+  /// No description provided for @settingsAppearanceSystem.
+  ///
+  /// In ja, this message translates to:
+  /// **'システム'**
+  String get settingsAppearanceSystem;
+
+  /// No description provided for @settingsAppearanceLight.
+  ///
+  /// In ja, this message translates to:
+  /// **'ライト'**
+  String get settingsAppearanceLight;
+
+  /// No description provided for @settingsAppearanceDark.
+  ///
+  /// In ja, this message translates to:
+  /// **'ダーク'**
+  String get settingsAppearanceDark;
+
   /// No description provided for @wordListsPageTitle.
   ///
   /// In ja, this message translates to:

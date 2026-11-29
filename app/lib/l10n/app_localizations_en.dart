@@ -1135,6 +1135,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLanguagesEn => 'English';
 
   @override
+  String get settingsAppearanceHeading => 'Appearance';
+
+  @override
+  String get settingsAppearanceDescription =>
+      'Choose the screen brightness. “System” follows your system setting.';
+
+  @override
+  String get settingsAppearanceSystem => 'System';
+
+  @override
+  String get settingsAppearanceLight => 'Light';
+
+  @override
+  String get settingsAppearanceDark => 'Dark';
+
+  @override
   String get wordListsPageTitle => 'Word lists';
 
   @override
