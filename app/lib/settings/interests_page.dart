@@ -11,6 +11,7 @@ import '../l10n/app_localizations.dart';
 import '../l10n/error_text.g.dart';
 import '../state/providers.dart';
 import '../design/widgets/dashed_box.dart';
+import '../design/widgets/fits_or_stack.dart';
 
 /// 画面の最大の幅（Swift 版の `PageScroll(maxWidth: 896)`）。
 const _maxWidth = 896.0;
@@ -138,6 +139,9 @@ class _InterestsPageState extends ConsumerState<InterestsPage> {
       return null;
     } on TypleError catch (e) {
       return errorText(l, e);
+    } catch (_) {
+      // TypleError でない失敗でも理由を返す（Swift の errorText(error) と同じ）。
+      return errorText(l, const TypleError('saveFailed'));
     } finally {
       if (mounted) {
         setState(() => _saving = false);
@@ -538,27 +542,8 @@ class _InterestsPageState extends ConsumerState<InterestsPage> {
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: _maxWidth - 64),
-              // 「すべて選択」は左、ボタンは右。収まらなければボタンを下に回す。
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final wide = constraints.maxWidth >= 640;
-                  if (wide) {
-                    return Row(children: [?selectAll, const Spacer(), buttons]);
-                  }
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (selectAll != null)
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: selectAll,
-                        ),
-                      const SizedBox(height: 8),
-                      Align(alignment: Alignment.centerRight, child: buttons),
-                    ],
-                  );
-                },
-              ),
+              // 「すべて選択」は左、ボタンは右。収まらなければボタンを下に回す（Swift の ViewThatFits）。
+              child: FitsOrStack(leading: selectAll, trailing: buttons),
             ),
           ),
         ),

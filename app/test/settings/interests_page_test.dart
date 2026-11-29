@@ -203,6 +203,71 @@ void main() {
       await tester.pump(ToastNotifier.duration);
     });
 
+    // 計画7 最終レビュー I2：枝は離れても残るが、下書き（スイッチ・チェック・失敗の文）は Swift と同じく
+    // 入るたびに新しくする。前に切ったスイッチが残って、あとの「追加」でフォロー解除が混ざらないように。
+    testWidgets('離れて戻ると、スイッチとチェックはフォローしている状態に戻る', (tester) async {
+      await _open(
+        tester,
+        library: _following([_vim]),
+        interests: _vimInterests,
+      );
+      await _tap(tester, 'interests-pack-switch-$_vim');
+      await _tap(tester, 'interests-pack-switch-$_vim2');
+      await _tap(tester, 'interests-pack-check-$_vim2');
+      expect(_switchOn(tester, _vim), isFalse);
+      expect(_switchOn(tester, _vim2), isTrue);
+
+      await _tap(tester, 'nav-home');
+      expect(location, '/home');
+      await _tap(tester, 'nav-interests');
+      expect(location, '/interests');
+      expect(_switchOn(tester, _vim), isTrue);
+      expect(_switchOn(tester, _vim2), isFalse);
+      expect(find.text('0個を選択中'), findsOneWidget);
+      expect(_pressed(tester, 'interests-add'), isNull);
+    });
+
+    testWidgets('ページの中のリンクで離れて戻っても、下書きは新しくなる', (tester) async {
+      await _open(
+        tester,
+        library: _following([_vim]),
+        interests: _vimInterests,
+      );
+      await _tap(tester, 'interests-pack-switch-$_vim');
+      router.go('/packs/catalog');
+      await tester.pumpAndSettle();
+      router.go('/interests');
+      await tester.pumpAndSettle();
+      expect(_switchOn(tester, _vim), isTrue);
+    });
+
+    testWidgets('TypleError でない失敗でも、「追加」は理由を出して、もう一度押せる', (tester) async {
+      await _open(
+        tester,
+        interests: _vimInterests,
+        failNextWriteWith: StateError('broken'),
+      );
+      await _tap(tester, 'interests-pack-switch-$_vim2');
+      await _tap(tester, 'interests-add');
+      expect(tester.takeException(), isNull);
+      expect(find.text('保存に失敗しました。もう一度お試しください。'), findsOneWidget);
+      expect(_pressed(tester, 'interests-add'), isNotNull);
+    });
+
+    testWidgets('保存の失敗の文も、離れて戻ると消える', (tester) async {
+      await _open(
+        tester,
+        interests: _vimInterests,
+        failNextWriteWith: const TypleError('localWriteFailed'),
+      );
+      await _tap(tester, 'interests-pack-switch-$_vim2');
+      await _tap(tester, 'interests-add');
+      expect(find.byKey(const Key('interests-error')), findsOneWidget);
+      await _tap(tester, 'nav-home');
+      await _tap(tester, 'nav-interests');
+      expect(find.byKey(const Key('interests-error')), findsNothing);
+    });
+
     testWidgets('すべて選択して「まとめてフォロー」「まとめて解除」', (tester) async {
       await _open(tester, interests: _vimInterests);
       expect(find.text('0個を選択中'), findsOneWidget);
@@ -258,6 +323,69 @@ void main() {
       expect(tester.takeException(), isNull);
       await _tap(tester, 'interests-select-all');
       expect(tester.takeException(), isNull);
+    });
+
+    // Swift の ViewThatFits と同じく、決まった幅でなく収まるかどうかで横並びか縦並びかを選ぶ。
+    for (final (width, scale, lang) in [
+      (768.0, 1.3, 'ja'),
+      (768.0, 1.6, 'ja'),
+      (768.0, 1.3, 'en'),
+      (768.0, 1.6, 'en'),
+      (375.0, 1.6, 'ja'),
+      (1024.0, 1.3, 'ja'),
+    ]) {
+      testWidgets('幅 $width・文字 $scale 倍（$lang）でも下のバーがはみ出さず、「追加」が見える', (
+        tester,
+      ) async {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await pumpLists(
+          tester,
+          library: _following([_vim]),
+          interests: const [
+            'language',
+            'language/en',
+            'programming',
+            'programming/vim',
+          ],
+          prefs: {'typle-r:language': lang},
+          path: '/interests',
+          width: width,
+          height: 1024,
+        );
+        expect(tester.takeException(), isNull);
+        await _tap(tester, 'interests-select-all');
+        expect(tester.takeException(), isNull);
+        final add = tester.getRect(find.byKey(const Key('interests-add')));
+        expect(add.right, lessThanOrEqualTo(width));
+        expect(add.left, greaterThanOrEqualTo(0));
+      });
+    }
+
+    testWidgets('収まる幅では「すべて選択」とボタンが横に並ぶ', (tester) async {
+      await _open(
+        tester,
+        library: _following([_vim]),
+        interests: _vimInterests,
+      );
+      final all = tester.getRect(find.byKey(const Key('interests-select-all')));
+      final add = tester.getRect(find.byKey(const Key('interests-add')));
+      expect((all.center.dy - add.center.dy).abs(), lessThan(2));
+    });
+
+    testWidgets('収まらなければボタンを「すべて選択」の下に回す', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await _open(
+        tester,
+        library: _following([_vim]),
+        interests: _vimInterests,
+        width: 768,
+        height: 1024,
+      );
+      final all = tester.getRect(find.byKey(const Key('interests-select-all')));
+      final add = tester.getRect(find.byKey(const Key('interests-add')));
+      expect(add.top, greaterThanOrEqualTo(all.bottom));
     });
   });
 

@@ -86,7 +86,16 @@ class _DeleteConfirmDialogState extends State<_DeleteConfirmDialog> {
 
   Future<void> _confirm() async {
     setState(() => _busy = true);
-    final failure = await widget.onConfirm();
+    String? failure;
+    try {
+      failure = await widget.onConfirm();
+    } catch (_) {
+      // 呼び出し側が失敗を文に写し忘れても、押せないまま閉じられなくならないように。
+      if (!mounted) {
+        return;
+      }
+      failure = AppLocalizations.of(context).errorsSaveFailed;
+    }
     if (!mounted) {
       return;
     }
