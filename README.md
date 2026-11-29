@@ -16,5 +16,5 @@ pub workspace でまとめており、バージョンは各 `pubspec.yaml` の `
 flutter pub get                                  # ルートで
 cd packages/typle_core && dart test
 cd app && flutter test && flutter analyze
-TYPLE_R=../typle-r dart test                     # typle-r と突き合わせる場合
+cd packages/typle_core && TYPLE_R=../../../typle-r dart test   # typle-r と突き合わせる場合
 ```
