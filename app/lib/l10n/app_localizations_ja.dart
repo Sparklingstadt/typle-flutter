@@ -1150,22 +1150,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String wordListsManagerCountFiltered(int p0, int p1) {
-    String _temp0 = intl.Intl.pluralLogic(
-      p0,
-      locale: localeName,
-      other: '$p0件 / 全$p1件',
-    );
-    return '$_temp0';
+    return '$p0パック / 全$p1パック';
   }
 
   @override
   String wordListsManagerCount(int p0) {
-    String _temp0 = intl.Intl.pluralLogic(
-      p0,
-      locale: localeName,
-      other: '$p0件',
-    );
-    return '$_temp0';
+    return '$p0パック';
   }
 
   @override
@@ -2753,12 +2743,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsPacksOpen => '関心から公式パックを追加';
-
-  @override
-  String get wordListsRowOfficial => '公式';
-
-  @override
-  String get wordListsRowPracticeThis => 'このリストを練習';
 
   @override
   String get errorsSaveFailed => '保存に失敗しました。もう一度お試しください。';

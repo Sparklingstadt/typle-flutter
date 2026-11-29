@@ -14,9 +14,7 @@
     "dashboard.week.countUnit": "{p0, plural, other{回}}",
     "dashboard.week.streakUnit": "{p0, plural, other{日}}",
     "rankings.detail.stats.runsUnit": "{p0, plural, other{回}}",
-    "input.note": "この設定はこのアプリに保存されます。",
-    "wordLists.manager.count": "{p0, plural, other{{p0}件}}",
-    "wordLists.manager.countFiltered": "{p0, plural, other{{p0}件 / 全{p1}件}}"
+    "input.note": "この設定はこのアプリに保存されます。"
   },
   "en": {
     "dashboard.sourceLocal": "Totals are based on the records saved in this app.",
@@ -60,8 +58,6 @@
       "settings.packs.heading": "公式パック",
       "settings.packs.description": "関心を選んで、入門の公式パックのリストを単語リストに追加します（はじめにのツアー）。",
       "settings.packs.open": "関心から公式パックを追加",
-      "wordLists.row.official": "公式",
-      "wordLists.row.practiceThis": "このリストを練習",
       "errors.saveFailed": "保存に失敗しました。もう一度お試しください。"
     },
     "en": {
@@ -80,8 +76,6 @@
       "settings.packs.heading": "Official packs",
       "settings.packs.description": "Choose interests to add the lists of entry official packs to your word lists (the getting-started tour).",
       "settings.packs.open": "Add official packs by interest",
-      "wordLists.row.official": "Official",
-      "wordLists.row.practiceThis": "Practice this list",
       "errors.saveFailed": "Failed to save. Please try again."
     }
   }

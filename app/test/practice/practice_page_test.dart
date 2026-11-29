@@ -255,7 +255,7 @@ void main() {
   testWidgets('一覧の「練習する」でも、練習中なら確認が出て、続けるなら練習は残る', (tester) async {
     await pumpPractice(tester, width: 1400);
     await typeWord(tester, 'one');
-    router.go('/edit');
+    router.go('/edit?list=b');
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('practice-b')));
     await tester.pumpAndSettle();
@@ -269,7 +269,7 @@ void main() {
     expect(s.listId, 'a');
     expect(s.session.index, 1);
 
-    router.go('/edit');
+    router.go('/edit?list=b');
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('practice-b')));
     await tester.pumpAndSettle();
@@ -295,7 +295,7 @@ void main() {
   testWidgets('一覧から同じリストの「練習する」は、確認なしで最初からやり直す', (tester) async {
     await pumpPractice(tester, width: 1400);
     await typeWord(tester, 'one');
-    router.go('/edit');
+    router.go('/edit?list=a');
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('practice-a')));
     await tester.pumpAndSettle();

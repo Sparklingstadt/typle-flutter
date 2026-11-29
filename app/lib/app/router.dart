@@ -5,7 +5,7 @@ import 'package:typle_core/typle_core.dart' show PracticeMode;
 import '../devices/devices_page.dart';
 import '../home/home_page.dart';
 import '../lists/list_editor_page.dart';
-import '../lists/lists_page.dart';
+import '../lists/packs_page.dart';
 import '../practice/practice_page.dart';
 import '../records/rankings_page.dart';
 import '../records/records_page.dart';
@@ -85,7 +85,10 @@ GoRouter createRouter({
             routes: [
               GoRoute(
                 path: '/edit',
-                builder: (context, state) => const ListsPage(),
+                builder: (context, state) => PacksPage(
+                  highlightPack: state.uri.queryParameters['pack'],
+                  highlightList: state.uri.queryParameters['list'],
+                ),
                 routes: [
                   GoRoute(
                     path: 'list/:id',

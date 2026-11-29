@@ -1997,13 +1997,13 @@ abstract class AppLocalizations {
   /// No description provided for @wordListsManagerCountFiltered.
   ///
   /// In ja, this message translates to:
-  /// **'{p0, plural, other{{p0}件 / 全{p1}件}}'**
+  /// **'{p0}パック / 全{p1}パック'**
   String wordListsManagerCountFiltered(int p0, int p1);
 
   /// No description provided for @wordListsManagerCount.
   ///
   /// In ja, this message translates to:
-  /// **'{p0, plural, other{{p0}件}}'**
+  /// **'{p0}パック'**
   String wordListsManagerCount(int p0);
 
   /// No description provided for @wordListsManagerNoMatch.
@@ -4651,18 +4651,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'関心から公式パックを追加'**
   String get settingsPacksOpen;
-
-  /// No description provided for @wordListsRowOfficial.
-  ///
-  /// In ja, this message translates to:
-  /// **'公式'**
-  String get wordListsRowOfficial;
-
-  /// No description provided for @wordListsRowPracticeThis.
-  ///
-  /// In ja, this message translates to:
-  /// **'このリストを練習'**
-  String get wordListsRowPracticeThis;
 
   /// No description provided for @errorsSaveFailed.
   ///

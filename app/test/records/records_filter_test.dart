@@ -35,10 +35,13 @@ List<WordList> _lists() {
   ];
 }
 
+/// 単語パックの画面でリストのパックを開き（`?list=`）、リストのメニューから「練習記録を見る」を押す。
 Future<void> _showRecordsFromMenu(WidgetTester tester, String id) async {
+  router.go('/edit?list=$id');
+  await tester.pumpAndSettle();
   await tester.tap(find.byKey(Key('menu-$id')));
   await tester.pumpAndSettle();
-  await tester.tap(find.text('練習記録を見る').last);
+  await tester.tap(find.textContaining('練習記録を見る').last);
   await tester.pumpAndSettle();
 }
 
@@ -62,14 +65,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('3件'), findsOneWidget);
 
-    router.go('/edit');
-    await tester.pumpAndSettle();
     await _showRecordsFromMenu(tester, 'b');
     expect(location, '/records');
     expect(find.text('1件 / 全3件'), findsOneWidget);
 
-    router.go('/edit');
-    await tester.pumpAndSettle();
     await _showRecordsFromMenu(tester, 'a');
     expect(find.text('2件 / 全3件'), findsOneWidget);
   });

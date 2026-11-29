@@ -76,6 +76,30 @@ class WorkspaceNotifier extends AsyncNotifier<WorkspaceDocument> {
   Future<void> deleteList(String id) =>
       updateLibrary((library) => deleteListInLibrary(library, id: id));
 
+  /// パックとそのリストを、記録なしで自分のパックにコピーし、保存したパックを返す（名前に（コピー）などが付く。
+  /// Swift 版の `AppModel.copyPack`）。
+  Future<WordPack> copyPack(
+    String id, {
+    required String Function(int) suffix,
+  }) async {
+    final count = state.value?.library.lists
+        .where((l) => l.packId == id)
+        .length;
+    final ids = NewPackIds.random(count ?? 0);
+    final saved = await updateLibrary(
+      (library) => core.copyPack(library, packId: id, ids: ids, suffix: suffix),
+    );
+    final pack = saved.packs.where((p) => p.id == ids.pack).firstOrNull;
+    if (pack == null) {
+      throw const TypleError('packDeleted');
+    }
+    return pack;
+  }
+
+  /// パックをリストと記録ごと消す。フォローしているパックは、これでフォローを外す。
+  Future<void> deletePack(String id) =>
+      updateLibrary((library) => core.deletePack(library, packId: id));
+
   Future<void> addRecord(StoredRecord record, {required String listId}) =>
       updateLibrary(
         (library) =>

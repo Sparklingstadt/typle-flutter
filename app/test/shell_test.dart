@@ -158,7 +158,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(location, '/edit');
       expect(find.byKey(const Key('nav-packs')), findsNothing);
-      expect(find.byKey(const Key('page-lists')), findsOneWidget);
+      expect(find.byKey(const Key('page-packs')), findsOneWidget);
     });
   }
 
@@ -258,7 +258,7 @@ void main() {
       router.go('/edit');
       await tester.pumpAndSettle();
       expect(location, '/edit');
-      expect(find.byKey(const Key('page-lists')), findsOneWidget);
+      expect(find.byKey(const Key('page-packs')), findsOneWidget);
       router.go('/records');
       await tester.pumpAndSettle();
       expect(location, '/records');

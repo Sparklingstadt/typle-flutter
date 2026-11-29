@@ -29,7 +29,10 @@ class _FakeSharer implements FileSharer {
   }
 }
 
+/// 単語パックの画面でリストのパックを開き（`?list=`）、リストのメニューから「CSVエクスポート」を押す。
 Future<void> _export(WidgetTester tester, String id) async {
+  router.go('/edit?list=$id');
+  await tester.pumpAndSettle();
   await tester.tap(find.byKey(Key('menu-$id')));
   await tester.pumpAndSettle();
   await tester.tap(find.text('CSVエクスポート'));
@@ -45,6 +48,8 @@ void main() {
       lists: [list],
       overrides: [fileSharerProvider.overrideWithValue(sharer)],
     );
+    router.go('/edit?list=a');
+    await tester.pumpAndSettle();
     final button = tester.getRect(find.byKey(const Key('menu-a')));
 
     await _export(tester, 'a');

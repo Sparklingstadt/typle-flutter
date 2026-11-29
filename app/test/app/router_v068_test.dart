@@ -62,8 +62,8 @@ void main() {
 
   group('新しい道筋', () {
     final cases = {
-      '/edit': 'page-lists',
-      '/edit?pack=p1': 'page-lists',
+      '/edit': 'page-packs',
+      '/edit?pack=p1': 'page-packs',
       '/words': 'page-words',
       '/words?list=a': 'page-words',
       '/create': 'page-list-editor',

@@ -1020,7 +1020,7 @@
   "wordListsManagerHeading": "保存済みのパック",
   "wordListsManagerCreate": "新しいパックを作成",
   "wordListsManagerSearch": "パック名・リスト名・カテゴリ・タグ・単語で検索",
-  "wordListsManagerCountFiltered": "{p0, plural, other{{p0}件 / 全{p1}件}}",
+  "wordListsManagerCountFiltered": "{p0}パック / 全{p1}パック",
   "@wordListsManagerCountFiltered": {
     "placeholders": {
       "p0": {
@@ -1031,7 +1031,7 @@
       }
     }
   },
-  "wordListsManagerCount": "{p0, plural, other{{p0}件}}",
+  "wordListsManagerCount": "{p0}パック",
   "@wordListsManagerCount": {
     "placeholders": {
       "p0": {
@@ -2345,7 +2345,5 @@
   "settingsPacksHeading": "公式パック",
   "settingsPacksDescription": "関心を選んで、入門の公式パックのリストを単語リストに追加します（はじめにのツアー）。",
   "settingsPacksOpen": "関心から公式パックを追加",
-  "wordListsRowOfficial": "公式",
-  "wordListsRowPracticeThis": "このリストを練習",
   "errorsSaveFailed": "保存に失敗しました。もう一度お試しください。"
 }

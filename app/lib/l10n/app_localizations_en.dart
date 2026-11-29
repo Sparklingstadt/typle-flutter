@@ -3255,11 +3255,5 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsPacksOpen => 'Add official packs by interest';
 
   @override
-  String get wordListsRowOfficial => 'Official';
-
-  @override
-  String get wordListsRowPracticeThis => 'Practice this list';
-
-  @override
   String get errorsSaveFailed => 'Failed to save. Please try again.';
 }

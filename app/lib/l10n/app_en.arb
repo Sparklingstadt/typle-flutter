@@ -759,7 +759,5 @@
   "settingsPacksHeading": "Official packs",
   "settingsPacksDescription": "Choose interests to add the lists of entry official packs to your word lists (the getting-started tour).",
   "settingsPacksOpen": "Add official packs by interest",
-  "wordListsRowOfficial": "Official",
-  "wordListsRowPracticeThis": "Practice this list",
   "errorsSaveFailed": "Failed to save. Please try again."
 }
