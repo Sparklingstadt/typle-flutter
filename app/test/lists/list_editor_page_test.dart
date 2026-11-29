@@ -1,0 +1,384 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:typle/design/widgets/typle_button.dart';
+import 'package:typle/lists/list_draft.dart';
+import 'package:typle_core/typle_core.dart';
+
+import 'harness.dart';
+
+WordList _base() => makeList('a', 'Alpha', ['one', 'two', 'three']);
+
+Finder _display(int n) => find.byKey(Key('display-$n'));
+Finder _input(int n) => find.byKey(Key('input-$n'));
+
+Future<void> _openEditor(
+  WidgetTester tester, {
+  List<WordList>? lists,
+  Object? failNextWriteWith,
+}) async {
+  await pumpLists(
+    tester,
+    lists: lists ?? [_base()],
+    path: '/lists/a/edit',
+    failNextWriteWith: failNextWriteWith,
+  );
+}
+
+String _text(WidgetTester tester, Finder f) =>
+    tester.widget<TextField>(f).controller!.text;
+
+void main() {
+  group('ListDraft', () {
+    test('入力する文字が空欄なら保存では表示と同じになり、編集では空欄で出る', () {
+      final original = WordList(
+        id: 'a',
+        name: 'A',
+        words: const [
+          Word(display: 'cat', input: 'cat', annotation: 'n'),
+          Word(display: '猫', input: 'neko'),
+        ],
+        createdAt: '2026-01-01T00:00:00.000Z',
+        category: 'c',
+        tags: const ['t'],
+      );
+      final draft = ListDraft.fromList(original);
+      expect(draft.rows[0].word.input, '');
+      expect(draft.rows[1].word.input, 'neko');
+      final saved = draft.toList(
+        id: 'a',
+        createdAt: original.createdAt,
+        original: original,
+      );
+      expect(saved, original);
+    });
+
+    test('新しい行は空で、キーが行ごとに違う', () {
+      final draft = ListDraft.empty();
+      expect(draft.rows.length, 1);
+      expect(draft.rows.single.word.display, '');
+      final more = draft.addRow();
+      expect(more.rows.length, 2);
+      expect(more.rows[0].key == more.rows[1].key, isFalse);
+    });
+
+    test('toList は original の記録と持ち物を残し、手書きの印を変える', () {
+      final original = makeList('a', 'A', ['x']).copyWith(
+        records: const [StoredRecord(time: 1, date: 'd', wordCount: 1)],
+        packId: 'pk',
+      );
+      final draft = ListDraft.fromList(original).copyWith(
+        name: 'B',
+        writing: const WritingMark(language: WritingLanguage.ja),
+      );
+      final saved = draft.toList(id: 'a', createdAt: 'x', original: original);
+      expect(saved.name, 'B');
+      expect(saved.records, original.records);
+      expect(saved.packId, 'pk');
+      expect(saved.createdAt, original.createdAt);
+      expect(saved.writing?.language, WritingLanguage.ja);
+    });
+
+    test('内容が同じかを sameContent で比べる（行のキーは見ない）', () {
+      final a = ListDraft.fromList(_base());
+      final b = ListDraft.fromList(_base());
+      expect(a.sameContent(b), isTrue);
+      expect(a.copyWith(name: 'x').sameContent(b), isFalse);
+      expect(a.moveRow(0, 2).sameContent(b), isFalse);
+    });
+  });
+
+  testWidgets('編集では今の内容が入っていて、入力欄は表示と同じなら空', (tester) async {
+    await _openEditor(tester);
+    expect(find.text('単語リストを編集'), findsOneWidget);
+    expect(_text(tester, find.byKey(const Key('name-field'))), 'Alpha');
+    expect(_text(tester, _display(0)), 'one');
+    expect(_text(tester, _input(0)), '');
+    expect(find.text('変更はありません'), findsOneWidget);
+    expect(find.text('・ 3語'), findsOneWidget);
+  });
+
+  testWidgets('行の追加と削除', (tester) async {
+    await _openEditor(tester);
+    await tester.tap(find.byKey(const Key('add-word')));
+    await tester.pumpAndSettle();
+    expect(_display(3), findsOneWidget);
+    expect(find.text('4 / 1,000'), findsOneWidget);
+    expect(find.text('未保存の変更があります'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('delete-1')));
+    await tester.pumpAndSettle();
+    expect(_display(3), findsNothing);
+    expect(_text(tester, _display(1)), 'three');
+  });
+
+  testWidgets('最後の1行を消すと空の行が残る', (tester) async {
+    await _openEditor(
+      tester,
+      lists: [
+        makeList('a', 'Alpha', ['one']),
+      ],
+    );
+    await tester.tap(find.byKey(const Key('delete-0')));
+    await tester.pumpAndSettle();
+    expect(_display(0), findsOneWidget);
+    expect(_text(tester, _display(0)), '');
+  });
+
+  testWidgets('メニューで行を動かせる', (tester) async {
+    await _openEditor(tester);
+    await tester.tap(find.byKey(const Key('row-menu-0')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('末尾へ移動'));
+    await tester.pumpAndSettle();
+    expect(_text(tester, _display(0)), 'two');
+    expect(_text(tester, _display(2)), 'one');
+  });
+
+  testWidgets('ドラッグで並べ替えられる', (tester) async {
+    await _openEditor(tester);
+    final handle = find.byKey(const Key('drag-0'));
+    final gesture = await tester.startGesture(tester.getCenter(handle));
+    await tester.pump(const Duration(milliseconds: 50));
+    for (var i = 0; i < 8; i++) {
+      await gesture.moveBy(const Offset(0, 25));
+      await tester.pump(const Duration(milliseconds: 30));
+    }
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(_text(tester, _display(0)), isNot('one'));
+    expect(_text(tester, _display(2)), 'one');
+  });
+
+  testWidgets('空の名前と空の行は保存できず理由が出る', (tester) async {
+    await _openEditor(tester);
+    await tester.enterText(find.byKey(const Key('name-field')), '  ');
+    await tester.tap(find.byKey(const Key('add-word')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('save')));
+    await tester.pumpAndSettle();
+    expect(find.text('単語リスト名を入力してください。'), findsOneWidget);
+    expect(find.textContaining('表示する単語を入力するか、この行を削除してください'), findsOneWidget);
+    expect(find.text('2件のエラーがあります'), findsOneWidget);
+    expect(location, '/lists/a/edit');
+    expect(savedLists.single.name, 'Alpha');
+  });
+
+  testWidgets('入力する文字が空白だけなら保存できず理由が出る', (tester) async {
+    await _openEditor(tester);
+    await tester.enterText(_input(1), '   ');
+    await tester.tap(find.byKey(const Key('save')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('入力する文字が空白だけです'), findsOneWidget);
+    expect(location, '/lists/a/edit');
+  });
+
+  testWidgets('保存すると一覧に戻り、内容が変わる', (tester) async {
+    await _openEditor(tester);
+    await tester.enterText(find.byKey(const Key('name-field')), 'Alpha2');
+    await tester.enterText(_display(0), 'uno');
+    await tester.enterText(_input(1), 'dos');
+    await tester.tap(find.byKey(const Key('save')));
+    await tester.pumpAndSettle();
+    expect(location, '/lists');
+    expect(find.text('Alpha2'), findsOneWidget);
+    final saved = savedLists.single;
+    expect(saved.name, 'Alpha2');
+    expect(saved.words[0], const Word(display: 'uno', input: 'uno'));
+    expect(saved.words[1], const Word(display: 'two', input: 'dos'));
+    expect(saved.words[2], const Word(display: 'three', input: 'three'));
+  });
+
+  testWidgets('新しいリストを作って保存する', (tester) async {
+    await pumpLists(tester, lists: [_base()], path: '/lists/new');
+    expect(find.text('単語リストを作成'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('name-field')), 'Fresh');
+    await tester.enterText(_display(0), 'hello');
+    await tester.tap(find.byKey(const Key('save')));
+    await tester.pumpAndSettle();
+    expect(location, '/lists');
+    expect(savedLists.length, 2);
+    expect(savedLists.last.name, 'Fresh');
+    expect(savedLists.last.words.single.input, 'hello');
+  });
+
+  testWidgets('手書きの印を入れて保存できる', (tester) async {
+    await _openEditor(tester);
+    await tester.tap(find.byKey(const Key('writing-toggle')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('writing-language')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('save')));
+    await tester.pumpAndSettle();
+    expect(savedLists.single.writing?.language, WritingLanguage.ja);
+  });
+
+  testWidgets('公式パックのリストは編集できない旨が出て保存できない', (tester) async {
+    final official = makeList('a', 'Official', [
+      'x',
+    ], origin: const ListOrigin(listId: 'cat'));
+    await _openEditor(tester, lists: [official]);
+    expect(find.textContaining('公式パックの単語リストは編集・削除できません'), findsOneWidget);
+    expect(
+      tester.widget<TypleButton>(find.byKey(const Key('save'))).onPressed,
+      isNull,
+    );
+  });
+
+  testWidgets('見つからないリストはその旨を出す', (tester) async {
+    await pumpLists(tester, lists: [_base()], path: '/lists/zzz/edit');
+    expect(find.textContaining('開こうとした単語リストは見つかりません'), findsOneWidget);
+  });
+
+  testWidgets('保存の失敗でエラーが出て、入力は残る', (tester) async {
+    await _openEditor(
+      tester,
+      failNextWriteWith: const TypleError('localWriteFailed'),
+    );
+    await tester.enterText(find.byKey(const Key('name-field')), 'Edited');
+    await tester.tap(find.byKey(const Key('save')));
+    await tester.pumpAndSettle();
+    expect(location, '/lists/a/edit');
+    expect(find.textContaining('このアプリに保存できません'), findsOneWidget);
+    expect(_text(tester, find.byKey(const Key('name-field'))), 'Edited');
+    expect(savedLists.single.name, 'Alpha');
+    // 直したあとの再試行で保存できる。
+    await tester.tap(find.byKey(const Key('save')));
+    await tester.pumpAndSettle();
+    expect(location, '/lists');
+    expect(savedLists.single.name, 'Edited');
+  });
+
+  testWidgets('単語数が変わると記録の数え直しを知らせる', (tester) async {
+    final list = makeList(
+      'a',
+      'Alpha',
+      ['one', 'two'],
+      records: [
+        const StoredRecord(
+          time: 1,
+          date: '2026-02-01T00:00:00.000Z',
+          wordCount: 2,
+        ),
+      ],
+    );
+    await _openEditor(tester, lists: [list]);
+    expect(find.textContaining('単語数が'), findsNothing);
+    await tester.tap(find.byKey(const Key('add-word')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('単語数が2語から3語に変わります'), findsOneWidget);
+  });
+
+  group('保存していない変更', () {
+    testWidgets('変更がなければ確認なしで戻る', (tester) async {
+      await _openEditor(tester);
+      await tester.tap(find.byKey(const Key('back')));
+      await tester.pumpAndSettle();
+      expect(location, '/lists');
+      expect(find.text('保存していない変更があります'), findsNothing);
+    });
+
+    testWidgets('変更して戻るボタンを押すと確認が出て、続けるか破棄できる', (tester) async {
+      await _openEditor(tester);
+      await tester.enterText(find.byKey(const Key('name-field')), 'Changed');
+      await tester.tap(find.byKey(const Key('back')));
+      await tester.pumpAndSettle();
+      expect(find.text('保存していない変更があります'), findsOneWidget);
+      await tester.tap(find.text('編集を続ける'));
+      await tester.pumpAndSettle();
+      expect(location, '/lists/a/edit');
+      expect(_text(tester, find.byKey(const Key('name-field'))), 'Changed');
+
+      await tester.tap(find.byKey(const Key('back')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('破棄して移動'));
+      await tester.pumpAndSettle();
+      expect(location, '/lists');
+      expect(savedLists.single.name, 'Alpha');
+    });
+
+    testWidgets('変更して端末の戻る操作をすると確認が出る', (tester) async {
+      await _openEditor(tester);
+      await tester.enterText(find.byKey(const Key('name-field')), 'Changed');
+      await tester.pump();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('保存していない変更があります'), findsOneWidget);
+      expect(location, '/lists/a/edit');
+      await tester.tap(find.text('破棄して移動'));
+      await tester.pumpAndSettle();
+      expect(location, '/lists');
+    });
+
+    testWidgets('変更してサイドバーで移ろうとすると確認が出る', (tester) async {
+      await _openEditor(tester);
+      await tester.enterText(find.byKey(const Key('name-field')), 'Changed');
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('nav-records')));
+      await tester.pumpAndSettle();
+      expect(find.text('保存していない変更があります'), findsOneWidget);
+      expect(location, '/lists/a/edit');
+      await tester.tap(find.text('編集を続ける'));
+      await tester.pumpAndSettle();
+      expect(location, '/lists/a/edit');
+
+      await tester.tap(find.byKey(const Key('nav-records')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('破棄して移動'));
+      await tester.pumpAndSettle();
+      expect(location, '/records');
+    });
+
+    testWidgets('変更がなければサイドバーでそのまま移れ、保存したあとも確認は出ない', (tester) async {
+      await _openEditor(tester);
+      await tester.tap(find.byKey(const Key('nav-records')));
+      await tester.pumpAndSettle();
+      expect(location, '/records');
+
+      await pumpLists(tester, lists: [_base()], path: '/lists/a/edit');
+      await tester.enterText(find.byKey(const Key('name-field')), 'Saved');
+      await tester.tap(find.byKey(const Key('save')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('nav-records')));
+      await tester.pumpAndSettle();
+      expect(location, '/records');
+      expect(find.text('保存していない変更があります'), findsNothing);
+    });
+
+    testWidgets('元に戻せば変更なしに戻る', (tester) async {
+      await _openEditor(tester);
+      await tester.enterText(find.byKey(const Key('name-field')), 'X');
+      await tester.pump();
+      expect(find.text('未保存の変更があります'), findsOneWidget);
+      await tester.enterText(find.byKey(const Key('name-field')), 'Alpha');
+      await tester.pump();
+      expect(find.text('変更はありません'), findsOneWidget);
+    });
+
+    testWidgets('幅 375 のドロワーで移ろうとしても確認が出る', (tester) async {
+      await pumpLists(
+        tester,
+        lists: [_base()],
+        path: '/lists/a/edit',
+        width: 375,
+      );
+      await tester.enterText(find.byKey(const Key('name-field')), 'Changed');
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('menu-button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('nav-records')));
+      await tester.pumpAndSettle();
+      expect(find.text('保存していない変更があります'), findsOneWidget);
+      expect(location, '/lists/a/edit');
+    });
+  });
+
+  testWidgets('幅 375 でもはみ出さない', (tester) async {
+    await pumpLists(
+      tester,
+      lists: [_base()],
+      path: '/lists/a/edit',
+      width: 375,
+    );
+    expect(tester.takeException(), isNull);
+    expect(_display(0), findsOneWidget);
+  });
+}

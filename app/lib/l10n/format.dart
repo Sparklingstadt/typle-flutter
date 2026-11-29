@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:typle_core/typle_core.dart';
 
 import 'app_localizations.dart';
@@ -28,3 +29,14 @@ String formatDevice(AppLocalizations l, PracticeDevice? device) {
       ? name
       : l.formatDeviceWithLayout(name, device.layout);
 }
+
+/// 「今日」「昨日」「10月18日」。年は今年と違うときだけ付ける（Swift 版の `Format.day`）。
+String formatDay(AppLocalizations l, DateTime date, {DateTime? now}) =>
+    switch (dayKind(date.toUtc(), now: now?.toUtc())) {
+      DayKind.today => l.formatToday,
+      DayKind.yesterday => l.formatYesterday,
+      DayKind.thisYear => DateFormat.MMMd(l.localeName).format(date.toLocal()),
+      DayKind.otherYear => DateFormat.yMMMd(
+        l.localeName,
+      ).format(date.toLocal()),
+    };

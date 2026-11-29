@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 
 import '../design/widgets/page_layout.dart';
 import '../l10n/app_localizations.dart';
+import '../lists/list_editor_page.dart';
+import '../lists/lists_page.dart';
 import '../practice/practice_page.dart';
 import '../shell/shell_scaffold.dart';
 
@@ -27,18 +29,16 @@ GoRouter createRouter() {
             routes: [
               GoRoute(
                 path: '/lists',
-                builder: (context, state) =>
-                    _placeholder('lists', (l) => l.navLinksEdit),
+                builder: (context, state) => const ListsPage(),
                 routes: [
                   GoRoute(
                     path: 'new',
-                    builder: (context, state) =>
-                        _placeholder('lists', (l) => l.navLinksCreate),
+                    builder: (context, state) => const ListEditorPage(),
                   ),
                   GoRoute(
                     path: ':id/edit',
                     builder: (context, state) =>
-                        _placeholder('lists', (l) => l.navLinksEdit),
+                        ListEditorPage(listId: state.pathParameters['id']),
                   ),
                 ],
               ),

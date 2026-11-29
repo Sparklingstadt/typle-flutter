@@ -124,10 +124,10 @@ void main() {
     await pumpApp(tester, width: 1400);
     router.go('/lists/new');
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('page-lists')), findsOneWidget);
+    expect(find.byKey(const Key('page-list-editor')), findsOneWidget);
     router.go('/lists/abc/edit');
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('page-lists')), findsOneWidget);
+    expect(find.byKey(const Key('page-list-editor')), findsOneWidget);
     router.go('/rankings?list=abc&mode=time');
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('page-rankings')), findsOneWidget);

@@ -9,6 +9,7 @@ import '../design/widgets/status_message.dart';
 import '../design/widgets/typle_button.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/error_text.g.dart';
+import '../lists/editor_guard.dart';
 import '../state/providers.dart';
 import 'nav_list.dart';
 import 'top_bar.dart';
@@ -33,7 +34,15 @@ class ShellScaffold extends ConsumerStatefulWidget {
 class _ShellScaffoldState extends ConsumerState<ShellScaffold> {
   final _scaffoldKey = GlobalKey<ScaffoldState>();
 
-  void _select(NavDestination item) {
+  Future<void> _select(NavDestination item) async {
+    // 単語リストの編集で保存していない変更があるうちは、移る前に確認する。破棄するなら編集の画面を畳んでから移る。
+    if (widget.shell.currentIndex == NavDestination.lists.branch &&
+        ref.read(editorGuardProvider).dirty) {
+      if (!await confirmDiscard(context) || !mounted) {
+        return;
+      }
+      GoRouter.of(context).go('/lists');
+    }
     widget.shell.goBranch(
       item.branch,
       initialLocation: item.branch == widget.shell.currentIndex,
