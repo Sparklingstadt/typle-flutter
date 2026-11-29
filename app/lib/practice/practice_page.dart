@@ -87,6 +87,23 @@ class _PracticePageState extends ConsumerState<PracticePage> {
     _requestSwitch(lists, id);
   }
 
+  /// 練習しているリストが消えた、または単語数が変わったら、続きの位置が合わないので最初からにする。
+  void _reconcile(List<WordList> lists) {
+    final state = ref.read(practiceProvider);
+    final id = state.listId;
+    if (id == null) {
+      return;
+    }
+    final list = lists.where((l) => l.id == id).firstOrNull;
+    if (list == null) {
+      ref.read(practiceProvider.notifier).select(lists.firstOrNull?.id);
+    } else if (state.running &&
+        state.wordCount != null &&
+        state.wordCount != list.words.length) {
+      ref.read(practiceProvider.notifier).restart();
+    }
+  }
+
   double _now() => DateTime.now().millisecondsSinceEpoch.toDouble();
 
   Future<void> _requestSwitch(List<WordList> lists, String id) async {
@@ -173,6 +190,12 @@ class _PracticePageState extends ConsumerState<PracticePage> {
     ref.listen(practiceRequestProvider, (_, id) {
       if (id != null) {
         _handleRequest(id);
+      }
+    });
+    ref.listen(workspaceProvider, (_, next) {
+      final lists = next.value?.lists;
+      if (lists != null) {
+        _reconcile(lists);
       }
     });
     final lists = ref.watch(workspaceProvider).value?.lists ?? const [];

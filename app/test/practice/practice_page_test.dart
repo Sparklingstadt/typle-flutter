@@ -315,6 +315,54 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('練習中のリストが消えたら、残ったリストで最初からになり記録は誤って保存されない', (tester) async {
+    await pumpPractice(tester, width: 1400);
+    await typeWord(tester, 'one');
+    await typeWord(tester, 'two');
+    expect(container.read(practiceProvider).session.index, 2);
+
+    await container.read(workspaceProvider.notifier).deleteList('a');
+    await tester.pumpAndSettle();
+    final s = container.read(practiceProvider);
+    expect(s.listId, 'b');
+    expect(s.session.startedAt, isNull);
+    expect(s.session.index, 0);
+    expect(find.text('1 / 2 語'), findsOneWidget);
+    final lists = container.read(workspaceProvider).value!.lists;
+    expect(lists.single.id, 'b');
+    expect(lists.single.records, isEmpty);
+    await unmount(tester);
+  });
+
+  testWidgets('練習中のリストの単語数が変わったら、最初からになる', (tester) async {
+    await pumpPractice(tester, width: 1400);
+    await typeWord(tester, 'one');
+    expect(container.read(practiceProvider).session.index, 1);
+
+    final current = container
+        .read(workspaceProvider)
+        .value!
+        .lists
+        .firstWhere((l) => l.id == 'a');
+    await container
+        .read(workspaceProvider.notifier)
+        .saveList(
+          WordList(
+            id: current.id,
+            name: current.name,
+            words: current.words.sublist(0, 2),
+            createdAt: current.createdAt,
+          ),
+          editing: true,
+        );
+    await tester.pumpAndSettle();
+    final s = container.read(practiceProvider);
+    expect(s.listId, 'a');
+    expect(s.session.startedAt, isNull);
+    expect(find.text('1 / 2 語'), findsOneWidget);
+    await unmount(tester);
+  });
+
   testWidgets('リストがなければ作成へ案内する', (tester) async {
     await pumpPractice(tester, width: 1400, lists: const []);
     expect(find.byKey(const Key('page-practice')), findsOneWidget);

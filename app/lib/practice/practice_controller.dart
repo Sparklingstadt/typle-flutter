@@ -17,6 +17,9 @@ class PracticeState {
   final SaveState saveState;
   final TypleError? saveError;
 
+  /// 練習を始めたときのリストの単語数。リストの編集で数が変わったら、続きの位置が合わないので最初からにする。
+  final int? wordCount;
+
   /// 入力方式が変換中か。
   final bool composing;
 
@@ -30,6 +33,7 @@ class PracticeState {
     this.record,
     this.saveState = SaveState.idle,
     this.saveError,
+    this.wordCount,
     this.composing = false,
     this.restartCount = 0,
   });
@@ -55,6 +59,7 @@ class PracticeState {
     record: record ?? this.record,
     saveState: saveState ?? this.saveState,
     saveError: clearSaveError ? null : (saveError ?? this.saveError),
+    wordCount: wordCount,
     composing: composing ?? this.composing,
     restartCount: restartCount,
   );
@@ -112,6 +117,7 @@ class PracticeController extends Notifier<PracticeState> {
       session: next,
       device: device,
       saveState: state.saveState,
+      wordCount: list.words.length,
       composing: state.composing,
       restartCount: state.restartCount,
     );
