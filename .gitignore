@@ -2,7 +2,6 @@
 .dart_tool/
 build/
 .DS_Store
-.dart_tool/
 .packages
 pubspec.lock.bak
 *.iml

@@ -307,7 +307,7 @@ String copyName(
     // 切り口が 2 単位の文字の途中なら、Swift の `String(decoding:)` と同じく U+FFFD にする。
     var base = String.fromCharCodes(units);
     if (units.isNotEmpty && units.last >= 0xD800 && units.last <= 0xDBFF) {
-      base = '${String.fromCharCodes(units.sublist(0, units.length - 1))}�';
+      base = '${String.fromCharCodes(units.sublist(0, units.length - 1))}\u{FFFD}';
     }
     final candidate = base + mark;
     if (!taken.contains(candidate.toLowerCase())) {

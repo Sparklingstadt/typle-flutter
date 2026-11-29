@@ -1,16 +1,16 @@
-/// typle_core の公開 API。以後のタスクがここに export を足す。
+/// typle_core の公開 API。Flutter に依存しない純粋な Dart の規則（Swift の TypleCore の移植）。
 library;
 
 export 'src/dashboard.dart';
 export 'src/dates.dart';
 export 'src/devices.dart';
 export 'src/models.dart';
-export 'src/packs.dart' hide fit, unique;
-export 'src/sample_lists.dart';
+export 'src/packs.dart';
 export 'src/rankings.dart';
 export 'src/records.dart';
-export 'src/support.dart' hide byLess;
 export 'src/romaji.dart';
+export 'src/sample_lists.dart';
+export 'src/support.dart' hide byLess;
 export 'src/typing.dart';
 export 'src/welcome.dart';
 export 'src/word_draft.dart';

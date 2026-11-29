@@ -27,7 +27,7 @@ const interestOptions = [
       'language/fr',
       'language/de',
       'language/cs',
-      'language/ja', //
+      'language/ja',
     ],
   ),
   InterestOption(
@@ -45,7 +45,7 @@ const interestOptions = [
       'programming/test',
       'programming/node',
       'programming/shell',
-      'programming/cloud', //
+      'programming/cloud',
     ],
   ),
 ];

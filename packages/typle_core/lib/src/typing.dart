@@ -164,7 +164,7 @@ const List<(int, int)> _latinRanges = [
   (0xC0, 0xD6),
   (0xD8, 0xF6),
   (0xF8, 0x24F),
-  (0x250, 0x2AF), //
+  (0x250, 0x2AF),
   (0x1D00, 0x1D7F),
   (0x1E00, 0x1EFF),
   (0x2C60, 0x2C7F),
@@ -205,7 +205,7 @@ const Map<String, String> cyrillicLatin = {
   'е': 'e',
   'ё': 'yo',
   'ж': 'zh',
-  'з': 'z', //
+  'з': 'z',
   'и': 'i',
   'й': 'y',
   'к': 'k',
