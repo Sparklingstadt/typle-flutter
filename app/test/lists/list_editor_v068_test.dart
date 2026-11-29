@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:typle/design/widgets/toast.dart';
 import 'package:typle/platform/file_open.dart';
 import 'package:typle/state/providers.dart';
+import 'package:typle/storage/workspace_repository.dart';
 import 'package:typle_core/typle_core.dart';
 
 import 'harness.dart';
@@ -87,6 +89,28 @@ class _FakeOpener implements FileOpener {
   @override
   Future<PickedFile?> pickFile({required List<String> extensions}) =>
       throw UnimplementedError();
+}
+
+/// 保存を [gate] が終わるまで待たせる。
+class _SlowSave implements WorkspaceRepository {
+  _SlowSave(this.inner);
+
+  final WorkspaceRepository inner;
+  Completer<void>? gate;
+
+  @override
+  int? get revision => inner.revision;
+
+  @override
+  Future<WorkspaceDocument> load() => inner.load();
+
+  @override
+  Future<WorkspaceDocument> change(
+    WorkspaceDocument Function(WorkspaceDocument current) transform,
+  ) async {
+    await gate?.future;
+    return inner.change(transform);
+  }
 }
 
 void main() {
@@ -407,5 +431,56 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('name-field')), findsNothing);
     expect(find.text('開こうとした単語リストは見つかりません。削除された可能性があります。'), findsOneWidget);
+  });
+
+  // 計画7 最終レビュー（lists）M1・M2。
+  group('保存のあいだと失敗', () {
+    testWidgets('保存のあいだにサイドバーで破棄して移っても、Swift と同じくリストはでき、知らせてそのパックを開く', (
+      tester,
+    ) async {
+      late _SlowSave slow;
+      await pumpLists(
+        tester,
+        library: _own,
+        path: '/create?pack=p2',
+        wrapRepository: (repo) => slow = _SlowSave(repo),
+      );
+      await tester.enterText(find.byKey(const Key('name-field')), 'In flight');
+      await tester.enterText(find.byKey(const Key('display-0')), 'x');
+      await tester.pumpAndSettle();
+      slow.gate = Completer<void>();
+      await tester.ensureVisible(find.byKey(const Key('save')));
+      await tester.tap(find.byKey(const Key('save')));
+      await tester.pump();
+      await _tap(tester, find.byKey(const Key('nav-records')));
+      await _tap(tester, find.text('破棄して移動'));
+      expect(location, '/records');
+      slow.gate!.complete();
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(_library.lists.where((l) => l.name == 'In flight'), hasLength(1));
+      expect(container.read(toastProvider)?.text, '「In flight」を作成しました。');
+      expect(location, '/edit?pack=p2');
+      await _finishToast(tester);
+    });
+
+    testWidgets('TypleError でない失敗でも、保存ボタンを戻して理由を出す', (tester) async {
+      await pumpLists(
+        tester,
+        library: _own,
+        path: '/edit/list/l2',
+        failNextWriteWith: StateError('broken'),
+      );
+      await tester.enterText(find.byKey(const Key('name-field')), 'Numbers!');
+      await _save(tester);
+      expect(tester.takeException(), isNull);
+      expect(find.text('保存に失敗しました。もう一度お試しください。'), findsOneWidget);
+      expect(location, '/edit/list/l2');
+      expect(_saved('l2').name, 'Numbers');
+      // もう一度保存できる。
+      await _save(tester);
+      expect(_saved('l2').name, 'Numbers!');
+      await _finishToast(tester);
+    });
   });
 }

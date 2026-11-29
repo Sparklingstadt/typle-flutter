@@ -98,6 +98,9 @@ void main() {
       '/lists/new': '/create',
       '/lists/a': '/edit/list/a',
       '/lists/a/edit': '/edit/list/a',
+      // 最終レビュー rest M4：ほかの旧道筋も「ページがない」にせず一覧へ。
+      '/lists/a/b/c': '/edit',
+      '/lists/': '/edit',
     };
     for (final entry in cases.entries) {
       testWidgets('${entry.key} → ${entry.value}', (tester) async {
@@ -114,7 +117,6 @@ void main() {
     test('関係のない道筋は移さない', () {
       expect(oldListsRedirect(Uri.parse('/listsx')), isNull);
       expect(oldListsRedirect(Uri.parse('/records')), isNull);
-      expect(oldListsRedirect(Uri.parse('/lists/a/b/c')), isNull);
     });
   });
 

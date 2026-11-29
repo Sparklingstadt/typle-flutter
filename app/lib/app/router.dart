@@ -5,6 +5,7 @@ import 'package:typle_core/typle_core.dart' show PracticeMode;
 import '../devices/devices_page.dart';
 import '../home/home_page.dart';
 import '../lists/catalog_page.dart';
+import '../lists/editor_guard.dart';
 import '../lists/list_editor_page.dart';
 import '../lists/pack_editor_page.dart';
 import '../lists/packs_page.dart';
@@ -15,12 +16,13 @@ import '../records/records_page.dart';
 import '../settings/general_page.dart';
 import '../settings/input_page.dart';
 import '../settings/interests_page.dart';
+import '../shell/fresh_on_entry.dart';
 import '../shell/shell_scaffold.dart';
 import '../welcome/welcome_page.dart';
 
 /// 旧 `/lists` 系の道筋を新しい道筋へ移す（残っていたリンクやブックマーク用）。
 /// `/lists` → `/edit`、`/lists/new` → `/create`、`/lists/<id>`・`/lists/<id>/edit` → `/edit/list/<id>`。
-/// 旧道筋でなければ null。クエリは引き継ぐ。
+/// それ以外の `/lists/…` は `/edit`。旧道筋でなければ null。クエリは引き継ぐ。
 String? oldListsRedirect(Uri uri) {
   final segments = uri.pathSegments;
   if (segments.isEmpty || segments.first != 'lists') {
@@ -31,13 +33,17 @@ String? oldListsRedirect(Uri uri) {
     return '/edit$query';
   }
   final id = segments[1];
+  if (id.isEmpty) {
+    return '/edit$query';
+  }
   if (id == 'new' && segments.length == 2) {
     return '/create$query';
   }
   if (segments.length == 2 || (segments.length == 3 && segments[2] == 'edit')) {
     return '/edit/list/${Uri.encodeComponent(id)}$query';
   }
-  return null;
+  // ほかの旧道筋（`/lists/a/b` など）は、「ページがない」にせず一覧へ。
+  return '/edit$query';
 }
 
 /// 画面の道筋。枝の並びは [ShellScaffold] と `nav_list.dart` の `NavDestination.branch` に合わせる。
@@ -105,9 +111,12 @@ GoRouter createRouter({
                 // パックが変われば、別の下書きとして作り直す。
                 builder: (context, state) {
                   final pack = state.uri.queryParameters['pack'];
-                  return ListEditorPage(
-                    key: ValueKey('create-${pack ?? ''}'),
-                    packId: pack,
+                  // 一覧の上に積まれていないので、システムの戻るは BackToPacks で一覧へ戻す。
+                  return BackToPacks(
+                    child: ListEditorPage(
+                      key: ValueKey('create-${pack ?? ''}'),
+                      packId: pack,
+                    ),
                   );
                 },
               ),
@@ -116,15 +125,22 @@ GoRouter createRouter({
                 // パックが変われば、別の下書きとして作り直す。
                 builder: (context, state) {
                   final id = state.pathParameters['id']!;
-                  return PackEditorPage(
-                    key: ValueKey('pack-edit-$id'),
-                    packId: id,
+                  return BackToPacks(
+                    path: Uri(
+                      path: '/edit',
+                      queryParameters: {'pack': id},
+                    ).toString(),
+                    child: PackEditorPage(
+                      key: ValueKey('pack-edit-$id'),
+                      packId: id,
+                    ),
                   );
                 },
               ),
               GoRoute(
                 path: '/packs/catalog',
-                builder: (context, state) => const CatalogPage(),
+                builder: (context, state) =>
+                    const BackToPacks(child: CatalogPage()),
               ),
             ],
           ),
@@ -188,7 +204,9 @@ GoRouter createRouter({
             routes: [
               GoRoute(
                 path: '/interests',
-                builder: (context, state) => const InterestsPage(),
+                // 下書き（動かしたスイッチ・チェック）は入るたびに新しくする（Swift 版と同じ。最終レビュー I2）。
+                builder: (context, state) =>
+                    const FreshOnEntry(child: InterestsPage()),
               ),
             ],
           ),

@@ -45,6 +45,11 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
       if (mounted) {
         setState(() => _error = errorText(l, e));
       }
+    } catch (_) {
+      // TypleError でない失敗でも理由を出す（Swift の errorText(error) と同じ）。
+      if (mounted) {
+        setState(() => _error = errorText(l, const TypleError('saveFailed')));
+      }
     } finally {
       if (mounted) {
         setState(() => _saving = false);
@@ -70,6 +75,9 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
           return null;
         } on TypleError catch (e) {
           return errorText(l, e);
+        } catch (_) {
+          // TypleError でない失敗でも確かめを止めない（ほかの 2 か所のフォロー解除と同じ）。
+          return errorText(l, const TypleError('saveFailed'));
         }
       },
     );

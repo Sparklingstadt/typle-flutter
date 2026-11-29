@@ -468,10 +468,16 @@ class _PackFormState extends ConsumerState<_PackForm> {
     }
     final pack = _pack;
 
+    // パックの編集（`/packs/edit/<id>`）は道筋の BackToPacks が戻るを受ける（確かめが二度出ないよう、ここでは
+    // 受けない）。作成（`/packs/create`）はサイドバーの行き先なので、変更がなければほかの行き先と同じくシステムに
+    // 渡し、変更があれば確かめて、破棄すれば「キャンセル」と同じく一覧へ（Swift の leave()）。
     return PopScope(
-      canPop: !dirty,
+      canPop: pack != null || !dirty,
       onPopInvokedWithResult: (didPop, _) async {
-        if (!didPop && await confirmDiscard(context) && context.mounted) {
+        if (!didPop &&
+            pack == null &&
+            await confirmDiscard(context) &&
+            context.mounted) {
           _leave();
         }
       },

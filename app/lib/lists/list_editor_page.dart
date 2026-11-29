@@ -272,6 +272,10 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
     final editing = original != null;
     final draft = _draft;
     String? target;
+    // 保存のあいだにサイドバーなどで「破棄して移動」されても、保存は取り消せずにリストができる。Swift 版と同じく、
+    // できたことを知らせてそのパックを開く。そのためトーストと移る先は await の前に持っておく（パックの編集と同じ）。
+    final toast = ref.read(toastProvider.notifier);
+    final router = GoRouter.of(context);
     setState(() => _saving = true);
     try {
       await notifier.updateLibrary((library) {
@@ -304,30 +308,37 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
         });
       }
       return;
-    }
-    if (!mounted) {
+    } catch (_) {
+      // TypleError でない失敗でも、保存ボタンを押せないまま止めない（Swift の errorText(error) と同じ）。
+      if (mounted) {
+        setState(() {
+          _error = errorText(l, const TypleError('saveFailed'));
+          _saving = false;
+        });
+      }
       return;
     }
-    _initial = _draft;
-    _guard.dirty = false;
-    setState(() => _saving = false);
     final name = jsTrim(draft.name);
-    ref
-        .read(toastProvider.notifier)
-        .show(
-          editing ? l.wordListsPageUpdated(name) : l.wordListsPageCreated(name),
-        );
+    toast.show(
+      editing ? l.wordListsPageUpdated(name) : l.wordListsPageCreated(name),
+    );
     // リストのパック（新しいものかもしれない）を開いて、戻る行が見えるようにする。
     final query = {
       if (target != null) 'pack': target!,
       if (editing) 'list': list.id,
     };
-    context.go(
-      Uri(
-        path: '/edit',
-        queryParameters: query.isEmpty ? null : query,
-      ).toString(),
-    );
+    final path = Uri(
+      path: '/edit',
+      queryParameters: query.isEmpty ? null : query,
+    ).toString();
+    if (!mounted) {
+      router.go(path);
+      return;
+    }
+    _initial = _draft;
+    _guard.dirty = false;
+    setState(() => _saving = false);
+    router.go(path);
   }
 
   /// 画面の上ではなく、その欄に出す保存の失敗。
@@ -403,10 +414,15 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
       );
     }
 
+    // `/edit/list/<id>` は一覧の上に積まれているので、変更がなければそのまま戻る。`/create` は一覧の上にないので、
+    // 道筋の BackToPacks が戻るを受ける（確かめが二度出ないよう、ここでは受けない）。
     return PopScope(
-      canPop: !dirty,
+      canPop: widget.listId == null || !dirty,
       onPopInvokedWithResult: (didPop, _) async {
-        if (!didPop && await confirmDiscard(context) && context.mounted) {
+        if (!didPop &&
+            widget.listId != null &&
+            await confirmDiscard(context) &&
+            context.mounted) {
           context.go('/edit');
         }
       },

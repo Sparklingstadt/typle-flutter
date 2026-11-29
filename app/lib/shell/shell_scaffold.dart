@@ -77,6 +77,17 @@ class _ShellScaffoldState extends ConsumerState<ShellScaffold> {
           return;
         }
       }
+      if (item.branch == NavDestination.packs.branch) {
+        // 単語パックはいつも一覧から開く（Swift のサイドバーの .edit）。ページの中のリンク（公式パック →
+        // 関心など）で枝を離れて、子の画面が残っていても開き直さない。残った編集に変更があれば確かめる。
+        if (ref.read(editorGuardProvider).dirty &&
+            (!await confirmDiscard(context) || !mounted)) {
+          return;
+        }
+        ref.read(editorGuardProvider).dirty = false;
+        shell.goBranch(item.branch, initialLocation: true);
+        return;
+      }
       shell.goBranch(
         item.branch,
         initialLocation: item.branch == shell.currentIndex,

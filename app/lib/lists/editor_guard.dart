@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../design/widgets/confirm.dart';
 import '../l10n/app_localizations.dart';
@@ -35,3 +36,39 @@ class PackCreateGeneration extends Notifier<int> {
 
 final packCreateGenerationProvider =
     NotifierProvider<PackCreateGeneration, int>(PackCreateGeneration.new);
+
+/// 単語パックの枝で、一覧（`/edit`）の上に積まれていない画面（`/create`・`/packs/edit/<id>`・`/packs/catalog`）の
+/// システムの戻る（Android の戻るボタン）。枝のナビゲーターにはその 1 ページしかないので、そのままではアプリが
+/// 閉じる。`/edit/list/<id>` と同じく一覧へ戻す。編集の画面に保存していない変更があれば、先に確かめる。
+///
+/// 包む画面は自分では `PopScope` を持たない（確かめが二度出ないように）。
+class BackToPacks extends ConsumerWidget {
+  const BackToPacks({super.key, this.path = '/edit', required this.child});
+
+  /// 戻る先（一覧。パックの編集ならそのパックを開いた一覧で、「キャンセル」と同じ）。
+  final String path;
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) {
+          return;
+        }
+        final guard = ref.read(editorGuardProvider);
+        if (guard.dirty && !await confirmDiscard(context)) {
+          return;
+        }
+        if (!context.mounted) {
+          return;
+        }
+        guard.dirty = false;
+        context.go(path);
+      },
+      child: child,
+    );
+  }
+}

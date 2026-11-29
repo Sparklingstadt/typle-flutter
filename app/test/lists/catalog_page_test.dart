@@ -165,6 +165,45 @@ void main() {
     expect(find.byKey(const Key('catalog-error')), findsOneWidget);
   });
 
+  // 計画7 最終レビュー（lists）M3：TypleError でない失敗でも理由を出し、画面を戻す。
+  testWidgets('TypleError でない失敗でも、フォローは理由を出して、もう一度押せる', (tester) async {
+    await _open(
+      tester,
+      interests: const ['programming', 'programming/vim'],
+      failNextWriteWith: StateError('broken'),
+    );
+    await _tap(tester, 'catalog-follow-$_vim');
+    expect(tester.takeException(), isNull);
+    expect(_followed(_vim), isNull);
+    expect(find.text('保存に失敗しました。もう一度お試しください。'), findsOneWidget);
+    await _tap(tester, 'catalog-follow-$_vim');
+    expect(_followed(_vim), isNotNull);
+    await tester.pump(ToastNotifier.duration);
+  });
+
+  testWidgets('TypleError でない失敗でも、フォロー解除の確かめは理由を出して閉じられる', (tester) async {
+    await _open(
+      tester,
+      library: _following([_vim]),
+      interests: const ['programming', 'programming/vim'],
+      failNextWriteWith: StateError('broken'),
+    );
+    await _tap(tester, 'catalog-unfollow-$_vim');
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const Key('delete-confirm')),
+        matching: find.text('フォロー解除する'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(_followed(_vim), isNotNull);
+    expect(find.text('保存に失敗しました。もう一度お試しください。'), findsOneWidget);
+    await tester.tap(find.text('キャンセル'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('delete-confirm')), findsNothing);
+  });
+
   testWidgets('開く：フォローしているパックを単語パックの画面で開く', (tester) async {
     await _open(
       tester,
