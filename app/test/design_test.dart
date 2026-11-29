@@ -155,4 +155,29 @@ void main() {
     expect(find.text('1'), findsOneWidget);
     expect(find.text('注意'), findsOneWidget);
   });
+
+  testWidgets('Kbd は中身の幅に縮み、Wrap や Column の中でも親の幅に広がらない', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Wrap(children: [Kbd('Tab', key: Key('in-wrap'))]),
+            Kbd('⌘/Ctrl+Enter', key: Key('in-column')),
+            Row(children: [Kbd('Esc', key: Key('in-row'))]),
+          ],
+        ),
+      ),
+    );
+    final parent = tester.getSize(find.byType(Scaffold)).width;
+    for (final k in ['in-wrap', 'in-column', 'in-row']) {
+      final size = tester.getSize(find.byKey(Key(k)));
+      expect(size.width, lessThan(parent / 4), reason: k);
+      expect(size.height, greaterThanOrEqualTo(20), reason: k);
+    }
+    expect(
+      tester.getSize(find.byKey(const Key('in-column'))).width,
+      greaterThan(tester.getSize(find.byKey(const Key('in-wrap'))).width),
+    );
+  });
 }

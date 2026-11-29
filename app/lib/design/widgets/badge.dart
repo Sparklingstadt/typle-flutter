@@ -15,18 +15,22 @@ class Kbd extends StatelessWidget {
     return Container(
       constraints: const BoxConstraints(minHeight: 20),
       padding: const EdgeInsets.symmetric(horizontal: 5),
-      alignment: Alignment.center,
       decoration: BoxDecoration(
         color: c.muted,
         borderRadius: BorderRadius.circular(4),
         border: Border.all(color: c.border),
       ),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w500,
-          color: c.mutedForeground,
+      // alignment を指定した Container は親の幅いっぱいに広がるので、中身の大きさに縮めてから中央に置く。
+      child: Align(
+        widthFactor: 1,
+        heightFactor: 1,
+        child: Text(
+          text,
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w500,
+            color: c.mutedForeground,
+          ),
         ),
       ),
     );
