@@ -255,7 +255,7 @@ void main() {
   testWidgets('一覧の「練習する」でも、練習中なら確認が出て、続けるなら練習は残る', (tester) async {
     await pumpPractice(tester, width: 1400);
     await typeWord(tester, 'one');
-    router.go('/lists');
+    router.go('/edit');
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('practice-b')));
     await tester.pumpAndSettle();
@@ -269,7 +269,7 @@ void main() {
     expect(s.listId, 'a');
     expect(s.session.index, 1);
 
-    router.go('/lists');
+    router.go('/edit');
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('practice-b')));
     await tester.pumpAndSettle();
@@ -282,7 +282,7 @@ void main() {
   });
 
   testWidgets('練習の画面がまだ作られていないうちの依頼も、あとで開いたときに処理される', (tester) async {
-    await pumpPractice(tester, width: 1400, location: '/lists');
+    await pumpPractice(tester, width: 1400, location: '/edit');
     expect(find.byKey(const Key('page-practice')), findsNothing);
     container.read(practiceRequestProvider.notifier).request('b');
     router.go('/practice');
@@ -295,7 +295,7 @@ void main() {
   testWidgets('一覧から同じリストの「練習する」は、確認なしで最初からやり直す', (tester) async {
     await pumpPractice(tester, width: 1400);
     await typeWord(tester, 'one');
-    router.go('/lists');
+    router.go('/edit');
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('practice-a')));
     await tester.pumpAndSettle();

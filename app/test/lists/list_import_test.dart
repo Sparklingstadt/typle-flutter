@@ -36,7 +36,7 @@ const _csv = 'input,display\ncat,猫\ndog,犬\n';
 Future<void> _open(
   WidgetTester tester,
   _FakeOpener opener, {
-  String path = '/lists/new',
+  String path = '/create',
   List<WordList>? lists,
 }) => pumpLists(
   tester,
@@ -142,7 +142,7 @@ void main() {
 
     testWidgets('行があるときは置き換えか足すかを選ぶ（足す）', (tester) async {
       final opener = _FakeOpener(_file('x.csv', _csv));
-      await _open(tester, opener, path: '/lists/a/edit');
+      await _open(tester, opener, path: '/edit/list/a');
       await _import(tester);
       expect(find.byKey(const Key('import-replace')), findsOneWidget);
       expect(find.byKey(const Key('import-append')), findsOneWidget);
@@ -154,7 +154,7 @@ void main() {
 
     testWidgets('行があるときは置き換えか足すかを選ぶ（置き換える）', (tester) async {
       final opener = _FakeOpener(_file('x.csv', _csv));
-      await _open(tester, opener, path: '/lists/a/edit');
+      await _open(tester, opener, path: '/edit/list/a');
       await _import(tester);
       await tester.tap(find.byKey(const Key('import-replace')));
       await tester.pumpAndSettle();
@@ -163,7 +163,7 @@ void main() {
 
     testWidgets('キャンセルなら変えない', (tester) async {
       final opener = _FakeOpener(_file('x.csv', _csv));
-      await _open(tester, opener, path: '/lists/a/edit');
+      await _open(tester, opener, path: '/edit/list/a');
       await _import(tester);
       await tester.tap(find.byKey(const Key('import-cancel')));
       await tester.pumpAndSettle();
@@ -173,11 +173,11 @@ void main() {
 
     testWidgets('確認のあいだに画面が閉じても、落ちずに何もしない', (tester) async {
       final opener = _FakeOpener(_file('x.csv', _csv));
-      await _open(tester, opener, path: '/lists/a/edit');
+      await _open(tester, opener, path: '/edit/list/a');
       await _import(tester);
       expect(find.byKey(const Key('import-replace')), findsOneWidget);
       // 確認を出したまま、別の画面へ移る（編集の画面ごと閉じる）。
-      router.go('/lists');
+      router.go('/edit');
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('name-field')), findsNothing);
       // 確認は上に残る。答えても、閉じた画面には触らない。
@@ -192,7 +192,7 @@ void main() {
       _FakeOpener opener,
       String reason,
     ) async {
-      await _open(tester, opener, path: '/lists/a/edit');
+      await _open(tester, opener, path: '/edit/list/a');
       await _import(tester);
       expect(find.textContaining(reason), findsOneWidget);
       expect(_displays(tester), ['one', 'two']);
@@ -226,7 +226,7 @@ void main() {
     ) async {
       final opener = _FakeOpener(null)
         ..error = PlatformException(code: 'read_failed');
-      await _open(tester, opener, path: '/lists/a/edit');
+      await _open(tester, opener, path: '/edit/list/a');
       await _import(tester);
       expect(find.textContaining('データを取得・保存できませんでした。'), findsOneWidget);
       expect(_displays(tester), ['one', 'two']);
@@ -253,7 +253,7 @@ void main() {
         big.writeln('w$i,w$i');
       }
       final opener = _FakeOpener(_file('x.csv', big.toString()));
-      await _open(tester, opener, path: '/lists/a/edit');
+      await _open(tester, opener, path: '/edit/list/a');
       await _import(tester);
       await tester.tap(find.byKey(const Key('import-append')));
       await tester.pumpAndSettle();

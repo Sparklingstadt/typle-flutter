@@ -156,6 +156,10 @@ void main() {
   });
 
   testWidgets('読み込みが終わるまで「公式パック」は押せない', (tester) async {
+    // 読み込み中のスケルトンは脈動し続けるので、止めて落ち着かせる。
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     final gate = Completer<void>();
     await pumpLists(
       tester,

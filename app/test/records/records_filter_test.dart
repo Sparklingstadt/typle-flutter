@@ -62,13 +62,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('3件'), findsOneWidget);
 
-    router.go('/lists');
+    router.go('/edit');
     await tester.pumpAndSettle();
     await _showRecordsFromMenu(tester, 'b');
     expect(location, '/records');
     expect(find.text('1件 / 全3件'), findsOneWidget);
 
-    router.go('/lists');
+    router.go('/edit');
     await tester.pumpAndSettle();
     await _showRecordsFromMenu(tester, 'a');
     expect(find.text('2件 / 全3件'), findsOneWidget);

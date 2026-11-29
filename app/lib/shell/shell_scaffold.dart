@@ -5,7 +5,9 @@ import 'package:typle_core/typle_core.dart';
 
 import '../design/typle_colors.dart';
 import '../design/widgets/badge.dart';
+import '../design/widgets/skeleton.dart';
 import '../design/widgets/status_message.dart';
+import '../design/widgets/toast.dart';
 import '../design/widgets/typle_button.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/error_text.g.dart';
@@ -44,7 +46,7 @@ class _ShellScaffoldState extends ConsumerState<ShellScaffold> {
     _selecting = true;
     try {
       final shell = widget.shell;
-      if (shell.currentIndex == NavDestination.lists.branch) {
+      if (shell.currentIndex == NavDestination.packs.branch) {
         // 単語リストの編集で保存していない変更があるうちは、移り先が一覧自身でも確認する。
         if (ref.read(editorGuardProvider).dirty &&
             (!await confirmDiscard(context) || !mounted)) {
@@ -52,14 +54,14 @@ class _ShellScaffoldState extends ConsumerState<ShellScaffold> {
         }
         // 編集の画面を畳んで、リストの枝が一覧に戻った状態にする（残った編集画面を、あとで開き直さない）。
         final router = GoRouter.of(context);
-        if (router.routerDelegate.currentConfiguration.uri.path != '/lists') {
-          router.go('/lists');
+        if (router.routerDelegate.currentConfiguration.uri.path != '/edit') {
+          router.go('/edit');
           await WidgetsBinding.instance.endOfFrame;
           if (!mounted) {
             return;
           }
         }
-        if (item.branch == NavDestination.lists.branch) {
+        if (item.branch == NavDestination.packs.branch) {
           return;
         }
       }
@@ -113,7 +115,9 @@ class _ShellScaffoldState extends ConsumerState<ShellScaffold> {
                             ),
                           ),
                         ),
-                      Expanded(child: _Body(shell: widget.shell)),
+                      Expanded(
+                        child: ToastHost(child: _Body(shell: widget.shell)),
+                      ),
                     ],
                   ),
                 ),
@@ -199,10 +203,12 @@ class _Body extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final error = workspace.error;
     if (error == null) {
-      return ColoredBox(
-        color: c.page,
-        child: Center(child: Text(l.commonLoading)),
-      );
+      final path = GoRouter.of(context)
+          .routerDelegate
+          .currentConfiguration
+          .uri
+          .path;
+      return LoadingPage(kind: SkeletonKind.forPath(path));
     }
     final message = error is TypleError
         ? errorText(l, error)

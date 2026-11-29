@@ -135,11 +135,11 @@ void main() {
     expect(location, '/practice');
   });
 
-  testWidgets('「リストを作成」で /lists/new へ', (tester) async {
+  testWidgets('「リストを作成」で /create へ', (tester) async {
     await _open(tester, _withRecords());
     await tester.tap(find.byKey(const Key('home-create')));
     await tester.pumpAndSettle();
-    expect(location, '/lists/new');
+    expect(location, '/create');
   });
 
   testWidgets('思い出すの記録だけ：正確率の欄は空の表示で例外にならない', (tester) async {

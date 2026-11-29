@@ -53,7 +53,7 @@ Future<void> pumpLists(
   Library? library,
   List<PracticeDevice> devices = const [],
   Map<String, Object> prefs = const {'typle-r:language': 'ja'},
-  String path = '/lists',
+  String path = '/edit',
   double width = 1400,
   double height = 1600,
   Object? failNextWriteWith,

@@ -73,7 +73,7 @@ class PracticeAside extends StatelessWidget {
                     key: const Key('aside-create'),
                     variant: TypleButtonVariant.ghost,
                     size: TypleButtonSize.lg,
-                    onPressed: () => context.go('/lists/new'),
+                    onPressed: () => context.go('/create'),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [

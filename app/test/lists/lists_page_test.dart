@@ -167,12 +167,12 @@ void main() {
     await pumpLists(tester, lists: _lists);
     await tester.tap(find.byKey(const Key('lists-create')));
     await tester.pumpAndSettle();
-    expect(location, '/lists/new');
-    router.go('/lists');
+    expect(location, '/create');
+    router.go('/edit');
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('edit-a')));
     await tester.pumpAndSettle();
-    expect(location, '/lists/a/edit');
+    expect(location, '/edit/list/a');
   });
 
   testWidgets('リストがないとき空の表示が出る', (tester) async {

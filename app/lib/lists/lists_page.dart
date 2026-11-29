@@ -182,7 +182,7 @@ class _ListsPageState extends ConsumerState<ListsPage> {
                   size: TypleButtonSize.lg,
                   onPressed: ownCount >= maxLists
                       ? null
-                      : () => context.go('/lists/new'),
+                      : () => context.go('/create'),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -405,7 +405,7 @@ class _ListRow extends StatelessWidget {
     final rest = list.words.length - 6;
     final lastPracticed = item.lastPracticed;
 
-    void edit() => context.go('/lists/${list.id}/edit');
+    void edit() => context.go('/edit/list/${list.id}');
 
     final title = InkWell(
       key: Key('open-${list.id}'),

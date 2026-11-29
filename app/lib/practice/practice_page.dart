@@ -502,7 +502,7 @@ class _PracticePageState extends ConsumerState<PracticePage> {
           const SizedBox(height: 12),
           TypleButton(
             key: const Key('empty-create'),
-            onPressed: () => context.go('/lists/new'),
+            onPressed: () => context.go('/create'),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [

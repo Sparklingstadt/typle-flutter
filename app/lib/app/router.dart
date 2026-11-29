@@ -11,8 +11,31 @@ import '../records/rankings_page.dart';
 import '../records/records_page.dart';
 import '../settings/general_page.dart';
 import '../settings/input_page.dart';
+import '../shell/placeholder_page.dart';
 import '../shell/shell_scaffold.dart';
 import '../welcome/welcome_page.dart';
+
+/// 旧 `/lists` 系の道筋を新しい道筋へ移す（残っていたリンクやブックマーク用）。
+/// `/lists` → `/edit`、`/lists/new` → `/create`、`/lists/<id>`・`/lists/<id>/edit` → `/edit/list/<id>`。
+/// 旧道筋でなければ null。クエリは引き継ぐ。
+String? oldListsRedirect(Uri uri) {
+  final segments = uri.pathSegments;
+  if (segments.isEmpty || segments.first != 'lists') {
+    return null;
+  }
+  final query = uri.hasQuery ? '?${uri.query}' : '';
+  if (segments.length == 1) {
+    return '/edit$query';
+  }
+  final id = segments[1];
+  if (id == 'new' && segments.length == 2) {
+    return '/create$query';
+  }
+  if (segments.length == 2 || (segments.length == 3 && segments[2] == 'edit')) {
+    return '/edit/list/${Uri.encodeComponent(id)}$query';
+  }
+  return null;
+}
 
 /// 画面の道筋。枝の並びは [ShellScaffold] と `nav_list.dart` の `NavDestination.branch` に合わせる。
 ///
@@ -31,7 +54,7 @@ GoRouter createRouter({
           (path == '/home' || path == '/practice')) {
         return '/welcome';
       }
-      return null;
+      return oldListsRedirect(state.uri);
     },
     routes: [
       GoRoute(
@@ -57,22 +80,59 @@ GoRouter createRouter({
               ),
             ],
           ),
+          // 単語パック。リストの編集・作成、パックの編集・公式パックもこの枝（Swift 版の navigationItem）。
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: '/lists',
+                path: '/edit',
                 builder: (context, state) => const ListsPage(),
                 routes: [
                   GoRoute(
-                    path: 'new',
-                    builder: (context, state) => const ListEditorPage(),
-                  ),
-                  GoRoute(
-                    path: ':id/edit',
+                    path: 'list/:id',
                     builder: (context, state) =>
                         ListEditorPage(listId: state.pathParameters['id']),
                   ),
                 ],
+              ),
+              GoRoute(
+                path: '/create',
+                builder: (context, state) => const ListEditorPage(),
+              ),
+              GoRoute(
+                path: '/packs/edit/:id',
+                builder: (context, state) => const PlaceholderPage(
+                  pageKey: Key('page-pack-editor'),
+                  title: 'pack editor',
+                ),
+              ),
+              GoRoute(
+                path: '/packs/catalog',
+                builder: (context, state) => const PlaceholderPage(
+                  pageKey: Key('page-catalog'),
+                  title: 'catalog',
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/words',
+                builder: (context, state) => const PlaceholderPage(
+                  pageKey: Key('page-words'),
+                  title: 'words',
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/packs/create',
+                builder: (context, state) => const PlaceholderPage(
+                  pageKey: Key('page-pack-editor'),
+                  title: 'pack editor',
+                ),
               ),
             ],
           ),
@@ -101,14 +161,6 @@ GoRouter createRouter({
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: '/devices',
-                builder: (context, state) => const DevicesPage(),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
                 path: '/general',
                 builder: (context, state) => const GeneralPage(),
               ),
@@ -119,6 +171,25 @@ GoRouter createRouter({
               GoRoute(
                 path: '/input',
                 builder: (context, state) => const InputPage(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/interests',
+                builder: (context, state) => const PlaceholderPage(
+                  pageKey: Key('page-interests'),
+                  title: 'interests',
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/devices',
+                builder: (context, state) => const DevicesPage(),
               ),
             ],
           ),

@@ -77,7 +77,7 @@ class _StartButtons extends StatelessWidget {
             key: const Key('home-create'),
             variant: TypleButtonVariant.outline,
             size: TypleButtonSize.lg,
-            onPressed: () => context.go('/lists/new'),
+            onPressed: () => context.go('/create'),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [

@@ -86,7 +86,7 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
   Future<void> _leave() async {
     if (!_dirty || await confirmDiscard(context)) {
       if (mounted) {
-        context.go('/lists');
+        context.go('/edit');
       }
     }
   }
@@ -234,7 +234,7 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
     _initial = _draft;
     _guard.dirty = false;
     setState(() => _saving = false);
-    context.go('/lists');
+    context.go('/edit');
   }
 
   String _description(AppLocalizations l) {
@@ -268,7 +268,7 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
       canPop: !dirty,
       onPopInvokedWithResult: (didPop, _) async {
         if (!didPop && await confirmDiscard(context) && context.mounted) {
-          context.go('/lists');
+          context.go('/edit');
         }
       },
       child: CallbackShortcuts(
