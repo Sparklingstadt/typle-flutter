@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 
 import 'packs.dart' show WordPack;
+import 'writing.dart' show WritingMark;
 
 export 'support.dart' show randomId;
 
@@ -246,55 +247,6 @@ class StoredRecord {
 
   @override
   int get hashCode => Object.hash(id, time, date, mistakes, accuracy, device, wordCount, mode);
-}
-
-/// 手書きの言語（WRITING_LANGUAGES）。[value] が保存の文字列。
-/// 手書きの規則を移すタスクで Writing に合わせて置き直す。
-enum WritingLanguage {
-  en('en'),
-  ja('ja'),
-  zhHans('zh-Hans'),
-  zhHant('zh-Hant'),
-  ko('ko'),
-  fr('fr'),
-  de('de'),
-  es('es'),
-  ru('ru'),
-  cs('cs');
-
-  final String value;
-  const WritingLanguage(this.value);
-
-  static WritingLanguage? fromValue(String value) {
-    for (final l in values) {
-      if (l.value == value) return l;
-    }
-    return null;
-  }
-}
-
-/// 手書きで練習できるリストの印。許すのは `language` だけ（isWritingMark）。
-class WritingMark {
-  final WritingLanguage language;
-
-  const WritingMark({required this.language});
-
-  factory WritingMark.fromJson(Map<String, Object?> json) {
-    if (json.length != 1 || !json.containsKey('language')) {
-      throw _bad('writing has only a language');
-    }
-    final language = WritingLanguage.fromValue(_required<String>(json, 'language'));
-    if (language == null) throw _bad('unknown writing language');
-    return WritingMark(language: language);
-  }
-
-  Map<String, Object?> toJson() => {'language': language.value};
-
-  @override
-  bool operator ==(Object other) => other is WritingMark && other.language == language;
-
-  @override
-  int get hashCode => language.hashCode;
 }
 
 class ListOrigin {

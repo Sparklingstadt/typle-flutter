@@ -7,6 +7,7 @@ import 'models.dart';
 import 'resources/catalog_json.g.dart';
 import 'support.dart';
 import 'word_lists.dart';
+import 'writing.dart' show WritingMark;
 
 // 単語パック（src/lib/wordPacks.ts）と、アカウントがフォローする公式パック（typle-r の src/lib/followedPacks.ts）。
 // アプリが見せるのはアカウントのリストで、パックではない。パックは読んだままの形で持って（保存で変えない）、

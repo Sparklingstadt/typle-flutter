@@ -17,3 +17,4 @@ export 'src/word_draft.dart';
 export 'src/word_files.dart';
 export 'src/word_lists.dart';
 export 'src/workspace.dart';
+export 'src/writing.dart';
