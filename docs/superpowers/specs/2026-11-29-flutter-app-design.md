@@ -191,6 +191,28 @@ iPad Pro 13-inch (M5) シミュレーター（iOS 27.2）と Pixel 8 エミュ�
 - 確かめで見つけて直したもの：上部バーが iOS の状態バーに重なっていた（安全領域）、編集画面のキーの表示が横に伸びていた、編集画面の単語の欄が遅れて届いた古い内容で新しい入力を上書きしうる箇所。
 - まだ：ハードウェアキーボードの Return が1回だけ効くか、Android で貼り付けを拒むか（Gboard のクリップボード、Ctrl+V）、英語の文言の単数・複数（「1 words」「1 times」。Swift 版の文言のまま）。
 
+### 計画3の確かめ（ホーム・ツアー・CSV）
+
+自動で確かめたもの（2026-11-29、Flutter 3.47.9）：
+
+- `cd app && flutter test`：254 件すべて通過（一般の「関心から公式パックを追加」→ `/welcome` が開き、保存後なので既存のリストを残して後ろに足すテストを含む）。
+- `flutter analyze`（ルート）：問題なし。
+- `dart format --output=none --set-exit-if-changed packages/typle_core app/lib app/test`：変更なし。
+- `cd packages/typle_core && dart test`：163 件通過（3 件はスキップ）。
+- `cd app && flutter build apk --debug`：成功。
+- `cd app && flutter build ios --simulator --no-codesign`：成功。
+
+実機・シミュレーターでの確かめ（未確認。コントローラーが本人と行う）：
+
+| 確かめること | iPad | Android |
+|---|---|---|
+| 初回のツアー → パックを選ぶ → 練習 → ホームに出る | 未確認 | 未確認 |
+| CSV の取り込み | 未確認 | 未確認 |
+| CSV の書き出し（共有シート。iPad は表示位置） | 未確認 | 未確認 |
+| 一般の「関心から公式パックを追加」でツアーが開き、後ろに足される | 未確認 | 未確認 |
+| 計画2で残した Return の1回だけの効き | 未確認 | 未確認 |
+| 計画2で残した Android の貼り付け（Gboard のクリップボード、Ctrl+V） | — | 未確認 |
+
 - iOS のバンドル ID は iPad 版（SwiftUI）と分け、`io.github.sparklingstadt.typle.flutter` にした。同じ ID だと同じ端末に両方を入れられず、シミュレーターでは iPad 版の画面の状態を引き継いで Flutter の画面が立ち上がらなかった。
 
 ## Handwriting

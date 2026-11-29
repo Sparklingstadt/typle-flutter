@@ -84,4 +84,44 @@ void main() {
     expect(find.textContaining('かんじ → kanji'), findsOneWidget);
     expect(find.textContaining('maccha'), findsOneWidget);
   });
+
+  testWidgets('関心から公式パックを追加：/welcome が開き、保存後なので既存のリストを残して後ろに足す', (
+    tester,
+  ) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    final mine = makeList('mine', 'じぶんのリスト', ['ねこ', 'いぬ']);
+    await pumpLists(
+      tester,
+      lists: [mine],
+      prefs: const {'typle-r:language': 'ja'},
+      path: '/general',
+    );
+    final entry = find.byKey(const Key('settings-packs-open'));
+    expect(find.text('公式パック'), findsOneWidget);
+    await tester.ensureVisible(entry);
+    await tester.tap(entry);
+    await tester.pumpAndSettle();
+    // ツアーは外側の画面。ホーム・練習ではないので移されない。
+    expect(location, '/welcome');
+    expect(find.byKey(const Key('page-welcome')), findsOneWidget);
+
+    Future<void> tap(String key) async {
+      final f = find.byKey(Key(key));
+      await tester.ensureVisible(f);
+      await tester.tap(f);
+      await tester.pumpAndSettle();
+    }
+
+    await tap('interest-language/en');
+    await tap('welcome-next');
+    await tap('welcome-add');
+    final pack = officialPacks().firstWhere(
+      (p) => p.catalogId == 'pack-english-basic-words',
+    );
+    final ids = savedLists.map((l) => l.id).toList();
+    expect(ids.first, 'mine');
+    expect(ids, ['mine', for (final l in pack.lists) l.id]);
+  });
 }

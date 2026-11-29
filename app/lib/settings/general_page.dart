@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:typle_core/typle_core.dart';
 
 import '../design/typle_colors.dart';
 import '../design/widgets/badge.dart';
 import '../design/widgets/page_layout.dart';
+import '../design/widgets/typle_button.dart';
 import '../l10n/app_localizations.dart';
 import '../state/providers.dart';
 import '../storage/settings_store.dart';
 
-/// 一般（Swift 版の `GeneralSettingsView`）：表示言語・外観・ローマ字入力の対応表。
-/// 「関心から公式パックを追加」はホームの画面と一緒に計画 3 で足す。
+/// 一般（Swift 版の `GeneralSettingsView`）：表示言語・外観・公式パックの追加（はじめにのツアーへ）・ローマ字入力の対応表。
 class GeneralPage extends ConsumerWidget {
   const GeneralPage({super.key});
 
@@ -76,6 +77,22 @@ class GeneralPage extends ConsumerWidget {
                     onTap: () => notifier.setAppearance(value),
                   ),
               ],
+            ),
+          ],
+        ),
+        _SettingsCard(
+          icon: Icons.inventory_2_outlined,
+          title: l.settingsPacksHeading,
+          description: l.settingsPacksDescription,
+          children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TypleButton(
+                key: const Key('settings-packs-open'),
+                variant: TypleButtonVariant.outline,
+                onPressed: () => context.go('/welcome'),
+                child: Text(l.settingsPacksOpen),
+              ),
             ),
           ],
         ),
