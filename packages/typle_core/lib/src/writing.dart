@@ -256,7 +256,13 @@ TypingSession judgeWriting(
     return session;
   }
   final started = startWriting(session, now: now);
+  final typed =
+      candidates
+          .where((c) => normalizeWriting(c, language: language).isNotEmpty)
+          .firstOrNull ??
+      '';
   return started.copyWith(
+    wordMistakes: noteMistake(started, wrong: (position: null, typed: typed)),
     attempts: started.attempts + 1,
     mistakes: started.mistakes + 1,
     missed: true,
@@ -274,6 +280,7 @@ TypingSession skipWord(
   final started = startWriting(session, now: now);
   return _advance(
     started.copyWith(
+      wordMistakes: noteMistake(started, skipped: true),
       attempts: started.attempts + 1,
       mistakes: started.mistakes + 1,
       missed: false,

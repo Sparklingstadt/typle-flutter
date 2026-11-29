@@ -111,6 +111,8 @@ void main() {
     expect(s.missed, isTrue);
     expect(s.mistakes, 1);
     expect(s.pendingKana, 'sh');
+    expect(s.wordMistakes.firstOrNull?.position, 0);
+    expect(s.wordMistakes.firstOrNull?.typed, 'x');
     s = typeKeys(list, 'a', s);
     expect(s.finishedAt, 100);
     expect(s.missed, isFalse);
@@ -142,13 +144,12 @@ void main() {
     expect(typeKeys(list, 'o', next).romajiTyped, '');
   });
 
-  test('testDeletingDropsThePendingKeys', () {
+  // Only correct kana are in the field, so deleting has nothing to take back (typle-r's typeInput).
+  test('testDeletingDoesNothing', () {
     final list = words(['かんじ']);
-    var s = typeKeys(list, 'kan');
+    final s = typeKeys(list, 'kan');
     expect(s.pendingKana, 'n');
-    s = typeInput(s, list, '', 100);
-    expect(s.input, '');
-    expect(s.pendingKana, '');
+    expect(typeInput(s, list, '', 100), s);
   });
 
   test('testCandidates', () {
@@ -198,11 +199,12 @@ void main() {
     expect(romajiGuide('漢字', position: 0, typed: '', pending: ''), isNull);
   });
 
-  test('testOtherWordsAreTypedAsBefore', () {
+  test('testOtherWordsKeepOnlyCorrectCharacters', () {
     final list = words(['go']);
     final s = typeInput(TypingSession(), list, 'gx', 100);
-    expect(s.input, 'gx');
+    expect(s.input, 'g');
     expect(s.mistakes, 1);
+    expect(s.missed, isTrue);
   });
 
   test('testSpellingsForTheExplanation', () {
