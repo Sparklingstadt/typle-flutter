@@ -50,7 +50,7 @@ class _CheckScreenState extends State<CheckScreen> {
 
   List<Word> get _words => _lists[_listName]!;
 
-  double get _now => DateTime.now().millisecondsSinceEpoch / 1000;
+  double get _now => DateTime.now().millisecondsSinceEpoch.toDouble();
 
   @override
   void dispose() {
