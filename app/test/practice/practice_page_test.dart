@@ -175,7 +175,37 @@ void main() {
   });
 
   testWidgets('375×812 で結果とベスト5件が縦に並び、はみ出さない', (tester) async {
-    await pumpPractice(tester, width: 375, height: 812);
+    final seeded = list('a', ['one', 'two', 'six']);
+    await pumpPractice(
+      tester,
+      width: 375,
+      height: 812,
+      lists: [
+        WordList(
+          id: seeded.id,
+          name: seeded.name,
+          words: seeded.words,
+          createdAt: seeded.createdAt,
+          records: [
+            for (var i = 0; i < 5; i++)
+              StoredRecord(
+                id: 'r$i',
+                time: 30.0 + i,
+                date: '2026-02-0${i + 1}T00:00:00.000Z',
+                accuracy: 100,
+                mistakes: 0,
+                wordCount: 3,
+                device: PracticeDevice(
+                  id: 'd$i',
+                  name: 'とても長い名前のキーボード端末その$i（書斎の机の上）',
+                  layout: 'JIS',
+                ),
+              ),
+          ],
+        ),
+        list('b', ['x', 'y']),
+      ],
+    );
     for (final w in ['one', 'two', 'six']) {
       await typeWord(tester, w);
     }
@@ -186,6 +216,11 @@ void main() {
     final result = tester.getTopLeft(find.byKey(const Key('result-time')));
     final best = tester.getTopLeft(find.byKey(const Key('best-0')));
     expect(best.dy, greaterThan(result.dy));
+    // ベストは 5 行そろい、最後の行も結果より下でスクロール内に収まる。
+    final last = tester.getTopLeft(find.byKey(const Key('best-4')));
+    expect(last.dy, greaterThan(best.dy));
+    expect(find.byKey(const Key('best-5')), findsNothing);
+    expect(tester.takeException(), isNull);
     // 結果の下にベストが来る（横には並ばない）。
     expect(
       tester.getTopLeft(find.text('ベスト記録')).dy,
