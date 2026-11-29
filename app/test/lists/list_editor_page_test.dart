@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:typle/design/widgets/typle_button.dart';
 import 'package:typle/lists/editor_guard.dart';
 import 'package:typle/lists/list_draft.dart';
+import 'package:typle/lists/word_row.dart';
+import 'package:typle/l10n/app_localizations.dart';
 import 'package:typle_core/typle_core.dart';
 
 import 'harness.dart';
@@ -437,6 +439,121 @@ void main() {
         expect(find.byKey(const Key('name-field')), findsNothing);
       });
     }
+  });
+
+  group('続けて打った文字を落とさない', () {
+    Future<void> typeFast(
+      WidgetTester tester,
+      Finder field,
+      List<String> steps, {
+      required bool pumpBetween,
+    }) async {
+      await tester.tap(field);
+      await tester.pump();
+      for (final text in steps) {
+        tester.testTextInput.updateEditingValue(
+          TextEditingValue(
+            text: text,
+            selection: TextSelection.collapsed(offset: text.length),
+          ),
+        );
+        if (pumpBetween) {
+          await tester.pump();
+        }
+      }
+      await tester.pump();
+    }
+
+    for (final pumpBetween in [false, true]) {
+      final how = pumpBetween ? '1 文字ごとに描き直す' : '描き直す前に続けて入る';
+      testWidgets('リスト名：$how', (tester) async {
+        await _openEditor(tester);
+        final f = find.byKey(const Key('name-field'));
+        await typeFast(tester, f, [
+          '',
+          's',
+          'si',
+          'sim',
+          'sim ',
+          'sim t',
+          'sim te',
+          'sim tes',
+          'sim test',
+        ], pumpBetween: pumpBetween);
+        expect(_text(tester, f), 'sim test');
+      });
+
+      testWidgets('行の欄：$how', (tester) async {
+        await _openEditor(tester);
+        for (final f in [_display(0), _input(0)]) {
+          await typeFast(tester, f, [
+            '',
+            'a',
+            'ab',
+            'abc',
+          ], pumpBetween: pumpBetween);
+          expect(_text(tester, f), 'abc');
+        }
+      });
+    }
+
+    testWidgets('入れ替えと削除のあとも、行ごとの文字が正しい', (tester) async {
+      await _openEditor(tester);
+      await tester.enterText(_display(0), 'x0');
+      await tester.enterText(_display(2), 'x2');
+      await tester.tap(find.byKey(const Key('row-menu-0')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(PopupMenuItem<VoidCallback>).at(1));
+      await tester.pumpAndSettle();
+      expect(
+        [for (var i = 0; i < 3; i++) _text(tester, _display(i))],
+        ['two', 'x0', 'x2'],
+      );
+      await tester.tap(find.byKey(const Key('row-menu-0')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(PopupMenuItem<VoidCallback>).last);
+      await tester.pumpAndSettle();
+      expect(
+        [for (var i = 0; i < 2; i++) _text(tester, _display(i))],
+        ['x0', 'x2'],
+      );
+    });
+  });
+
+  testWidgets('親が古い内容で渡し直しても、打っている欄を書き戻さない', (tester) async {
+    Future<void> show(Word word) => tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('ja'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: ReorderableListView(
+            onReorderItem: (_, _) {},
+            children: [
+              WordRow(
+                key: const ValueKey('r'),
+                index: 0,
+                count: 1,
+                word: word,
+                onChanged: (_) {},
+                onMove: (_, _) {},
+                onRemove: (_) {},
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await show(const Word(display: '', input: ''));
+    await tester.enterText(_display(0), 'ab');
+    // 親はまだ 'a' の時点の内容を持っている。
+    await show(const Word(display: 'a', input: ''));
+    expect(_text(tester, _display(0)), 'ab');
+    // 追いついたあとに、親が別の理由で内容を替えたときは取り込む。
+    await show(const Word(display: 'ab', input: ''));
+    await show(const Word(display: 'zzz', input: 'y'));
+    expect(_text(tester, _display(0)), 'zzz');
+    expect(_text(tester, _input(0)), 'y');
   });
 
   testWidgets('幅 375 でもはみ出さない', (tester) async {

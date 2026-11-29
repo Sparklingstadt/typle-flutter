@@ -43,18 +43,33 @@ class _WordRowState extends State<WordRow> {
   late final _input = TextEditingController(text: widget.word.input);
   late final _annotation = TextEditingController(text: widget.word.annotation);
 
+  /// 親へ渡したのに、まだ親から返ってきていない内容。親の下書きが 1 コマ遅れて古い内容で渡し直してきても、
+  /// 打っている途中の欄を書き戻さない（入力欄の中身が正。親が別の理由で変えたときだけ取り込む）。
+  Word? _pending;
+
   @override
   void didUpdateWidget(WordRow old) {
     super.didUpdateWidget(old);
+    final word = widget.word;
+    if (word == old.word) {
+      return;
+    }
+    final pending = _pending;
+    if (pending != null) {
+      if (word == pending) {
+        _pending = null;
+      }
+      return;
+    }
     void sync(TextEditingController c, String value) {
       if (c.text != value) {
         c.text = value;
       }
     }
 
-    sync(_display, widget.word.display);
-    sync(_input, widget.word.input);
-    sync(_annotation, widget.word.annotation);
+    sync(_display, word.display);
+    sync(_input, word.input);
+    sync(_annotation, word.annotation);
   }
 
   @override
@@ -65,14 +80,16 @@ class _WordRowState extends State<WordRow> {
     super.dispose();
   }
 
-  void _emit() => widget.onChanged(
-    Word(
+  void _emit() {
+    final word = Word(
       display: _display.text,
       input: _input.text,
       annotation: _annotation.text,
       inputType: widget.word.inputType,
-    ),
-  );
+    );
+    _pending = word;
+    widget.onChanged(word);
+  }
 
   bool get _filled =>
       widget.word.display.isNotEmpty ||
