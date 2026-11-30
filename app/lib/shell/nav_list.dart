@@ -9,11 +9,15 @@ import '../platform/links.dart';
 enum NavDestination {
   home('home', 0, Icons.home_outlined),
   practice('practice', 1, Icons.keyboard_outlined),
-  lists('lists', 2, Icons.format_list_bulleted),
-  records('records', 3, Icons.history),
-  rankings('rankings', 4, Icons.emoji_events_outlined),
-  devices('devices', 5, Icons.computer_outlined),
-  general('general', 6, Icons.settings_outlined);
+  packs('packs', 2, Icons.format_list_bulleted),
+  words('words', 3, Icons.table_chart_outlined),
+  createPack('create-pack', 4, Icons.add),
+  records('records', 5, Icons.history),
+  rankings('rankings', 6, Icons.emoji_events_outlined),
+  general('general', 7, Icons.settings_outlined),
+  input('input', 8, Icons.keyboard_alt_outlined),
+  interests('interests', 9, Icons.auto_awesome_outlined),
+  devices('devices', 10, Icons.computer_outlined);
 
   const NavDestination(this.id, this.branch, this.icon);
 
@@ -24,11 +28,15 @@ enum NavDestination {
   String title(AppLocalizations l) => switch (this) {
     home => l.navLinksHome,
     practice => l.navLinksPlay,
-    lists => l.navLinksEdit,
+    packs => l.navLinksEdit,
+    words => l.navLinksWords,
+    createPack => l.navLinksCreate,
     records => l.navLinksRecords,
     rankings => l.navLinksRankings,
     devices => l.navLinksDevices,
     general => l.navLinksGeneral,
+    input => l.navLinksInput,
+    interests => l.navLinksInterests,
   };
 }
 
@@ -97,9 +105,15 @@ class NavList extends ConsumerWidget {
           NavDestination.records,
           NavDestination.rankings,
         ]),
-        group(l.navGroupsWordLists, [NavDestination.lists]),
+        group(l.navGroupsWordLists, [
+          NavDestination.packs,
+          NavDestination.words,
+          NavDestination.createPack,
+        ]),
         group(l.navGroupsSettings, [
           NavDestination.general,
+          NavDestination.input,
+          NavDestination.interests,
           NavDestination.devices,
         ]),
         const SizedBox(height: 24),

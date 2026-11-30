@@ -1,5 +1,7 @@
 // Swift 版の Localizable.strings を Flutter の .arb に変換する。
-// 使い方: node scripts/strings-to-arb.mjs ../typle-ipad
+// 使い方: node scripts/strings-to-arb.mjs ../typle-ipad [--ref origin/main]
+//   --ref を付けると、作業ツリーではなくその git の版（例: origin/main）から読む。
+//   en の Localizable.stringsdict（NSStringPluralRuleType の one/other）は ICU の plural にして en の文言にする。ja は stringsdict を持たない。
 // 出力: app/lib/l10n/app_{ja,en}.arb と app/lib/l10n/error_text.g.dart（手で直さない）。
 // 文言を直すときは scripts/l10n-overrides.json に書く（元のキーは Swift 版のまま）。
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -9,7 +11,23 @@ import { spawnSync } from 'node:child_process';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..');
-const source = resolve(process.argv[2] ?? '../typle-ipad');
+const args = process.argv.slice(2);
+const refAt = args.indexOf('--ref');
+const ref = refAt >= 0 ? args.splice(refAt, 2)[1] : null;
+const source = resolve(args[0] ?? '../typle-ipad');
+if (refAt >= 0 && !ref) {
+  console.error('--ref に git の版（例: origin/main）を付けてください');
+  process.exit(1);
+}
+function readSource(relPath) {
+  if (!ref) return readFileSync(join(source, relPath), 'utf8');
+  const r = spawnSync('git', ['-C', source, 'show', `${ref}:${relPath}`], { encoding: 'utf8', maxBuffer: 1 << 26 });
+  if (r.status !== 0) {
+    console.error(`${ref}:${relPath} を読めない: ${r.stderr}`);
+    process.exit(1);
+  }
+  return r.stdout;
+}
 const outDir = join(root, 'app/lib/l10n');
 const locales = ['ja', 'en'];
 
@@ -34,6 +52,77 @@ function parseStrings(text, file) {
     entries.set(key, unescape(m[2]));
   }
   return entries;
+}
+
+// Localizable.stringsdict（plist の XML）を { key → ICU の文 } にする。plural は one → =1、other → other。
+function parseStringsdict(xml, file) {
+  const unxml = (t) => t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+  // 要素は { type: 'open' | 'close' | 'key' | 'string', text }。<dict> の中身は再帰で読む。
+  const tokens = [...xml.matchAll(/<(dict)>|<\/(dict)>|<key>([\s\S]*?)<\/key>|<string>([\s\S]*?)<\/string>/g)].map((m) =>
+    m[1] ? { type: 'open' } : m[2] ? { type: 'close' } : m[3] !== undefined ? { type: 'key', text: unxml(m[3]) } : { type: 'string', text: unxml(m[4]) },
+  );
+  let pos = 0;
+  const readValue = () => {
+    const t = tokens[pos++];
+    if (!t) fail(`${file}: plist が途中で終わっている`);
+    if (t.type === 'string') return t.text;
+    if (t.type === 'open') {
+      const d = {};
+      while (tokens[pos] && tokens[pos].type !== 'close') {
+        const k = tokens[pos++];
+        if (k.type !== 'key') fail(`${file}: key が来るはずの所に ${k.type}`);
+        d[k.text] = readValue();
+      }
+      if (!tokens[pos]) fail(`${file}: plist が途中で終わっている`);
+      pos++;
+      return d;
+    }
+    fail(`${file}: 読めない要素 ${t.type}`);
+  };
+  const root = readValue();
+  const out = new Map();
+  for (const [key, entry] of Object.entries(root)) {
+    const format = entry.NSStringLocalizedFormatKey;
+    if (typeof format !== 'string') fail(`${file}: ${key} に NSStringLocalizedFormatKey がない`);
+    const where = `${file}: ${key}`;
+    // 書式の中の %[n$]%ld・%[n$]@・%% を {pN} にする。pluralIndex は plural の引数の位置（0 始まり）で、番号なしの %ld はこれを指す。
+    const plain = (text, pluralIndex) => {
+      let sequential = 0;
+      return text.replace(/%%|%(?:(\d+)\$)?(lld|ld|d|@)/g, (m, n, kind) => {
+        if (m === '%%') return '%';
+        if (n) return `{p${Number(n) - 1}}`;
+        if (pluralIndex === null) fail(`${where}: 番号のない ${m} は plural の外では使えない`);
+        // plural の中の番号なしの %ld は plural の数を指す。番号なしの %@ は数ではないので、どれを指すか決められない。
+        if (kind === '@') fail(`${where}: plural の中の番号のない %@ はどの引数か決められない`);
+        return `{p${pluralIndex ?? sequential++}}`;
+      });
+    };
+    let sequentialPlural = 0;
+    const text = format
+      .split(/(%(?:\d+\$)?#@\w+@)/)
+      .map((part) => {
+        const m = part.match(/^%(?:(\d+)\$)?#@(\w+)@$/);
+        if (!m) return plain(part, null);
+        const index = m[1] ? Number(m[1]) - 1 : sequentialPlural++;
+        const variable = entry[m[2]];
+        if (!variable || variable.NSStringFormatSpecTypeKey !== 'NSStringPluralRuleType') {
+          fail(`${where}: ${m[2]} が NSStringPluralRuleType でない`);
+        }
+        const extra = Object.keys(variable).filter(
+          (k) => !['NSStringFormatSpecTypeKey', 'NSStringFormatValueTypeKey', 'one', 'other'].includes(k),
+        );
+        if (extra.length || variable.other === undefined) fail(`${where}: one/other 以外の plural は扱えない (${extra})`);
+        const branch = (v) => {
+          if (/[{}]/.test(v)) fail(`${where}: ICU で意味を持つ波括弧が入っている: ${v}`);
+          return plain(v, index);
+        };
+        const one = variable.one === undefined ? '' : `=1{${branch(variable.one)}} `;
+        return `{p${index}, plural, ${one}other{${branch(variable.other)}}}`;
+      })
+      .join('');
+    out.set(key, text);
+  }
+  return out;
 }
 
 const camel = (key) =>
@@ -99,8 +188,15 @@ function convertIcu(value, where) {
 const overrides = JSON.parse(readFileSync(join(here, 'l10n-overrides.json'), 'utf8'));
 const strings = {};
 for (const locale of locales) {
-  const file = join(source, `Shared/Resources/${locale}.lproj/Localizable.strings`);
-  strings[locale] = parseStrings(readFileSync(file, 'utf8'), file);
+  const relPath = `Shared/Resources/${locale}.lproj/Localizable.strings`;
+  strings[locale] = parseStrings(readSource(relPath), relPath);
+  if (locale === 'en') {
+    const dictPath = `Shared/Resources/en.lproj/Localizable.stringsdict`;
+    for (const [key, value] of parseStringsdict(readSource(dictPath), dictPath)) {
+      if (!strings.en.has(key)) fail(`${dictPath}: ${key} が Localizable.strings にない`);
+      strings.en.set(key, value);
+    }
+  }
   for (const [key, value] of Object.entries(overrides[locale] ?? {})) {
     if (!strings[locale].has(key)) fail(`l10n-overrides.json: ${locale} に ${key} がない`);
     strings[locale].set(key, value);

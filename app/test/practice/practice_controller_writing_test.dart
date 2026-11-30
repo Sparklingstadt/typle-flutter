@@ -15,14 +15,18 @@ WordList list(List<String> inputs) => WordList(
   createdAt: '2026-01-01T00:00:00.000Z',
 );
 
-Future<ProviderContainer> makeContainer(WordList l) async {
+Future<ProviderContainer> makeContainer(
+  WordList l, {
+  Object? failNextWriteWith,
+}) async {
   SharedPreferences.setMockInitialValues({});
   final store = SettingsStore(await SharedPreferences.getInstance());
   final container = ProviderContainer(
     overrides: [
       workspaceRepositoryProvider.overrideWithValue(
         MemoryWorkspaceRepository(
-          document: WorkspaceDocument(lists: [l], devices: const []),
+          document: WorkspaceDocument.fromLists([l], devices: const []),
+          failNextWriteWith: failNextWriteWith,
         ),
       ),
       settingsStoreProvider.overrideWithValue(store),
@@ -202,5 +206,117 @@ void main() {
     ctl.judgeWritten(['one'], list: l, explicit: true, now: 9000);
     expect(state().session.pausedAt, isNull);
     expect(elapsedTime(state().session, 9000), 4000);
+  });
+  group('苦手な単語の復習の終わり', () {
+    test('Handwriting の復習は weakReview を保存しない（打つなら保存する）', () async {
+      l = list(['one', 'two']);
+      c = await makeContainer(l);
+      ctl = c.read(practiceProvider.notifier);
+      ctl.startReview(
+        ReviewKind.weak,
+        l.words,
+        listId: 'a',
+        mode: PracticeMode.writing,
+        language: WritingLanguage.en,
+      );
+      final reviewing = state().practised(l);
+      ctl.judgeWritten(['one'], list: reviewing, explicit: false, now: 1000);
+      ctl.judgeWritten(['two'], list: reviewing, explicit: false, now: 2000);
+      await settle();
+      expect(state().finished, isTrue);
+      expect(state().weakReview, isNull);
+      expect(state().saveState, SaveState.idle);
+      final saved = c.read(workspaceProvider).requireValue.lists.single;
+      expect(saved.weakReview, isNull);
+      expect(saved.records, isEmpty);
+
+      // 同じ復習でも打つ回なら、weakReview がリストに残る。
+      ctl.startReview(
+        ReviewKind.weak,
+        l.words,
+        listId: 'a',
+        mode: PracticeMode.normal,
+      );
+      final typing = state().practised(l);
+      ctl.enter('one', list: typing, now: 3000);
+      ctl.enter('two', list: typing, now: 4000);
+      await settle();
+      expect(state().weakReview, isNotNull);
+      expect(state().saveState, SaveState.saved);
+      expect(
+        c.read(workspaceProvider).requireValue.lists.single.weakReview,
+        isNotNull,
+      );
+    });
+
+    test('終えた復習にもう一度入力が来ても、weakReview を保存し直さない', () async {
+      l = list(['one', 'two']);
+      c = await makeContainer(l);
+      ctl = c.read(practiceProvider.notifier);
+      ctl.startReview(ReviewKind.weak, l.words, listId: 'a');
+      final typing = state().practised(l);
+      ctl.enter('one', list: typing, now: 1000);
+      ctl.enter('two', list: typing, now: 2000);
+      await settle();
+      expect(state().saveState, SaveState.saved);
+      final review = state().weakReview;
+      final session = state().session;
+      expect(review, isNotNull);
+
+      // 終えたあとの入力：保存し直すと saveState が saving に戻る。
+      ctl.enter('two', list: typing, now: 3000);
+      expect(state().saveState, SaveState.saved);
+      expect(state().weakReview, review);
+      expect(state().session, session);
+      await settle();
+      expect(state().saveState, SaveState.saved);
+    });
+  });
+
+  group('保存のあいだにやり直したとき', () {
+    test('記録の保存が終わっても、やり直した回の saveState は変わらない', () async {
+      l = list(['one']);
+      c = await makeContainer(l);
+      ctl = c.read(practiceProvider.notifier);
+      ctl.select('a', mode: PracticeMode.writing, language: WritingLanguage.en);
+      ctl.judgeWritten(['one'], list: l, explicit: false, now: 1000);
+      expect(state().saveState, SaveState.saving);
+      ctl.restart(mode: PracticeMode.writing, language: WritingLanguage.en);
+      await settle();
+      expect(state().saveState, SaveState.idle);
+      expect(state().record, isNull);
+      // 保存そのものは終わっている。
+      expect(
+        c.read(workspaceProvider).requireValue.lists.single.records,
+        hasLength(1),
+      );
+    });
+
+    test('失敗の結果も、やり直した回には出さない', () async {
+      l = list(['one']);
+      c = await makeContainer(
+        l,
+        failNextWriteWith: const TypleError('localWriteFailed'),
+      );
+      ctl = c.read(practiceProvider.notifier);
+      ctl.select('a', mode: PracticeMode.writing, language: WritingLanguage.en);
+      ctl.judgeWritten(['one'], list: l, explicit: false, now: 1000);
+      ctl.restart(mode: PracticeMode.writing, language: WritingLanguage.en);
+      await settle();
+      expect(state().saveState, SaveState.idle);
+      expect(state().saveError, isNull);
+    });
+
+    test('苦手な単語の復習の保存も同じ', () async {
+      l = list(['one']);
+      c = await makeContainer(l);
+      ctl = c.read(practiceProvider.notifier);
+      ctl.startReview(ReviewKind.weak, l.words, listId: 'a');
+      ctl.enter('one', list: state().practised(l), now: 1000);
+      expect(state().saveState, SaveState.saving);
+      ctl.restart();
+      await settle();
+      expect(state().saveState, SaveState.idle);
+    });
   });
 }

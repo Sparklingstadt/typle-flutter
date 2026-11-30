@@ -99,7 +99,7 @@ void main() {
     );
   });
 
-  testWidgets('広い幅ではサイドバーに7項目が出て、起動時はホーム', (tester) async {
+  testWidgets('広い幅ではサイドバーに項目が出て、起動時はホーム', (tester) async {
     await pumpApp(tester, width: 1400, prefs: {'typle-r:language': 'ja'});
     expect(location, '/home');
     expect(find.byKey(const Key('page-home')), findsOneWidget);
@@ -112,11 +112,15 @@ void main() {
     for (final name in [
       'home',
       'practice',
-      'lists',
+      'packs',
+      'words',
+      'create-pack',
       'records',
       'rankings',
       'devices',
       'general',
+      'input',
+      'interests',
     ]) {
       expect(find.byKey(Key('nav-$name')), findsOneWidget, reason: name);
     }
@@ -143,18 +147,18 @@ void main() {
     testWidgets('幅 ${width.toInt()} ではメニューのドロワーで移動し、移ると閉じる', (tester) async {
       await pumpApp(tester, width: width, prefs: {'typle-r:language': 'ja'});
       expect(find.byKey(const Key('sidebar')), findsNothing);
-      expect(find.byKey(const Key('nav-lists')), findsNothing);
+      expect(find.byKey(const Key('nav-packs')), findsNothing);
 
       await tester.tap(find.byKey(const Key('menu-button')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('nav-lists')), findsOneWidget);
+      expect(find.byKey(const Key('nav-packs')), findsOneWidget);
       expect(find.byKey(const Key('nav-home')), findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('nav-lists')));
+      await tester.tap(find.byKey(const Key('nav-packs')));
       await tester.pumpAndSettle();
-      expect(location, '/lists');
-      expect(find.byKey(const Key('nav-lists')), findsNothing);
-      expect(find.byKey(const Key('page-lists')), findsOneWidget);
+      expect(location, '/edit');
+      expect(find.byKey(const Key('nav-packs')), findsNothing);
+      expect(find.byKey(const Key('page-packs')), findsOneWidget);
     });
   }
 
@@ -164,7 +168,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('drawer-close')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('nav-lists')), findsNothing);
+    expect(find.byKey(const Key('nav-packs')), findsNothing);
     expect(location, '/home');
   });
 
@@ -193,7 +197,7 @@ void main() {
       await pumpApp(tester, width: 1400, revision: 0);
       await container.read(settingsProvider.notifier).dismissWelcome();
       await tester.pumpAndSettle();
-      router.go('/lists');
+      router.go('/edit');
       await tester.pumpAndSettle();
       router.go('/home');
       await tester.pumpAndSettle();
@@ -251,10 +255,10 @@ void main() {
       router.go('/home');
       await tester.pumpAndSettle();
       expect(location, '/welcome');
-      router.go('/lists');
+      router.go('/edit');
       await tester.pumpAndSettle();
-      expect(location, '/lists');
-      expect(find.byKey(const Key('page-lists')), findsOneWidget);
+      expect(location, '/edit');
+      expect(find.byKey(const Key('page-packs')), findsOneWidget);
       router.go('/records');
       await tester.pumpAndSettle();
       expect(location, '/records');
@@ -273,12 +277,12 @@ void main() {
     });
   });
 
-  testWidgets('/lists/new と /rankings?list=…&mode=… も開ける', (tester) async {
+  testWidgets('/create と /rankings?list=…&mode=… も開ける', (tester) async {
     await pumpApp(tester, width: 1400);
-    router.go('/lists/new');
+    router.go('/create');
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('page-list-editor')), findsOneWidget);
-    router.go('/lists/abc/edit');
+    router.go('/edit/list/abc');
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('page-list-editor')), findsOneWidget);
     router.go('/rankings?list=abc&mode=time');

@@ -117,4 +117,32 @@ void main() {
       );
     });
   });
+
+  test('dispose のあとの recognize は認識器を作り直さず、[] を返す', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    const channel = MethodChannel('google_mlkit_digital_ink_recognizer');
+    final calls = <String>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+          calls.add(call.method);
+          return null;
+        });
+    addTearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null),
+    );
+    final recognizer = MlKitHandwritingRecognizer();
+    await recognizer.dispose();
+    expect(
+      await recognizer.recognize(
+        const [
+          InkStroke([InkPoint(1, 2, 0)]),
+        ],
+        language: WritingLanguage.en,
+        area: const Size(100, 50),
+      ),
+      isEmpty,
+    );
+    expect(calls, isEmpty);
+  });
 }

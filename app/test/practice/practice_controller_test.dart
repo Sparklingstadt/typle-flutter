@@ -28,7 +28,7 @@ Future<ProviderContainer> makeContainer(
     overrides: [
       workspaceRepositoryProvider.overrideWithValue(
         MemoryWorkspaceRepository(
-          document: WorkspaceDocument(lists: lists, devices: const []),
+          document: WorkspaceDocument.fromLists(lists, devices: const []),
           failNextWriteWith: failNextWriteWith,
         ),
       ),
@@ -114,6 +114,25 @@ void main() {
     expect(s.restartCount, before + 1);
   });
 
+  test(
+    'select・restart・startReview は mode を渡さなければ今の方法のまま（思い出して打つを normal に戻さない）',
+    () async {
+      final a = list('a', ['one', 'two']);
+      final b = list('b', ['x']);
+      final c = await makeContainer([a, b]);
+      final ctl = c.read(practiceProvider.notifier);
+      ctl.select('a', mode: PracticeMode.recall);
+      ctl.select('b');
+      expect(c.read(practiceProvider).mode, PracticeMode.recall);
+      ctl.restart();
+      expect(c.read(practiceProvider).mode, PracticeMode.recall);
+      ctl.startReview(ReviewKind.weak, b.words);
+      expect(c.read(practiceProvider).mode, PracticeMode.recall);
+      ctl.restart(mode: PracticeMode.normal);
+      expect(c.read(practiceProvider).mode, PracticeMode.normal);
+    },
+  );
+
   test('端末は練習を始めたときのものが記録に残る', () async {
     final l = list('a', ['one', 'two']);
     final c = await makeContainer([l]);
@@ -124,6 +143,17 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     await Future<void>.delayed(Duration.zero);
     expect(c.read(practiceProvider).record!.device?.id, 'default');
+  });
+
+  test('pause はタイピングでは何もしない', () async {
+    final l = list('a', ['one', 'two']);
+    final c = await makeContainer([l]);
+    final ctl = c.read(practiceProvider.notifier);
+    ctl.enter('one', list: l, now: 1000);
+    final before = c.read(practiceProvider).session;
+    ctl.pause(now: 1500);
+    expect(c.read(practiceProvider).session, before);
+    expect(c.read(practiceProvider).session.pausedAt, isNull);
   });
 
   test('終わったあとの入力は無視する', () async {

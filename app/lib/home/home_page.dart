@@ -15,7 +15,7 @@ import '../state/providers.dart';
 import 'delta.dart';
 import 'trend_card.dart';
 
-/// ホーム（Swift 版の `HomeView`）。今週のまとめ・次に練習するリスト・リスト別の推移。
+/// ホーム（Swift 版の `HomeView`）。今週のまとめ・次に練習するリスト・苦手な単語・リスト別の推移。
 /// 記録がまだないときは、始め方（Web 版のガイドとアプリの紹介）と、1 週間分の練習がある見本のダッシュボードを出す。
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
@@ -77,7 +77,7 @@ class _StartButtons extends StatelessWidget {
             key: const Key('home-create'),
             variant: TypleButtonVariant.outline,
             size: TypleButtonSize.lg,
-            onPressed: () => context.go('/lists/new'),
+            onPressed: () => context.go('/create'),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -252,7 +252,7 @@ class _Preview extends StatelessWidget {
   }
 }
 
-/// 今週のまとめ・次に練習するリスト・リスト別の推移。[lists] は本物か、見本のもの。
+/// 今週のまとめ・次に練習するリスト・苦手な単語・リスト別の推移。[lists] は本物か、見本のもの。
 List<Widget> _sections(
   BuildContext context,
   List<WordList> lists,
@@ -346,6 +346,11 @@ List<Widget> _sections(
       title: l.dashboardNextTitle,
       description: l.dashboardNextDescription(staleDays, lowAccuracy.toInt()),
       child: _NextLists(lists: lists, now: now),
+    ),
+    _Section(
+      title: l.dashboardWeakTitle,
+      description: l.dashboardWeakDescription(weakRuns),
+      child: _WeakWordLists(lists: lists),
     ),
     _Section(
       title: l.dashboardTrendsTitle,
@@ -614,6 +619,232 @@ class _NextRow extends ConsumerWidget {
                   button,
                 ],
               ),
+      ),
+    );
+  }
+}
+
+/// 苦手な単語（Swift 版の `weakWordLists`）：苦手な単語のあるリストごとに、直近の練習でよく間違えた単語と、
+/// その語だけを練習するボタン（復習なので記録しない）。
+class _WeakWordLists extends StatelessWidget {
+  const _WeakWordLists({required this.lists});
+
+  final List<WordList> lists;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final c = TypleColors.of(context);
+    final items = weakLists(lists);
+    if (items.isEmpty) {
+      return Container(
+        key: const Key('home-weak-none'),
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(TypleRadius.xl),
+          border: Border.all(color: c.border),
+        ),
+        child: Text(l.dashboardWeakNone, style: const TextStyle(fontSize: 14)),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (i, item) in items.indexed) ...[
+          if (i > 0) const SizedBox(height: 16),
+          _WeakCard(key: Key('home-weak-list-${item.list.id}'), item: item),
+        ],
+      ],
+    );
+  }
+}
+
+class _WeakCard extends ConsumerWidget {
+  const _WeakCard({super.key, required this.item});
+
+  final WeakList item;
+
+  /// 1 つのリストに出す語の数。残りは「ほか n 語」。
+  static const _shown = 6;
+  static const _gap = 8.0;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final c = TypleColors.of(context);
+    final list = item.list;
+    final count = item.words.length;
+    final rest = count - _shown;
+    void practise() {
+      ref
+          .read(practiceRequestProvider.notifier)
+          .request(list.id, review: ReviewKind.weak);
+      context.go('/practice');
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(TypleRadius.xl),
+        border: Border.all(color: c.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            list.name,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+          ),
+          const SizedBox(height: 12),
+          Semantics(
+            container: true,
+            label: l.dashboardWeakWordsOf(list.name),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                // Swift 版（iPad）はいつも 3 列。iPad にない狭い幅（スマホ）だけ、欄の幅で 2 列・1 列にする。
+                final tablet = MediaQuery.sizeOf(context).width >= 600;
+                final columns = tablet || constraints.maxWidth >= 600
+                    ? 3
+                    : constraints.maxWidth >= 360
+                    ? 2
+                    : 1;
+                final width =
+                    (constraints.maxWidth - _gap * (columns - 1)) / columns;
+                final words = item.words.take(_shown).toList();
+                // 段ごとに、いちばん高い語に高さをそろえる（Swift 版の LazyVGrid）。
+                return Column(
+                  children: [
+                    for (var start = 0; start < words.length; start += columns)
+                      Padding(
+                        padding: EdgeInsets.only(top: start == 0 ? 0 : _gap),
+                        child: IntrinsicHeight(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (
+                                var i = start;
+                                i < start + columns && i < words.length;
+                                i++
+                              ) ...[
+                                if (i > start) const SizedBox(width: _gap),
+                                SizedBox(
+                                  key: Key('home-weak-word-${list.id}-$i'),
+                                  width: width,
+                                  child: _WeakWord(weak: words[i]),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+          ),
+          if (rest > 0) ...[
+            const SizedBox(height: 12),
+            Text(
+              l.dashboardWeakMore(rest),
+              style: TextStyle(fontSize: 13, color: c.mutedForeground),
+            ),
+          ],
+          const SizedBox(height: 12),
+          Semantics(
+            label: l.dashboardWeakPracticeList(list.name, count),
+            excludeSemantics: true,
+            button: true,
+            onTap: practise,
+            child: TypleButton(
+              key: Key('home-weak-practice-${list.id}'),
+              variant: TypleButtonVariant.outline,
+              size: TypleButtonSize.lg,
+              onPressed: practise,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.repeat, size: 16),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      l.dashboardWeakPractice(count),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 苦手な単語 1 語：打つ文字（表示が違えば表示も）・意味・間違えた回数。
+class _WeakWord extends StatelessWidget {
+  const _WeakWord({required this.weak});
+
+  final WeakWord weak;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final c = TypleColors.of(context);
+    final word = weak.word;
+    final meaning = word.annotation.isEmpty
+        ? ''
+        : wordMeaning(display: word.display, annotation: word.annotation);
+    // 語・意味・回数を 1 つの読み上げにまとめる（Swift 版の `.accessibilityElement(children: .combine)`）。
+    return MergeSemantics(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(TypleRadius.lg),
+          border: Border.all(color: c.border),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    word.display == word.input
+                        ? word.input
+                        : '${word.display} ${word.input}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontFamily: 'monospace',
+                    ),
+                  ),
+                  if (meaning.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      meaning,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 13, color: c.mutedForeground),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            Text(
+              l.dashboardWeakRuns(weak.runs),
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+                color: c.destructive,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

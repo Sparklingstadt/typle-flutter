@@ -69,6 +69,9 @@ class MlKitHandwritingRecognizer implements HandwritingRecognizer {
   final _manager = mlkit.DigitalInkRecognizerModelManager();
   final _recognizers = <WritingLanguage, mlkit.DigitalInkRecognizer>{};
 
+  /// 閉じたあと。届いた読み取りの依頼で、閉じない認識器を作り直さない。
+  var _disposed = false;
+
   @override
   Future<bool> isModelReady(WritingLanguage language) async {
     try {
@@ -101,6 +104,9 @@ class MlKitHandwritingRecognizer implements HandwritingRecognizer {
     required WritingLanguage language,
     required Size area,
   }) async {
+    if (_disposed) {
+      return [];
+    }
     try {
       final recognizer = _recognizers.putIfAbsent(
         language,
@@ -126,6 +132,7 @@ class MlKitHandwritingRecognizer implements HandwritingRecognizer {
   }
 
   Future<void> dispose() async {
+    _disposed = true;
     final recognizers = _recognizers.values.toList();
     _recognizers.clear();
     for (final r in recognizers) {

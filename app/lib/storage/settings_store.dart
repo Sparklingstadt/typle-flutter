@@ -21,6 +21,9 @@ class SettingsStore {
   static const _welcomeDismissedKey = 'typle-r:welcome-dismissed';
   static const _writingModeKey = 'writingMode';
   static const _writingMethodKey = 'writingMethod';
+  static const _simpleSpecialInputKey = 'typle-r:simple-special-input';
+  static const _ignoreCaseKey = 'typle-r:ignore-case';
+  static const _practiceModeKey = 'typle-r:practice-mode';
   static const _deviceKey = 'typle-r:device:flutter:local';
 
   /// ないときは null（呼ぶ側が端末の言語にする）。
@@ -79,6 +82,30 @@ class SettingsStore {
 
   Future<void> setWritingMethod(WritingMethod value) =>
       _prefs.setString(_writingMethodKey, value.name);
+
+  /// 特殊文字の簡易入力（入力の設定）。
+  bool get simpleSpecialInput =>
+      _prefs.getBool(_simpleSpecialInputKey) ?? false;
+
+  Future<void> setSimpleSpecialInput(bool value) =>
+      _prefs.setBool(_simpleSpecialInputKey, value);
+
+  /// 大文字・小文字を区別しない（入力の設定）。
+  bool get ignoreCase => _prefs.getBool(_ignoreCaseKey) ?? false;
+
+  Future<void> setIgnoreCase(bool value) =>
+      _prefs.setBool(_ignoreCaseKey, value);
+
+  /// 思い出して打つ。`"recall"` のときだけ書き、オフにしたら消す（Web 版・Swift 版と同じ）。
+  bool get recall => _prefs.getString(_practiceModeKey) == 'recall';
+
+  Future<void> setRecall(bool value) async {
+    if (value) {
+      await _prefs.setString(_practiceModeKey, 'recall');
+    } else {
+      await _prefs.remove(_practiceModeKey);
+    }
+  }
 
   String? get deviceId => _prefs.getString(_deviceKey);
 

@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:typle_core/typle_core.dart';
 
 import '../../design/typle_colors.dart';
 import '../../design/widgets/badge.dart';
 import '../../design/widgets/typle_button.dart';
+import '../../design/widgets/key_cap.dart';
 import '../../l10n/app_localizations.dart';
+import '../../state/providers.dart';
 import '../practice_controller.dart';
 import '../practice_field.dart';
 import '../practice_keyboard.dart';
@@ -20,7 +24,7 @@ double practiceWordSize(String text) {
 }
 
 /// 打つ単語（打った分だけ色分け）と、それを打つ欄。
-class TypingPractice extends StatelessWidget {
+class TypingPractice extends ConsumerWidget {
   const TypingPractice({
     super.key,
     required this.list,
@@ -31,6 +35,7 @@ class TypingPractice extends StatelessWidget {
     required this.onCommit,
     required this.onEscape,
     required this.onComposingChange,
+    this.onReveal,
   });
 
   final WordList list;
@@ -44,20 +49,30 @@ class TypingPractice extends StatelessWidget {
   final VoidCallback onEscape;
   final void Function(bool composing) onComposingChange;
 
+  /// 思い出して打つの「答えを見る」。
+  final VoidCallback? onReveal;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final c = TypleColors.of(context);
+    final settings = ref.watch(settingsProvider);
     final words = list.words;
     final session = state.session;
     final word = words[session.index.clamp(0, words.length - 1)];
-    final comparison = compareInput(target: word.input, typed: session.input);
+    final comparison = compareInput(
+      target: word.input,
+      typed: session.input,
+      missed: session.missed,
+    );
     final guide = romajiGuide(
       word.input,
       position: session.input.runes.length,
       typed: session.romajiTyped,
       pending: session.pendingKana,
     );
+    // 思い出して打つかはその回のモードで決める。練習中に選び直しても、その回の見た目は変わらない。
+    final recall = state.mode == PracticeMode.recall;
     return Column(
       children: [
         Stack(
@@ -70,7 +85,9 @@ class TypingPractice extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (word.annotation.isNotEmpty) ...[
+                      if (recall)
+                        ..._recallPrompt(l, c, word, comparison)
+                      else if (word.annotation.isNotEmpty) ...[
                         Text(
                           word.annotation,
                           textAlign: TextAlign.center,
@@ -78,7 +95,9 @@ class TypingPractice extends StatelessWidget {
                         ),
                         const SizedBox(height: 14),
                       ],
-                      if (word.display == word.input)
+                      if (recall)
+                        const SizedBox.shrink()
+                      else if (word.display == word.input)
                         TargetText(
                           comparison: comparison,
                           size: practiceWordSize(word.display),
@@ -160,7 +179,8 @@ class TypingPractice extends StatelessWidget {
                   onComposingChange: onComposingChange,
                 ),
               ),
-              if (guide != null) ...[
+              // かなはローマ字で打つ：打ったキーに合わせた綴りを見せる。思い出して打つでは答えが分かるので出さない。
+              if (!recall && guide != null) ...[
                 const SizedBox(height: 10),
                 Semantics(
                   label: '${l.practiceWordRomaji} ${guide.typed}${guide.rest}',
@@ -191,6 +211,9 @@ class TypingPractice extends StatelessWidget {
               ],
               const SizedBox(height: 10),
               _feedback(l, c, comparison),
+              // 簡易入力がオンのとき、アクセント付きやキリル文字を打つキー。思い出して打つでは出さない。
+              if (settings.simpleSpecialInput && !recall)
+                _simpleKeys(context, l, c, simpleInputKeys(word.input)),
             ],
           ),
         ),
@@ -198,10 +221,147 @@ class TypingPractice extends StatelessWidget {
     );
   }
 
+  /// 思い出して打つのヒント：答えを抜いた注釈と、打つ文字と違うときだけの表示。元の注釈は出さない。
+  /// 答えは打つか見せるまで隠す（Swift 版の `recallPromptView`）。
+  List<Widget> _recallPrompt(
+    AppLocalizations l,
+    TypleColors c,
+    Word word,
+    InputComparison comparison,
+  ) {
+    final prompt = recallPrompt(word);
+    final hint = recallDisplayHint(word);
+    return [
+      if (prompt.isNotEmpty) ...[
+        Text(
+          prompt,
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 16, color: c.foreground),
+        ),
+        const SizedBox(height: 14),
+      ],
+      if (hint.isNotEmpty) ...[
+        Text(
+          hint,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 26,
+            fontWeight: FontWeight.w500,
+            color: c.foreground,
+          ),
+        ),
+        const SizedBox(height: 14),
+      ],
+      if (prompt.isEmpty && hint.isEmpty) ...[
+        Text(
+          l.practiceRecallNoHint,
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 14, color: c.mutedForeground),
+        ),
+        const SizedBox(height: 14),
+      ],
+      TargetText(
+        comparison: comparison,
+        size: practiceWordSize(word.input),
+        concealed: !state.session.revealed,
+      ),
+      const SizedBox(height: 14),
+      TypleButton(
+        key: const Key('recall-reveal'),
+        variant: TypleButtonVariant.outline,
+        size: TypleButtonSize.sm,
+        onPressed: state.session.revealed ? null : onReveal,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.visibility_outlined, size: 14),
+            const SizedBox(width: 6),
+            Text(l.practiceRecallReveal),
+          ],
+        ),
+      ),
+    ];
+  }
+
+  Widget _simpleKeys(
+    BuildContext context,
+    AppLocalizations l,
+    TypleColors c,
+    List<({String character, String key})> keys,
+  ) {
+    if (keys.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final muted = TextStyle(fontSize: 12, color: c.mutedForeground);
+    return Padding(
+      key: const Key('simple-keys'),
+      padding: const EdgeInsets.only(top: 10),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 560),
+        child: Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          runSpacing: 6,
+          children: [
+            Text(l.practiceWordSimpleKeys, style: muted),
+            for (final k in keys)
+              Semantics(
+                label: '${k.character}, ${k.key}',
+                excludeSemantics: true,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      k.character,
+                      style: TextStyle(fontSize: 14, color: c.foreground),
+                    ),
+                    const SizedBox(width: 4),
+                    Icon(
+                      Icons.arrow_forward,
+                      size: 10,
+                      color: c.mutedForeground,
+                    ),
+                    const SizedBox(width: 4),
+                    KeyCap(k.key),
+                  ],
+                ),
+              ),
+            Semantics(
+              button: true,
+              link: true,
+              excludeSemantics: true,
+              label: l.practiceWordSimpleKeysAll,
+              onTap: () => context.go('/input'),
+              child: GestureDetector(
+                key: const Key('simple-keys-all'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () => context.go('/input'),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minWidth: 44,
+                    minHeight: 44,
+                  ),
+                  child: Center(
+                    widthFactor: 1,
+                    child: Text(
+                      l.practiceWordSimpleKeysAll,
+                      style: muted.copyWith(
+                        decoration: TextDecoration.underline,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _feedback(AppLocalizations l, TypleColors c, InputComparison cmp) {
-    final session = state.session;
-    final errorIndex =
-        cmp.errorIndex ?? (session.missed ? session.input.runes.length : null);
+    final errorIndex = cmp.errorIndex;
     final style = TextStyle(fontSize: 12, color: c.mutedForeground);
     final Widget child;
     if (errorIndex != null) {
@@ -231,14 +391,6 @@ class TypingPractice extends StatelessWidget {
         spacing: 16,
         runSpacing: 6,
         children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Kbd('Backspace'),
-              const SizedBox(width: 6),
-              Text(l.practiceFeedbackBackspace, style: style),
-            ],
-          ),
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [

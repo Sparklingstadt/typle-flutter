@@ -11,6 +11,7 @@ import '../design/widgets/typle_button.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/error_text.g.dart';
 import '../practice/practice_controller.dart';
+import '../settings/interests_page.dart';
 import '../state/providers.dart';
 import 'widgets/key_toggle.dart';
 import 'widgets/step_dots.dart';
@@ -42,6 +43,9 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
   /// チェックを付けたときのパック。関心から戻ってきたとき、残るパックのチェックを保つ。
   List<String> _checkedFor = [];
   var _saving = false;
+
+  /// 「あとで」で閉じた印を保存しているあいだ。重ねて保存しない。
+  var _leaving = false;
   String? _error;
 
   /// 足したパック（最後のステップ用）。
@@ -71,12 +75,35 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
   // MARK: Actions
 
   Future<void> _later() async {
-    if (_saving) {
+    if (_saving || _leaving) {
       return;
     }
-    await ref.read(settingsProvider.notifier).dismissWelcome();
+    final l = AppLocalizations.of(context);
+    setState(() {
+      _leaving = true;
+      _error = null;
+    });
+    try {
+      await ref.read(settingsProvider.notifier).dismissWelcome();
+    } on TypleError catch (e) {
+      _fail(errorText(l, e));
+      return;
+    } catch (_) {
+      // 閉じた印を残せなければ、ホームへ移ってもツアーに戻されるので、ここで失敗を出す。
+      _fail(l.errorsLocalWriteFailed);
+      return;
+    }
     if (mounted) {
       context.go('/home');
+    }
+  }
+
+  void _fail(String text) {
+    if (mounted) {
+      setState(() {
+        _leaving = false;
+        _error = text;
+      });
     }
   }
 
@@ -114,7 +141,12 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
     try {
       await ref
           .read(workspaceProvider.notifier)
-          .addOfficialPacks(choices, replacing: _replacing ?? false);
+          .addOfficialPacks(
+            choices,
+            replacing: _replacing ?? false,
+            // 初めてのツアーは選んだ関心も保存する（Web 版・Swift と同じ）。
+            interests: _replacing == true ? _chosen : null,
+          );
       await ref.read(settingsProvider.notifier).dismissWelcome();
       if (!mounted) {
         return;
@@ -143,8 +175,9 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
     if (id == null) {
       return null;
     }
+    // フォローしたパックのリストの id は `<pack id>:<official list id>`。公式リストへの印（origin）で探す。
     final lists = ref.read(workspaceProvider).value?.lists ?? const [];
-    return lists.where((l) => l.id == id).firstOrNull;
+    return lists.where((l) => l.origin?.listId == id).lastOrNull;
   }
 
   void _primary() {
@@ -159,6 +192,34 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
   }
 
   // MARK: Keys
+
+  /// 1〜9 のキー（上の段とテンキー）と、その数。
+  static final _digits = <LogicalKeyboardKey, int>{
+    for (final (i, key) in const [
+      LogicalKeyboardKey.digit1,
+      LogicalKeyboardKey.digit2,
+      LogicalKeyboardKey.digit3,
+      LogicalKeyboardKey.digit4,
+      LogicalKeyboardKey.digit5,
+      LogicalKeyboardKey.digit6,
+      LogicalKeyboardKey.digit7,
+      LogicalKeyboardKey.digit8,
+      LogicalKeyboardKey.digit9,
+    ].indexed)
+      key: i + 1,
+    for (final (i, key) in const [
+      LogicalKeyboardKey.numpad1,
+      LogicalKeyboardKey.numpad2,
+      LogicalKeyboardKey.numpad3,
+      LogicalKeyboardKey.numpad4,
+      LogicalKeyboardKey.numpad5,
+      LogicalKeyboardKey.numpad6,
+      LogicalKeyboardKey.numpad7,
+      LogicalKeyboardKey.numpad8,
+      LogicalKeyboardKey.numpad9,
+    ].indexed)
+      key: i + 1,
+  };
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent) {
@@ -194,12 +255,10 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
         _goTo(_Step.interests);
         return KeyEventResult.handled;
       }
-      final digit = int.tryParse(event.character ?? '');
+      // 文字（日本語入力では全角になる）でなくキーで読む。テンキーも同じ。
+      final digit = _digits[key];
       final entries = _entries;
-      if (digit != null &&
-          digit >= 1 &&
-          digit <= 9 &&
-          digit <= entries.length) {
+      if (digit != null && digit <= entries.length) {
         _toggle(entries[digit - 1].catalogId);
         return KeyEventResult.handled;
       }
@@ -298,7 +357,7 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
               key: const Key('welcome-later'),
               variant: TypleButtonVariant.ghost,
               size: TypleButtonSize.sm,
-              onPressed: _saving ? null : _later,
+              onPressed: _saving || _leaving ? null : _later,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -334,7 +393,7 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
           Semantics(
             header: true,
             child: Text(
-              _parentName(l, option.id),
+              interestParentName(l, option.id),
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
@@ -347,7 +406,7 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (final child in option.children) _interestToggle(l, child),
+              for (final child in option.children) _interestToggle(l, child.id),
             ],
           ),
         ],
@@ -363,7 +422,7 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
   }
 
   Widget _interestToggle(AppLocalizations l, String child) {
-    final name = _interestName(l, child);
+    final name = interestName(l, child);
     final native = nativeLanguageNames[child];
     return KeyToggle(
       key: Key('interest-$child'),
@@ -385,39 +444,6 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
       const ExcludeSemantics(child: Text('↵')),
     ],
   );
-
-  String _parentName(AppLocalizations l, String id) => switch (id) {
-    'language' => l.interestsParentLanguage,
-    'programming' => l.interestsParentProgramming,
-    _ => id,
-  };
-
-  String _interestName(AppLocalizations l, String id) =>
-      switch (id.split('/').last) {
-        'zh' => l.interestsNameZh,
-        'ru' => l.interestsNameRu,
-        'ko' => l.interestsNameKo,
-        'en' => l.interestsNameEn,
-        'es' => l.interestsNameEs,
-        'fr' => l.interestsNameFr,
-        'de' => l.interestsNameDe,
-        'cs' => l.interestsNameCs,
-        'ja' => l.interestsNameJa,
-        'go' => l.interestsNameGo,
-        'kotlin' => l.interestsNameKotlin,
-        'java' => l.interestsNameJava,
-        'typescript' => l.interestsNameTypescript,
-        'php' => l.interestsNamePhp,
-        'ruby' => l.interestsNameRuby,
-        'sql' => l.interestsNameSql,
-        'linux' => l.interestsNameLinux,
-        'vim' => l.interestsNameVim,
-        'test' => l.interestsNameTest,
-        'node' => l.interestsNameNode,
-        'shell' => l.interestsNameShell,
-        'cloud' => l.interestsNameCloud,
-        _ => id,
-      };
 
   // MARK: Step 2
 

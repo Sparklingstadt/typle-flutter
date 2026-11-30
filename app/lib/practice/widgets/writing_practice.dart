@@ -356,6 +356,19 @@ class _WritingPracticeState extends ConsumerState<WritingPractice> {
     if (!mounted) {
       return;
     }
+    if (error == null) {
+      // 入ったと確かめ直し終えるまで「ダウンロード中」のままにする。先に外すと、古い「入っていない」で
+      // 案内とボタンが一瞬出る。
+      ref.invalidate(writingModelProvider(language));
+      try {
+        await ref.read(writingModelProvider(language).future);
+      } on Object {
+        // 確かめられなければ、欄の側が案内に戻す。
+      }
+      if (!mounted) {
+        return;
+      }
+    }
     final current = _language == language;
     final wasUnavailable = current && _unavailable(language);
     setState(() {
@@ -366,9 +379,6 @@ class _WritingPracticeState extends ConsumerState<WritingPractice> {
         _failures[language] = error;
       }
     });
-    if (error == null) {
-      ref.invalidate(writingModelProvider(language));
-    }
     if (!current) {
       return;
     }

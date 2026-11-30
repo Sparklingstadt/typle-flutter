@@ -36,14 +36,20 @@ iPad 版の README の「見た目と操作」「保存先」「はじめに」�
 
 | 画面 | 内容 |
 |---|---|
-| はじめに | 初回のツアー（関心 → パック → 練習を始める）。「あとで」で入門パック3つ |
-| ホーム | 今週のまとめ、次に練習するリスト、リスト別の推移のグラフ。記録がないうちは「はじめての方へ」と見本のダッシュボード |
-| 練習 | リストの切り替え、端末の選択、ライブ指標、やり直し、表示と入力の色分け、次の単語・すべての単語、結果とベストとの比較、ベスト5件、タイピング／Handwriting の切り替え |
-| 単語リスト | 検索・並び替え、作成・編集（追加・削除・並べ替え、手書きの印と言語）、CSV・TSV の取り込み、CSV の書き出し、複製、削除 |
+| はじめに | 初回のツアー（関心 → 入門の公式パックをフォロー → 練習を始める）。見出しは打ち出す。「あとで」で入門の公式パック 3 つをフォローした状態 |
+| ホーム | 今週のまとめ、次に練習するリスト、苦手な単語、リスト別の推移のグラフ。記録がないうちは「はじめての方へ」と見本のダッシュボード |
+| 練習 | リストの切り替え（パックとレベル）、端末の選択、ライブ指標、やり直し、思い出して打つ、表示と入力の色分け、次の単語・すべての単語、結果とベストとの比較、間違えた単語と復習、ベスト5件、タイピング／Handwriting の切り替え |
+| 単語パック（`/edit`） | パックの検索・カテゴリとタグの絞り込み・並び替え、パックを開いて中のリスト。自作のパックの作成・編集・複製・書き出し・削除、フォロー中のパックの複製・書き出し・フォロー解除、パックファイルの取り込み、リストの練習・編集・CSV の書き出し・複製・削除 |
+| 公式パック（`/packs/catalog`） | 関心に合うパックを先に、フォロー・開く・フォロー解除 |
+| パックの作成・編集（`/packs/create`・`/packs/edit/<id>`） | 名前・説明・カテゴリ・タグ、入れるリストと順 |
+| リストの作成・編集（`/create?pack=<id>`・`/edit/list/<id>`） | 入れるパック、名前、レベル、手書きの印と言語、単語（追加・削除・並べ替え）、CSV・TSV の取り込み |
+| 単語一覧（`/words`） | パックとレベルで選んだリストの単語の表、練習・編集へ |
 | 練習記録 | 日ごとの一覧、リストと端末で絞り込み、削除 |
 | ベスト記録 | リストごとの順位（正確率順・速さ順）、直近5回の平均。通常・思い出す・Handwriting で分ける |
+| 一般 | 表示言語、外観 |
+| 入力 | 特殊文字の簡易入力、大文字・小文字の区別、簡易入力とローマ字の対応表 |
+| 関心（`/interests`） | 関心と子を選ぶ、合う公式パックのフォローとフォロー解除 |
 | 端末 | 選択と使用回数、追加・変更・削除 |
-| 一般 | 表示言語、関心から公式パックを追加、ローマ字の対応表 |
 
 ガイド・Typleについては Swift 版と同じく Web 版を開く（`url_launcher`）。
 
@@ -138,8 +144,12 @@ typle-flutter/
 
 - アプリの Application Support（`path_provider` の `getApplicationSupportDirectory`）の `workspace.json`。形は Web 版のブラウザー保存・Swift 版と同じ。
 - 読めないファイルは上書きせずエラーを出す。保存できるのは 1 MiB まで。書き込みは一時ファイルに書いてから置き換える。
-- 一度も保存していない端末では入門の公式パック3つを出し、最初の保存でそれを自分のリストとして保存する（Swift 版と同じ）。
-- Swift 版で UserDefaults に置いているもの（`typle-r:welcome-dismissed`・`writingMode`・`writingMethod`・表示言語）は `shared_preferences` に同じキーで置く。
+- 一度も保存していない端末では、入門の公式パック3つを**フォローした状態**を出し、最初の保存がそれを残す（`startingLibrary`。Swift 版と同じ）。フォロー中のパックのリストは、単語を保存せず `words: []` で保存する（単語は公式パックの最新を毎回読む）。`packs` のない旧ファイルは `migrateLists` で、パックを持つ形に移す。
+- `workspace.json` は v0.68 の形：`lists`・`packs`（公式パックのフォローと自分のパック）・`interests`（選んだ関心）。記録は間違えた単語（`missed`）を、リストは苦手な単語の復習の結果（`weakReview`）を持つ。知らないキーは、パックだけ保存で消さない（リストは Swift の `WordList` と同じく落とす）。
+- Swift 版で UserDefaults に置いているもの（`typle-r:welcome-dismissed`・`writingMode`・`writingMethod`・表示言語）は `shared_preferences` に同じキーで置く。v0.68 で次を足した（Web 版・Swift 版と同じ名前）。
+  - `typle-r:simple-special-input`：bool、既定 false（特殊文字の簡易入力）
+  - `typle-r:ignore-case`：bool、既定 false（大文字・小文字を区別しない）
+  - `typle-r:practice-mode`：`"recall"`（思い出して打つ）。オフのときはキーを消す。
 
 ## 練習欄（いちばんの難所）
 
@@ -237,6 +247,60 @@ iPad Pro 13-inch (M5) シミュレーター（iOS 27.2）と Pixel 8 エミュ�
 | OS の手書き入力（iPad はスクリブル） | OK | OK |
 | 一時停止 | OK | OK |
 
+### 計画6の確かめ（入力の設定・思い出して打つ・復習・苦手な単語）
+
+自動で確かめたもの（2026-11-30、Flutter 3.47.9）：
+
+- `cd packages/typle_core && dart test`：296 件通過（4 件はスキップ）。
+- `cd app && flutter test`：433 件すべて通過。
+- `flutter analyze`（ルート）：問題なし。
+- `dart format --output=none --set-exit-if-changed packages/typle_core app/lib app/test app/integration_test`：変更なし。
+- `cd app && flutter build apk --debug`：成功。
+- `cd app && flutter build ios --simulator --no-codesign`：成功。
+- 結合テスト `integration_test/welcome_tour_test.dart`（2 件）：iPad Pro 13-inch (M5) シミュレーターと Android エミュレーター（API 37）で、1 台ずつ通った。
+- 後回しにしたテストを足した。足したテストは、振る舞いを外すと落ちることを確かめた（入力の設定のスイッチの読み上げ・「すべての対応表」の読み上げと 44pt・ラテン文字の対応表・キリル文字・かなでは簡易入力を出さない・Backspace の案内がない（ja・en）・間違えた単語の表の狭い幅・復習は自己ベストにしない・リストの切り替えとほかの画面からの依頼で復習が終わる・Handwriting の苦手な単語の復習は `weakReview` を残さない・保存のあいだにやり直したら結果を出さない）。
+
+実機・シミュレーターでの目での確かめ：
+
+| 確かめること | iPad | Android |
+|---|---|---|
+| 入力の設定（簡易入力・大文字小文字）が練習中の次の 1 キーから効く | OK | OK |
+| 簡易入力の対応表と「すべての対応表」のリンク | OK | OK |
+| 思い出して打つ（隠れた文字・答えを見る・ベストが別） | OK | OK |
+| 間違えた単語の表と「間違えた n 語だけ練習する」 | OK | OK |
+| ホームの苦手な単語と「苦手な単語だけ練習」 | OK | OK |
+| 375 pt 幅（スマホ）での結果の表とホームの苦手な単語 | OK | OK |
+
+### 計画7の確かめ（単語パック・公式パック・関心・単語一覧・スケルトン）
+
+自動で確かめたもの（2026-11-30、Flutter 3.47.9）：
+
+- `cd packages/typle_core && dart test`：299 件通過（4 件はスキップ）。
+- `cd app && flutter test`：673 件すべて通過。
+- `flutter analyze`（ルート）：問題なし。
+- `dart format --output=none --set-exit-if-changed packages/typle_core app/lib app/test app/integration_test`：変更なし。
+- `cd app && flutter build apk --debug`：成功。
+- `cd app && flutter build ios --simulator --no-codesign`：成功。
+- 結合テスト `integration_test/welcome_tour_test.dart`（2 件）：iPad Pro 13-inch (M5) シミュレーターと Android エミュレーター（API 37）で、1 台ずつ通った。ツアーの流れ（関心 → この1つから始めよう → 追加する → 練習を始める → ローマ字で打つ、と「あとで」）は Swift 版の今の `WelcomeTourTests` と同じで、直す所はなかった。
+- 計画5・6と計画7の各タスクから回した指摘を片付けた。直したものには、直しを外すと落ちるテストを足した（作成の保存中にサイドバーで破棄しても Swift と同じくパックができて知らせる・TypleError でない保存の失敗で止まらない・削除の確かめの中の CSV の失敗・英語の 375 幅のリストの行と手書きの言語の行・編集中に消されたリスト・キーボード中のシートの下の余白・読み上げのダブルタップ（思い出して打つ・やり直す・リストを選ぶ・苦手な単語・フォロー・並び順）・設定の保存の失敗・`select`/`restart` が方法を変えない・ツアーの打つ見本の 120ms・トーストの位置・孤立サロゲートの書き出し）。一覧は `.superpowers/sdd/2026-11-30-flutter-7-packs-ui-v068/task-7-report.md`。
+
+実機・シミュレーターでの目での確かめ：
+
+| 確かめること | iPad | Android |
+|---|---|---|
+| サイドバー（単語パック・単語一覧・パックを作成・関心）と枝の強調 | OK | OK |
+| 読み込み中の骨組みと、保存のトースト・行の緑の強調 | OK | OK |
+| 単語パックの検索・絞り込み・並び替えと、パック・リストのメニュー | OK | OK |
+| パックの作成・編集・複製・削除、フォロー中のパックの複製とフォロー解除 | OK | OK |
+| パックファイルの書き出し（共有シート）と取り込み（1 MiB の断り・理由の表示） | OK | OK |
+| リストの編集（パック・レベル・手書きの印）と `/create?pack=` | OK | OK |
+| 公式パックのフォロー・フォロー解除と、関心に合う節 | OK | OK |
+| 関心の画面（親と子の選び・まとめてフォロー・解除の確かめ） | OK | OK |
+| 単語一覧（広い幅の左の欄・狭い幅の下のシートとキーボード） | OK | OK |
+| 練習のリスト選び（パックとレベル） | OK | OK |
+| 375 pt 幅（スマホ）での単語パック・公式パック・関心・単語一覧（日本語・英語） | OK | OK |
+| 読み上げ（VoiceOver・TalkBack）のダブルタップで、ボタンとメニューが動く | 未確認 | 未確認 |
+
 ## Handwriting
 
 - **画面に書く**：`Listener` と `CustomPaint` で、指・ペンの線を時刻つきの点として集める。手を止めて 0.8 秒たったら黙って読み取り、合えば次の単語へ（Swift 版と同じ）。読み取りは ML Kit の Digital Ink Recognition、照合は typle_core の `writing.dart`。
@@ -281,6 +345,33 @@ OS で分ける処理は `app/lib/platform/` にまとめ、画面からは同�
 5. **ホームのダッシュボード・ツアー・CSV**。
 6. **Handwriting**（ML Kit、モデルのダウンロード）。
 7. 結合テストと CI。
+
+## typle-ipad v0.68.0 への追いかけ（2026-11-30）
+
+1〜7 が終わったので、「合わせる版」を typle-r v2.71.1・typle-ipad v0.68.0 に進める。これは本人が決めた（「全部やって」）。何が変わったかは `docs/superpowers/notes/2026-11-30-catch-up-v0.68.md`（棚卸し）にある。v0.68.0 で入ったものは次のとおり。
+
+- 入力判定の書き換え：間違ったキーは入らない。特殊文字の簡易入力と、大文字・小文字の無視が入った。
+- 入力の設定画面
+- 思い出して打つ
+- 間違えた単語の記録と復習
+- 苦手な単語
+- パックの保存モデル（Library）と公式パックのフォロー
+- パックの編集とパックファイル
+- 単語パック・公式パック・関心・単語一覧の画面
+- 読み込み中のスケルトン
+
+計画3・4で後回しにした軽微な指摘（`docs/superpowers/notes/2026-11-30-deferred-minors.md`）も、同じ流れで片付ける。
+
+決めたこと：
+
+| 項目 | 決定 | 誰が決めたか |
+|---|---|---|
+| 合わせる版 | typle-r v2.71.1・typle-ipad v0.68.0 | 本人 |
+| 計画の分け方 | 計画5：typle_core の規則と保存の形<br>計画6：文言・設定・練習・ホームと、後回しの片付け<br>計画7：単語パック・公式パック・関心・単語一覧の画面とスケルトン | 私の判断：規則を先に固め、画面は2回に分けて、途中でも動くものを残す |
+| 保存の形 | workspace.json を v0.68.0 の形（`packs`・`interests`、記録の `missed`、リストの `weakReview`、フォロー中のリストは `words: []`）にする。`packs` のない旧ファイルは `migrateLists` で移す | 私の判断：Web 版・Swift 版と同じ形を保つ（「保存」の節の方針） |
+| 保存のキー | `typle-r:simple-special-input`・`typle-r:ignore-case`・`typle-r:practice-mode`（`"recall"`）を `shared_preferences` に足す。キー名は Web 版・Swift 版と同じ | 私の判断 |
+| 手本 | 規則は Swift の TypleCore（`TypingRulesTests`・`WeakWordsTests`・`WorkspaceMigrationTests`・`FollowedPackTests`・`PackEditingTests`・`PackFileTests`・`WordPackTests`・`WelcomeTests`）を Dart のテストに写して合わせる。fixture は typle-r の `tests/fixtures/{records,packs,follow,pack-file}` と `default-interests.json`、typle-ipad の `migration/before-packs.json` を写す | 私の判断：これまでと同じ確かめ方 |
+| 対象外 | Mac のメニュー・`Mac.strings`・スクリーンショット用の起動引数（Flutter は iOS・Android だけ）。アカウント由来のエラー文 | 私の判断 |
 
 ## 範囲外
 

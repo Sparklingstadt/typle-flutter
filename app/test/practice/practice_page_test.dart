@@ -7,7 +7,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:typle/app/default_device_name.dart';
 import 'package:typle/app/router.dart';
 import 'package:typle/app/typle_app.dart';
+import 'package:typle/design/typle_colors.dart';
 import 'package:typle/practice/practice_controller.dart';
+import 'package:typle/practice/widgets/target_text.dart';
 import 'package:typle/practice/widgets/live_stats.dart';
 import 'package:typle/state/providers.dart';
 import 'package:typle/storage/memory_workspace_repository.dart';
@@ -30,19 +32,19 @@ Future<void> pumpPractice(
   double height = 900,
   List<WordList>? lists,
   String location = '/practice',
+  String language = 'ja',
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = Size(width, height);
   addTearDown(tester.view.reset);
-  SharedPreferences.setMockInitialValues({'typle-r:language': 'ja'});
+  SharedPreferences.setMockInitialValues({'typle-r:language': language});
   final store = SettingsStore(await SharedPreferences.getInstance());
   container = ProviderContainer(
     overrides: [
       workspaceRepositoryProvider.overrideWithValue(
         MemoryWorkspaceRepository(
-          document: WorkspaceDocument(
-            lists:
-                lists ??
+          document: WorkspaceDocument.fromLists(
+            lists ??
                 [
                   list('a', ['one', 'two', 'six']),
                   list('b', ['x', 'y']),
@@ -253,7 +255,7 @@ void main() {
   testWidgets('一覧の「練習する」でも、練習中なら確認が出て、続けるなら練習は残る', (tester) async {
     await pumpPractice(tester, width: 1400);
     await typeWord(tester, 'one');
-    router.go('/lists');
+    router.go('/edit?list=b');
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('practice-b')));
     await tester.pumpAndSettle();
@@ -267,7 +269,7 @@ void main() {
     expect(s.listId, 'a');
     expect(s.session.index, 1);
 
-    router.go('/lists');
+    router.go('/edit?list=b');
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('practice-b')));
     await tester.pumpAndSettle();
@@ -280,7 +282,7 @@ void main() {
   });
 
   testWidgets('練習の画面がまだ作られていないうちの依頼も、あとで開いたときに処理される', (tester) async {
-    await pumpPractice(tester, width: 1400, location: '/lists');
+    await pumpPractice(tester, width: 1400, location: '/edit');
     expect(find.byKey(const Key('page-practice')), findsNothing);
     container.read(practiceRequestProvider.notifier).request('b');
     router.go('/practice');
@@ -293,7 +295,7 @@ void main() {
   testWidgets('一覧から同じリストの「練習する」は、確認なしで最初からやり直す', (tester) async {
     await pumpPractice(tester, width: 1400);
     await typeWord(tester, 'one');
-    router.go('/lists');
+    router.go('/edit?list=a');
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('practice-a')));
     await tester.pumpAndSettle();
@@ -379,6 +381,163 @@ void main() {
     await pumpPractice(tester, width: 1400, lists: const []);
     expect(find.byKey(const Key('page-practice')), findsOneWidget);
     expect(find.byKey(const Key('empty-create')), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('間違えると次の文字に赤い印が付き、正しく打つと消える', (tester) async {
+    await pumpPractice(tester, width: 1400);
+    Color? underline(String ch) {
+      final box = tester.widget<DecoratedBox>(
+        find
+            .ancestor(
+              of: find.descendant(
+                of: find.byType(TargetText),
+                matching: find.text(ch),
+              ),
+              matching: find.byType(DecoratedBox),
+            )
+            .first,
+      );
+      final decoration = box.decoration as BoxDecoration;
+      return (decoration.border as Border?)?.bottom.color;
+    }
+
+    final c = TypleColors.of(tester.element(find.byType(TargetText)));
+    await typeWord(tester, 'o');
+    expect(underline('n'), c.foreground);
+    await tester.enterText(find.byType(TextField), 'ox');
+    await tester.pump();
+    expect(container.read(practiceProvider).session.missed, isTrue);
+    expect(underline('n'), c.destructive);
+    expect(find.textContaining('2文字目が違います。正しい文字を入力してください。'), findsOneWidget);
+    await typeWord(tester, 'n');
+    expect(container.read(practiceProvider).session.missed, isFalse);
+    expect(find.textContaining('文字目が違います'), findsNothing);
+    await unmount(tester);
+  });
+
+  testWidgets('Backspace の案内は出さない', (tester) async {
+    await pumpPractice(tester, width: 1400);
+    expect(find.text('Backspace'), findsNothing);
+    expect(find.text('1文字戻る'), findsNothing);
+    expect(find.text('Esc'), findsWidgets);
+    await unmount(tester);
+  });
+
+  testWidgets('簡易入力がオンなら、é を含む単語の下に é → e が出てリンクで /input に移る', (tester) async {
+    await pumpPractice(
+      tester,
+      width: 1400,
+      lists: [
+        list('a', ['café']),
+      ],
+    );
+    expect(find.byKey(const Key('simple-keys')), findsNothing);
+    await container.read(settingsProvider.notifier).setSimpleSpecialInput(true);
+    await tester.pump();
+    expect(find.byKey(const Key('simple-keys')), findsOneWidget);
+    expect(find.text('簡易入力'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('simple-keys')),
+        matching: find.text('e'),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const Key('simple-keys-all')));
+    await tester.pumpAndSettle();
+    expect(router.state.uri.path, '/input');
+    await unmount(tester);
+  });
+
+  testWidgets('簡易入力がオンでも、思い出して打つのときは出ない', (tester) async {
+    await pumpPractice(
+      tester,
+      width: 1400,
+      lists: [
+        list('a', ['café']),
+      ],
+    );
+    await container.read(settingsProvider.notifier).setSimpleSpecialInput(true);
+    await tester.pump();
+    expect(find.byKey(const Key('simple-keys')), findsOneWidget);
+    // 出すかどうかはその回のモードで決まる。思い出して打つのボタンで、その回から隠れる。
+    await tester.tap(find.byKey(const Key('toggle-recall')));
+    await tester.pump();
+    expect(container.read(practiceProvider).mode, PracticeMode.recall);
+    expect(find.byKey(const Key('simple-keys')), findsNothing);
+    await tester.tap(find.byKey(const Key('toggle-recall')));
+    await tester.pump();
+    expect(container.read(practiceProvider).mode, PracticeMode.normal);
+    expect(find.byKey(const Key('simple-keys')), findsOneWidget);
+    await unmount(tester);
+  });
+  testWidgets('簡易入力：キリル文字の単語は ш → sh を出し、かなの単語では何も出ない', (tester) async {
+    await pumpPractice(
+      tester,
+      width: 1400,
+      lists: [
+        list('a', ['шар']),
+        list('b', ['かな']),
+      ],
+    );
+    await container.read(settingsProvider.notifier).setSimpleSpecialInput(true);
+    await tester.pump();
+    expect(find.byKey(const Key('simple-keys')), findsOneWidget);
+    final handle = tester.ensureSemantics();
+    expect(find.bySemanticsLabel('ш, sh'), findsOneWidget);
+    handle.dispose();
+    await tester.tap(find.byKey(const ValueKey('aside-b')));
+    await tester.pumpAndSettle();
+    expect(container.read(practiceProvider).listId, 'b');
+    expect(find.byKey(const Key('simple-keys')), findsNothing);
+    await unmount(tester);
+  });
+
+  testWidgets('英語表示でも Backspace の案内は出ず、簡易入力の文言は英語', (tester) async {
+    await pumpPractice(
+      tester,
+      width: 1400,
+      language: 'en',
+      lists: [
+        list('a', ['café']),
+      ],
+    );
+    expect(find.text('Backspace'), findsNothing);
+    expect(find.text('Delete one character'), findsNothing);
+    expect(find.text('Esc'), findsWidgets);
+    await container.read(settingsProvider.notifier).setSimpleSpecialInput(true);
+    await tester.pump();
+    expect(find.text('Simple input'), findsOneWidget);
+    expect(find.text('Full table'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('「すべての対応表」は、押せるリンクとして読み上げられ、44pt の押す範囲がある', (tester) async {
+    await pumpPractice(
+      tester,
+      width: 1400,
+      lists: [
+        list('a', ['café']),
+      ],
+    );
+    await container.read(settingsProvider.notifier).setSimpleSpecialInput(true);
+    await tester.pump();
+    final handle = tester.ensureSemantics();
+    final link = find.byKey(const Key('simple-keys-all'));
+    expect(
+      tester.getSemantics(link),
+      isSemantics(
+        label: 'すべての対応表',
+        isButton: true,
+        isLink: true,
+        hasTapAction: true,
+      ),
+    );
+    final size = tester.getSize(link);
+    expect(size.width, greaterThanOrEqualTo(44));
+    expect(size.height, greaterThanOrEqualTo(44));
+    handle.dispose();
     await unmount(tester);
   });
 }

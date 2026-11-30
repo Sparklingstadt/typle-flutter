@@ -9,36 +9,12 @@ String errorText(AppLocalizations l, TypleError error) {
   switch (error.key) {
     case 'workspaceRequestFailed':
       return l.errorsWorkspaceRequestFailed;
-    case 'invalidServerData':
-      return l.errorsInvalidServerData;
-    case 'loginRequired':
-      return l.errorsLoginRequired;
-    case 'databaseUnavailable':
-      return l.errorsDatabaseUnavailable;
-    case 'forbiddenRequest':
-      return l.errorsForbiddenRequest;
-    case 'emptyRequest':
-      return l.errorsEmptyRequest;
-    case 'workspaceTooLarge':
-      return l.errorsWorkspaceTooLarge;
-    case 'loginAccountChanged':
-      return l.errorsLoginAccountChanged;
     case 'invalidWorkspace':
       return l.errorsInvalidWorkspace;
-    case 'conflict':
-      return l.errorsConflict;
-    case 'workspaceSaveFailed':
-      return l.errorsWorkspaceSaveFailed;
-    case 'guestReadFailed':
-      return l.errorsGuestReadFailed;
     case 'guestQuotaExceeded':
       return l.errorsGuestQuotaExceeded;
-    case 'guestWriteFailed':
-      return l.errorsGuestWriteFailed;
     case 'loadFailed':
       return l.errorsLoadFailed;
-    case 'saveFailed':
-      return l.errorsSaveFailed;
     case 'listNameRequired':
       return l.errorsListNameRequired;
     case 'listNameDuplicate':
@@ -55,6 +31,24 @@ String errorText(AppLocalizations l, TypleError error) {
       return l.errorsListDeleted;
     case 'packFollowed':
       return l.errorsPackFollowed;
+    case 'followLimit':
+      return l.errorsFollowLimit(error.values['max'] ?? '');
+    case 'packNameRequired':
+      return l.errorsPackNameRequired;
+    case 'packNameDuplicate':
+      return l.errorsPackNameDuplicate;
+    case 'packListsRequired':
+      return l.errorsPackListsRequired;
+    case 'packDeleted':
+      return l.errorsPackDeleted;
+    case 'levelsConflict':
+      return l.errorsLevelsConflict;
+    case 'tooManyLevels':
+      return l.errorsTooManyLevels;
+    case 'packFileUnreadable':
+      return l.errorsPackFileUnreadable;
+    case 'invalidPackFile':
+      return l.errorsInvalidPackFile;
     case 'listLimit':
       return l.errorsListLimit(error.values['max'] ?? '');
     case 'importFileType':
@@ -105,6 +99,8 @@ String errorText(AppLocalizations l, TypleError error) {
       return l.errorsLocalWriteFailed;
     case 'writingModelUnavailable':
       return l.errorsWritingModelUnavailable;
+    case 'saveFailed':
+      return l.errorsSaveFailed;
     default:
       return error.key;
   }

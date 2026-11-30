@@ -19,6 +19,7 @@ import 'widgets/practice_result.dart';
 import 'widgets/typing_practice.dart';
 import 'widgets/upcoming_words.dart';
 import 'widgets/writing_practice.dart';
+import '../state/save_setting.dart';
 
 /// 練習の画面：練習のカードと、その横（狭いときは下）にリストとベスト記録。
 class PracticePage extends ConsumerStatefulWidget {
@@ -65,9 +66,9 @@ class _PracticePageState extends ConsumerState<PracticePage> {
       if (!mounted) {
         return;
       }
-      final id = ref.read(practiceRequestProvider);
-      if (id != null) {
-        _handleRequest(id);
+      final ask = ref.read(practiceRequestProvider);
+      if (ask != null) {
+        _handleRequest(ask);
       }
       // 前に選んだ方法で、今のリストを始める。
       _syncMode();
@@ -114,9 +115,12 @@ class _PracticePageState extends ConsumerState<PracticePage> {
 
   bool get _writing => ref.read(settingsProvider).writing;
 
-  /// リストを練習するモード：印があって Handwriting を選んでいれば writing。
-  PracticeMode _modeFor(WordList? list, {bool? writing}) =>
-      practiceMode(list, writing: writing ?? _writing);
+  bool get _recall => ref.read(settingsProvider).recall;
+
+  /// リストを練習するモード：印があって Handwriting を選んでいれば writing、そうでなければ選んだとおり
+  /// recall か normal（Swift 版の `WritingChoice.mode(for:)`）。
+  PracticeMode _modeFor(WordList? list) =>
+      choiceMode(list, writing: _writing, recall: _recall);
 
   /// リストを選んで、そのリストのモードと言語で始める。
   void _select(String? id) {
@@ -127,12 +131,23 @@ class _PracticePageState extends ConsumerState<PracticePage> {
   }
 
   /// 同じリストで、今のモードで最初から。前の回のあいだに付け外した印は、次の回から効く。
-  void _restartRun({bool? writing}) {
+  void _restartRun() {
     final list = _current(_lists);
     ref
         .read(practiceProvider.notifier)
-        .restart(
-          mode: _modeFor(list, writing: writing),
+        .restart(mode: _modeFor(list), language: list?.writing?.language);
+  }
+
+  /// 終えたばかりの回で間違えた語だけを、同じやり方（打つ・思い出して打つ・書く）でもう一度。記録しない
+  /// （Swift 版の `reviewMissed`）。
+  void _reviewMissed(List<Word> words) {
+    final list = _current(_lists);
+    ref
+        .read(practiceProvider.notifier)
+        .startReview(
+          ReviewKind.missed,
+          words,
+          mode: _modeFor(list),
           language: list?.writing?.language,
         );
   }
@@ -191,10 +206,11 @@ class _PracticePageState extends ConsumerState<PracticePage> {
     final confirmed = await confirmDestructive(
       context,
       title: l.practiceSwitchTitle,
+      // 復習のあいだは、その回の語数（Swift 版の `model.list(in:)`）。
       message: l.practiceModeSwitchDescription(
         current.name,
         state.session.index,
-        current.words.length,
+        state.practised(current).words.length,
       ),
       confirmLabel: l.practiceModeSwitchConfirm,
       cancelLabel: l.practiceSwitchContinue,
@@ -213,8 +229,22 @@ class _PracticePageState extends ConsumerState<PracticePage> {
     if (writing == _writing || !await _confirmModeSwitch() || !mounted) {
       return;
     }
-    _restartRun(writing: writing);
-    await ref.read(settingsProvider.notifier).setWriting(writing);
+    // 選びを保存してから始め直す（Swift 版の `choose(writing:)` と同じ順）。保存できなければ、今の回のまま。
+    final l = AppLocalizations.of(context);
+    if (await saveSetting(ref, l, (s) => s.setWriting(writing)) && mounted) {
+      _restartRun();
+    }
+  }
+
+  /// 思い出して打つはリストを最初からやり直す。練習中は切り替えられない（Swift 版の `switchRecall`）。
+  Future<void> _switchRecall() async {
+    if (ref.read(practiceProvider).running) {
+      return;
+    }
+    final l = AppLocalizations.of(context);
+    if (await saveSetting(ref, l, (s) => s.setRecall(!_recall)) && mounted) {
+      _restartRun();
+    }
   }
 
   Future<void> _requestMethod(WritingMethod method) async {
@@ -229,10 +259,11 @@ class _PracticePageState extends ConsumerState<PracticePage> {
     if (!await _confirmModeSwitch() || !mounted) {
       return;
     }
-    if (running) {
+    final l = AppLocalizations.of(context);
+    final saved = await saveSetting(ref, l, (s) => s.setWritingMethod(method));
+    if (saved && running && mounted) {
       _restartRun();
     }
-    await ref.read(settingsProvider.notifier).setWritingMethod(method);
   }
 
   WordList? _current(List<WordList> lists) {
@@ -245,16 +276,37 @@ class _PracticePageState extends ConsumerState<PracticePage> {
     return lists.isEmpty ? null : lists.first;
   }
 
-  /// 他の画面からの練習の依頼を受ける。同じリストなら確認なしで最初から、別のリストなら練習中は確認を挟む。
-  void _handleRequest(String id) {
+  /// 他の画面からの練習の依頼を受ける。同じリストなら確認なしで最初から、別のリストか苦手な単語の復習なら
+  /// 練習中は確認を挟む（Swift 版の `takeRequest`）。
+  void _handleRequest(PracticeAsk ask) {
+    final id = ask.listId;
     ref.read(practiceRequestProvider.notifier).clear();
     final lists = ref.read(workspaceProvider).value?.lists ?? const [];
     final state = ref.read(practiceProvider);
-    if (state.running && _current(lists)?.id == id) {
+    if (state.running && _current(lists)?.id == id && ask.review == null) {
       _select(id);
       return;
     }
-    _requestSwitch(lists, id);
+    _requestSwitch(lists, id, review: ask.review);
+  }
+
+  /// リストを開く。`review` が `ReviewKind.weak` なら、その苦手な単語だけを記録なしで練習する（苦手な単語が
+  /// なければリスト全体）（Swift 版の `switchTo(_:review:)`）。
+  void _switchTo(String id, {ReviewKind? review}) {
+    if (review != ReviewKind.weak) {
+      _select(id);
+      return;
+    }
+    final list = _lists.where((l) => l.id == id).firstOrNull;
+    ref
+        .read(practiceProvider.notifier)
+        .startReview(
+          ReviewKind.weak,
+          list == null ? const [] : [for (final w in weakWords(list)) w.word],
+          listId: id,
+          mode: _modeFor(list),
+          language: list?.writing?.language,
+        );
   }
 
   /// 練習しているリストが消えた、または単語数が変わったら、続きの位置が合わないので最初からにする。
@@ -268,6 +320,7 @@ class _PracticePageState extends ConsumerState<PracticePage> {
     if (list == null) {
       _select(lists.firstOrNull?.id);
     } else if (state.running &&
+        state.review == null &&
         state.wordCount != null &&
         state.wordCount != list.words.length) {
       _restartRun();
@@ -276,14 +329,18 @@ class _PracticePageState extends ConsumerState<PracticePage> {
 
   double _now() => ref.read(clockProvider)().millisecondsSinceEpoch.toDouble();
 
-  Future<void> _requestSwitch(List<WordList> lists, String id) async {
+  Future<void> _requestSwitch(
+    List<WordList> lists,
+    String id, {
+    ReviewKind? review,
+  }) async {
     final state = ref.read(practiceProvider);
     final current = _current(lists);
     if (!state.running) {
-      _select(id);
+      _switchTo(id, review: review);
       return;
     }
-    if (current == null || id == current.id) {
+    if (current == null || (id == current.id && review == null)) {
       return;
     }
     final target = lists.where((l) => l.id == id).firstOrNull;
@@ -300,7 +357,7 @@ class _PracticePageState extends ConsumerState<PracticePage> {
           l.practiceSwitchDescription(
             current.name,
             state.session.index,
-            current.words.length,
+            state.practised(current).words.length,
             target.name,
           ),
         ),
@@ -323,7 +380,7 @@ class _PracticePageState extends ConsumerState<PracticePage> {
     }
     setState(() => _paused = false);
     if (confirmed == true) {
-      _select(id);
+      _switchTo(id, review: review);
     } else {
       _requestFocus();
     }
@@ -331,13 +388,19 @@ class _PracticePageState extends ConsumerState<PracticePage> {
 
   Future<void> _openPicker(List<WordList> lists) async {
     final current = _current(lists);
+    // 読み込み中はピッカーを出さない。止める前に確かめ、止めたまま戻らないようにする。
+    final library = ref.read(workspaceProvider).value?.library;
+    if (library == null) {
+      return;
+    }
     setState(() => _paused = true);
     String? chosen;
     await showListPicker(
       context,
-      lists: lists,
+      library: library,
       selectedId: current?.id,
       writing: _writing,
+      recall: _recall,
       onSelect: (id) => chosen = id,
     );
     if (!mounted) {
@@ -358,9 +421,20 @@ class _PracticePageState extends ConsumerState<PracticePage> {
     ref.listen(practiceProvider.select((s) => s.restartCount), (_, _) {
       _requestFocus();
     });
-    ref.listen(practiceRequestProvider, (_, id) {
-      if (id != null) {
-        _handleRequest(id);
+    // 練習の欄がないあいだに消えた状態は、欄を作り直すと戻る。
+    ref.listen(
+      practiceProvider.select(
+        (s) => !s.finished && s.mode == PracticeMode.writing,
+      ),
+      (_, shown) {
+        if (!shown && _canvasUnavailable) {
+          setState(() => _canvasUnavailable = false);
+        }
+      },
+    );
+    ref.listen(practiceRequestProvider, (_, ask) {
+      if (ask != null) {
+        _handleRequest(ask);
       }
     });
     ref.listen(workspaceProvider, (_, next) {
@@ -395,7 +469,13 @@ class _PracticePageState extends ConsumerState<PracticePage> {
                       ? Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Expanded(child: _card(lists, current, state)),
+                            Expanded(
+                              child: _card(
+                                lists,
+                                state.practised(current),
+                                state,
+                              ),
+                            ),
                             const SizedBox(width: 24),
                             SizedBox(
                               width: 320,
@@ -405,7 +485,7 @@ class _PracticePageState extends ConsumerState<PracticePage> {
                         )
                       : Column(
                           children: [
-                            _card(lists, current, state),
+                            _card(lists, state.practised(current), state),
                             const SizedBox(height: 24),
                             _aside(lists, current, state),
                           ],
@@ -428,17 +508,37 @@ class _PracticePageState extends ConsumerState<PracticePage> {
         children: [
           Text(l.practiceEmpty, style: const TextStyle(fontSize: 16)),
           const SizedBox(height: 12),
-          TypleButton(
-            key: const Key('empty-create'),
-            onPressed: () => context.go('/lists/new'),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.add, size: 16),
-                const SizedBox(width: 6),
-                Text(l.navLinksCreate),
-              ],
-            ),
+          // Web 版は文の中の「公式パックをフォロー」「新しいパックを作り」がリンク。ここでは下のボタンにする。
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              TypleButton(
+                key: const Key('empty-catalog'),
+                onPressed: () => context.go('/packs/catalog'),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.collections_bookmark_outlined, size: 16),
+                    const SizedBox(width: 6),
+                    Text(l.wordListsEmptyCatalogLink),
+                  ],
+                ),
+              ),
+              TypleButton(
+                key: const Key('empty-create'),
+                variant: TypleButtonVariant.outline,
+                onPressed: () => context.go('/packs/create'),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.add, size: 16),
+                    const SizedBox(width: 6),
+                    Text(l.navLinksCreate),
+                  ],
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -455,10 +555,6 @@ class _PracticePageState extends ConsumerState<PracticePage> {
     final writing = ref.watch(settingsProvider.select((s) => s.writing));
     final method = ref.watch(settingsProvider.select((s) => s.writingMethod));
     final writingShown = !state.finished && state.mode == PracticeMode.writing;
-    // 練習の欄がないあいだに消えた状態は、欄を作り直すと戻る。
-    if (!writingShown) {
-      _canvasUnavailable = false;
-    }
     return PracticeCard(
       child: Column(
         children: [
@@ -469,16 +565,25 @@ class _PracticePageState extends ConsumerState<PracticePage> {
             onOpenPicker: () => _openPicker(lists),
             onRestart: _restartRun,
             onToggleLiveStats: state.finished ? null : _requestFocus,
+            mode: state.mode,
+            recall: ref.watch(settingsProvider.select((s) => s.recall)),
+            onSwitchRecall: _switchRecall,
           ),
           Divider(color: c.border),
           PracticeModeBar(
             list: list,
             writing: writing,
             method: method,
-            canvasUnavailable: _canvasUnavailable,
+            canvasUnavailable: writingShown && _canvasUnavailable,
             onRequestWriting: _requestWriting,
             onRequestMethod: _requestMethod,
           ),
+          if (state.review case final review?)
+            _ReviewBanner(
+              review: review,
+              count: list.words.length,
+              writing: list.writing != null,
+            ),
           PracticeProgressBar(
             index: state.session.index,
             total: list.words.length,
@@ -493,7 +598,9 @@ class _PracticePageState extends ConsumerState<PracticePage> {
               record: state.record,
               saveState: state.saveState,
               saveError: state.saveError,
+              review: state.review,
               onRestart: _restartRun,
+              onReview: _reviewMissed,
               onRetry: controller.retrySave,
               onChooseList: () => _openPicker(lists),
               onViewRecords: () => context.go('/records'),
@@ -523,6 +630,10 @@ class _PracticePageState extends ConsumerState<PracticePage> {
                     controller.enter(value, list: list, now: _now()),
                 onEscape: _restartRun,
                 onComposingChange: controller.setComposing,
+                onReveal: () {
+                  controller.reveal(list: list, now: _now());
+                  _requestFocus();
+                },
               ),
             if (liveStats)
               Padding(
@@ -532,18 +643,22 @@ class _PracticePageState extends ConsumerState<PracticePage> {
                   showsSpeed: !writingShown,
                 ),
               ),
-            Divider(color: c.border),
-            UpcomingWords(
-              words: list.words,
-              index: state.session.index,
-              onToggle: _requestFocus,
-            ),
+            // 次の単語は、思い出して打つでは答えが分かるので出さない。
+            if (state.mode != PracticeMode.recall) ...[
+              Divider(color: c.border),
+              UpcomingWords(
+                words: list.words,
+                index: state.session.index,
+                onToggle: _requestFocus,
+              ),
+            ],
           ],
         ],
       ),
     );
   }
 
+  /// ベスト記録はリスト全体のもの。復習のあいだも同じ。
   Widget _aside(List<WordList> lists, WordList list, PracticeState state) =>
       PracticeAside(
         lists: lists,
@@ -553,7 +668,48 @@ class _PracticePageState extends ConsumerState<PracticePage> {
             : null,
         mode: state.mode,
         writing: ref.watch(settingsProvider.select((s) => s.writing)),
+        recall: ref.watch(settingsProvider.select((s) => s.recall)),
         onSelect: (id) => _requestSwitch(lists, id),
         onShowAllLists: () => _openPicker(lists),
       );
+}
+
+/// 復習のあいだ、練習カードの上に出す帯（「間違えた n 語のおさらい（記録しません）」）。
+class _ReviewBanner extends StatelessWidget {
+  const _ReviewBanner({
+    required this.review,
+    required this.count,
+    required this.writing,
+  });
+
+  final ReviewKind review;
+  final int count;
+
+  /// リストに手書きの印があると、上の書き方の帯との間をあける。
+  final bool writing;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final c = TypleColors.of(context);
+    return Padding(
+      padding: EdgeInsets.only(top: writing ? 12 : 0),
+      child: Container(
+        key: const Key('practice-reviewing'),
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+        decoration: BoxDecoration(
+          color: c.muted.withValues(alpha: 0.5),
+          border: Border(bottom: BorderSide(color: c.border)),
+        ),
+        child: Text(
+          review == ReviewKind.weak
+              ? l.practiceResultReviewingWeak(count)
+              : l.practiceResultReviewing(count),
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 13, color: c.mutedForeground),
+        ),
+      ),
+    );
+  }
 }

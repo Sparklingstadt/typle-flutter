@@ -19,6 +19,7 @@ class WorkspaceNotifier extends AsyncNotifier<WorkspaceDocument> {
     );
   }
 
+  /// 文書全体に変更を当てて保存する（Swift の `updateDocument`、保存の入口 `WorkspaceStore.update`）。
   Future<WorkspaceDocument> _apply(
     WorkspaceDocument Function(WorkspaceDocument) transform,
   ) async {
@@ -27,19 +28,44 @@ class WorkspaceNotifier extends AsyncNotifier<WorkspaceDocument> {
     return next;
   }
 
-  /// 選んだ公式パックのリストを足す。`replacing` なら今のリスト（最初の保存まで見せる入門のリスト）を捨てて入れ替える。
+  /// パックとリストに変更を当てて保存する（Web 版・Swift の updateLibrary）。リストのどの変更もここを通る。
+  /// （`update` は AsyncNotifier が持つ名前なので、Swift の AppModel と同じ updateLibrary にした。）
+  Future<Library> updateLibrary(Library Function(Library) transform) async =>
+      (await _apply((d) => d.copyWith(library: transform(d.library)))).library;
+
+  /// 選んだ公式パックをフォローする。最初の保存まではスターターパックを見せているだけなので、`replacing` なら
+  /// それを捨てて、選んだパックだけをフォローする。[interests] を渡せば（初めてのツアー）、並べ直して一緒に保存する。
   Future<void> addOfficialPacks(
     List<OfficialPack> entries, {
     required bool replacing,
+    List<String>? interests,
   }) => _apply(
     (d) => d.copyWith(
-      lists: core.addOfficialLists(replacing ? [] : d.lists, entries),
+      library: core.followOfficialPacks(
+        replacing ? Library.empty : d.library,
+        entries,
+      ),
+      interests: interests == null ? null : normalizeInterests(interests),
     ),
   );
 
-  Future<void> saveList(WordList list, {required bool editing}) => _apply(
-    (d) => d.copyWith(lists: core.saveList(d.lists, list, editing: editing)),
+  /// 関心を並べ直して保存する（Swift 版の `AppModel.setInterests`）。Swift と同じく null は受けない：既定に
+  /// 「戻す」と、あとで足された関心が入らなくなる。
+  Future<void> setInterests(List<String> interests) =>
+      _apply((d) => d.copyWith(interests: normalizeInterests(interests)));
+
+  /// 公式パックをフォローし、保存したパックを返す（名前に（2）（3）…が付くことがある。Swift 版の
+  /// `AppModel.follow`）。フォローの上限なら followLimit。
+  Future<WordPack> follow(OfficialPack entry) => _addPack(
+    followIds(entry),
+    (library, ids) =>
+        core.followPack(library, catalogId: entry.catalogId, ids: ids),
   );
+
+  /// リストの編集画面が渡す形（パックのラベルつき）のリストを保存する。フォローしているパックのリストは拒む
+  /// （packFollowed）。
+  Future<void> saveList(WordList list, {required bool editing}) =>
+      updateLibrary((library) => saveViewList(library, list, editing: editing));
 
   Future<WordList> duplicateList(
     String id, {
@@ -47,33 +73,88 @@ class WorkspaceNotifier extends AsyncNotifier<WorkspaceDocument> {
   }) async {
     final copyId = randomId();
     late WordList copy;
-    await _apply((d) {
-      final result = core.duplicateList(
-        d.lists,
+    await updateLibrary((library) {
+      final result = duplicateListInLibrary(
+        library,
         id: id,
         copyId: copyId,
         suffix: suffix,
       );
       copy = result.copy;
-      return d.copyWith(lists: result.lists);
+      return result.library;
     });
     return copy;
   }
 
   Future<void> deleteList(String id) =>
-      _apply((d) => d.copyWith(lists: core.deleteList(d.lists, id: id)));
+      updateLibrary((library) => deleteListInLibrary(library, id: id));
+
+  /// 新しい id のパックを足す変更を保存し、保存されたパックを返す（名前に（2）（3）…が付くことがある。
+  /// Swift 版の `AppModel.addPack`）。
+  Future<WordPack> _addPack(
+    NewPackIds ids,
+    Library Function(Library, NewPackIds) change,
+  ) async {
+    final saved = await updateLibrary((library) => change(library, ids));
+    final pack = saved.packs.where((p) => p.id == ids.pack).firstOrNull;
+    if (pack == null) {
+      throw const TypleError('packDeleted');
+    }
+    return pack;
+  }
+
+  /// パックとそのリストを、記録なしで自分のパックにコピーし、保存したパックを返す（名前に（コピー）などが付く。
+  /// Swift 版の `AppModel.copyPack`）。
+  Future<WordPack> copyPack(String id, {required String Function(int) suffix}) {
+    final count = state.value?.library.lists
+        .where((l) => l.packId == id)
+        .length;
+    return _addPack(
+      NewPackIds.random(count ?? 0),
+      (library, ids) =>
+          core.copyPack(library, packId: id, ids: ids, suffix: suffix),
+    );
+  }
+
+  /// パックファイルを新しいパックとして足す（Swift 版の `AppModel.importPack`）。規則に反すれば何も保存しない。
+  Future<WordPack> importPack(PackFile file) => _addPack(
+    NewPackIds.random(file.lists.length),
+    (library, ids) => importPackFile(library, file, ids: ids),
+  );
+
+  /// パックをリストと記録ごと消す。フォローしているパックは、これでフォローを外す。
+  Future<void> deletePack(String id) =>
+      updateLibrary((library) => core.deletePack(library, packId: id));
 
   Future<void> addRecord(StoredRecord record, {required String listId}) =>
-      _apply(
-        (d) => d.copyWith(
-          lists: core.addRecord(d.lists, listId: listId, record: record),
+      updateLibrary(
+        (library) =>
+            addRecordInLibrary(library, listId: listId, record: record),
+      );
+
+  /// 終えた苦手な単語だけの練習をリストに残す。そこで正しく打てた語は、もう苦手な単語でない（Swift 版の
+  /// `AppModel.saveWeakReview`）。
+  Future<void> saveWeakReview(WeakReview review, {required String listId}) =>
+      updateLibrary(
+        (library) => Library(
+          packs: library.packs,
+          lists: core.setWeakReview(
+            library.lists,
+            listId: listId,
+            review: review,
+          ),
         ),
       );
 
   Future<void> deleteRecord(StoredRecord record, {required String listId}) =>
-      _apply(
-        (d) => d.copyWith(
-          lists: core.removeRecord(d.lists, listId: listId, record: record),
+      updateLibrary(
+        (library) => Library(
+          packs: library.packs,
+          lists: core.removeRecord(
+            library.lists,
+            listId: listId,
+            record: record,
+          ),
         ),
       );
 

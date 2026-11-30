@@ -5,7 +5,9 @@ import 'package:typle_core/typle_core.dart';
 
 import '../design/typle_colors.dart';
 import '../design/widgets/badge.dart';
+import '../design/widgets/skeleton.dart';
 import '../design/widgets/status_message.dart';
+import '../design/widgets/toast.dart';
 import '../design/widgets/typle_button.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/error_text.g.dart';
@@ -44,7 +46,19 @@ class _ShellScaffoldState extends ConsumerState<ShellScaffold> {
     _selecting = true;
     try {
       final shell = widget.shell;
-      if (shell.currentIndex == NavDestination.lists.branch) {
+      if (shell.currentIndex == NavDestination.createPack.branch) {
+        // パックの作成で保存していない変更があるうちは確認する。離れる（または開き直す）なら下書きを捨てる。
+        if (ref.read(editorGuardProvider).dirty &&
+            (!await confirmDiscard(context) || !mounted)) {
+          return;
+        }
+        ref.read(editorGuardProvider).dirty = false;
+        ref.read(packCreateGenerationProvider.notifier).next();
+        if (item.branch == NavDestination.createPack.branch) {
+          return;
+        }
+      }
+      if (shell.currentIndex == NavDestination.packs.branch) {
         // 単語リストの編集で保存していない変更があるうちは、移り先が一覧自身でも確認する。
         if (ref.read(editorGuardProvider).dirty &&
             (!await confirmDiscard(context) || !mounted)) {
@@ -52,16 +66,27 @@ class _ShellScaffoldState extends ConsumerState<ShellScaffold> {
         }
         // 編集の画面を畳んで、リストの枝が一覧に戻った状態にする（残った編集画面を、あとで開き直さない）。
         final router = GoRouter.of(context);
-        if (router.routerDelegate.currentConfiguration.uri.path != '/lists') {
-          router.go('/lists');
+        if (router.routerDelegate.currentConfiguration.uri.path != '/edit') {
+          router.go('/edit');
           await WidgetsBinding.instance.endOfFrame;
           if (!mounted) {
             return;
           }
         }
-        if (item.branch == NavDestination.lists.branch) {
+        if (item.branch == NavDestination.packs.branch) {
           return;
         }
+      }
+      if (item.branch == NavDestination.packs.branch) {
+        // 単語パックはいつも一覧から開く（Swift のサイドバーの .edit）。ページの中のリンク（公式パック →
+        // 関心など）で枝を離れて、子の画面が残っていても開き直さない。残った編集に変更があれば確かめる。
+        if (ref.read(editorGuardProvider).dirty &&
+            (!await confirmDiscard(context) || !mounted)) {
+          return;
+        }
+        ref.read(editorGuardProvider).dirty = false;
+        shell.goBranch(item.branch, initialLocation: true);
+        return;
       }
       shell.goBranch(
         item.branch,
@@ -94,27 +119,32 @@ class _ShellScaffoldState extends ConsumerState<ShellScaffold> {
               Expanded(
                 child: SafeArea(
                   top: false,
-                  child: Row(
-                    children: [
-                      if (wide)
-                        Container(
-                          key: const Key('sidebar'),
-                          width: _sidebarWidth,
-                          decoration: BoxDecoration(
-                            color: c.background,
-                            border: Border(right: BorderSide(color: c.border)),
-                          ),
-                          child: SingleChildScrollView(
-                            padding: const EdgeInsets.all(12),
-                            child: NavList(
-                              currentBranch: widget.shell.currentIndex,
-                              onSelect: _select,
-                              onNavigate: () {},
+                  // トーストはサイドバーも含めた画面の下の中央に出す（Swift 版の AppModel.toast）。
+                  child: ToastHost(
+                    child: Row(
+                      children: [
+                        if (wide)
+                          Container(
+                            key: const Key('sidebar'),
+                            width: _sidebarWidth,
+                            decoration: BoxDecoration(
+                              color: c.background,
+                              border: Border(
+                                right: BorderSide(color: c.border),
+                              ),
+                            ),
+                            child: SingleChildScrollView(
+                              padding: const EdgeInsets.all(12),
+                              child: NavList(
+                                currentBranch: widget.shell.currentIndex,
+                                onSelect: _select,
+                                onNavigate: () {},
+                              ),
                             ),
                           ),
-                        ),
-                      Expanded(child: _Body(shell: widget.shell)),
-                    ],
+                        Expanded(child: _Body(shell: widget.shell)),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -188,18 +218,23 @@ class _Body extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final workspace = ref.watch(workspaceProvider);
-    final inGeneral = shell.currentIndex == NavDestination.general.branch;
-    if (inGeneral || workspace.hasValue) {
+    // 一般と入力は、保存先を変えたり設定を見たりできるように、読めなくても開く。
+    final inSettings =
+        shell.currentIndex == NavDestination.general.branch ||
+        shell.currentIndex == NavDestination.input.branch;
+    if (inSettings || workspace.hasValue) {
       return shell;
     }
     final c = TypleColors.of(context);
     final l = AppLocalizations.of(context);
     final error = workspace.error;
     if (error == null) {
-      return ColoredBox(
-        color: c.page,
-        child: Center(child: Text(l.commonLoading)),
-      );
+      final path = GoRouter.of(context)
+          .routerDelegate
+          .currentConfiguration
+          .uri
+          .path;
+      return LoadingPage(kind: SkeletonKind.forPath(path));
     }
     final message = error is TypleError
         ? errorText(l, error)

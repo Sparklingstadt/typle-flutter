@@ -432,8 +432,8 @@
   "navLinksPlay": "練習する",
   "navLinksRecords": "練習記録",
   "navLinksRankings": "ベスト記録",
-  "navLinksEdit": "単語リスト",
-  "navLinksCreate": "リストを作成",
+  "navLinksEdit": "単語パック",
+  "navLinksCreate": "パックを作成",
   "navLinksGeneral": "一般",
   "navLinksDevices": "端末",
   "navLinksGuide": "使い方",
@@ -442,7 +442,7 @@
   "navThemeToLight": "ライトモードに切り替え",
   "navThemeToDark": "ダークモードに切り替え",
   "storageLocal": "このアプリに保存",
-  "practiceEmpty": "単語がありません。単語リストを作成してください。",
+  "practiceEmpty": "まだパックがありません。公式パックをフォローするか、新しいパックを作りましょう",
   "practiceStatsLabel": "練習中の記録",
   "practiceStatsElapsed": "経過",
   "practiceStatsSpeed": "速度",
@@ -461,7 +461,7 @@
       }
     }
   },
-  "practiceFeedbackMismatch": "{p0}文字目から違います。Backspace で直してください。",
+  "practiceFeedbackMismatch": "{p0}文字目が違います。正しい文字を入力してください。",
   "@practiceFeedbackMismatch": {
     "placeholders": {
       "p0": {
@@ -470,7 +470,6 @@
     }
   },
   "practiceFeedbackComposing": "変換中の文字は、確定してから判定します",
-  "practiceFeedbackBackspace": "1文字戻る",
   "practiceFeedbackRestart": "最初からやり直す",
   "practiceHeaderSwitchList": "単語リストを切り替える（現在: {p0}）",
   "@practiceHeaderSwitchList": {
@@ -508,7 +507,7 @@
   "practiceUpcomingDone": "（完了）",
   "practiceUpcomingCurrent": "（入力中）",
   "practiceAsideLists": "単語リスト",
-  "practiceAsideCreate": "作成",
+  "practiceAsideCreate": "パックを作成",
   "practiceAsideAllLists": "すべてのリストから選ぶ",
   "practiceAsideBest": "ベスト記録",
   "practiceAsideBestOrder": "正確率が高い順・同じなら速い順",
@@ -523,7 +522,7 @@
   "practiceAsideAllBest": "すべてのベスト記録",
   "practicePickerTitle": "単語リストを選ぶ",
   "practicePickerDescription": "練習の途中で別のリストを選ぶと、中断してよいか確認します。",
-  "practicePickerFilter": "リスト名で絞り込む",
+  "practicePickerFilter": "リスト名・カテゴリ・タグで絞り込む",
   "practicePickerNoMatch": "一致するリストがありません。",
   "practiceSwitchTitle": "練習を中断しますか？",
   "practiceSwitchDescription": "「{p0}」の進捗（{p1} / {p2} 語）は記録されません。「{p3}」に切り替えます。",
@@ -580,15 +579,6 @@
   "practiceResultSpeedUnit": "打/分",
   "practiceResultCorrect": "{p0} 文字",
   "@practiceResultCorrect": {
-    "placeholders": {
-      "p0": {
-        "type": "int"
-      }
-    }
-  },
-  "practiceResultWords": "単語",
-  "practiceResultWordUnit": "{p0, plural, other{語}}",
-  "@practiceResultWordUnit": {
     "placeholders": {
       "p0": {
         "type": "int"
@@ -995,8 +985,8 @@
   "settingsLanguageNamesEn": "English",
   "settingsLanguagesJa": "日本語",
   "settingsLanguagesEn": "英語",
-  "wordListsPageTitle": "単語リスト",
-  "wordListsPageDescription": "練習に使う単語リストを作成・編集します。CSVで書き出すと、別の端末やアカウントで読み込めます。",
+  "wordListsPageTitle": "単語パック",
+  "wordListsPageDescription": "練習に使う単語パックを作成・編集します。リストをCSVで書き出すと、別の端末やアカウントで読み込めます。",
   "wordListsPageNotFound": "開こうとした単語リストは見つかりません。削除された可能性があります。",
   "wordListsPageEditTitle": "単語リストを編集",
   "wordListsPageCreateTitle": "単語リストを作成",
@@ -1027,10 +1017,10 @@
       }
     }
   },
-  "wordListsManagerHeading": "保存済みのリスト",
-  "wordListsManagerCreate": "新しいリストを作成",
-  "wordListsManagerSearch": "リスト名・単語で検索",
-  "wordListsManagerCountFiltered": "{p0}件 / 全{p1}件",
+  "wordListsManagerHeading": "保存済みのパック",
+  "wordListsManagerCreate": "新しいパックを作成",
+  "wordListsManagerSearch": "パック名・リスト名・カテゴリ・タグ・単語で検索",
+  "wordListsManagerCountFiltered": "{p0}パック / 全{p1}パック",
   "@wordListsManagerCountFiltered": {
     "placeholders": {
       "p0": {
@@ -1041,7 +1031,7 @@
       }
     }
   },
-  "wordListsManagerCount": "{p0}件",
+  "wordListsManagerCount": "{p0}パック",
   "@wordListsManagerCount": {
     "placeholders": {
       "p0": {
@@ -1049,7 +1039,7 @@
       }
     }
   },
-  "wordListsManagerNoMatch": "「{p0}」に一致するリストはありません。リスト名と単語から探します。",
+  "wordListsManagerNoMatch": "「{p0}」に一致するパックはありません。パック名・リスト名・カテゴリ・タグ・単語から探します。",
   "@wordListsManagerNoMatch": {
     "placeholders": {
       "p0": {
@@ -1074,7 +1064,7 @@
   "wordListsOrderName": "名前順",
   "wordListsOrderWords": "単語が多い順",
   "wordListsEmptyTitle": "単語リストはまだありません",
-  "wordListsEmptyDescription": "練習したい単語と、正解として入力する文字を登録します。CSV・TSVファイルから読み込むこともできます。",
+  "wordListsEmptyDescription": "練習したい単語と、正解として入力する文字を登録します。CSVファイルから読み込むこともできます。",
   "wordListsRowSeparator": "・",
   "wordListsRowMore": "{p0} ほか{p1}語",
   "@wordListsRowMore": {
@@ -1116,7 +1106,6 @@
     }
   },
   "wordListsRowEdit": "編集",
-  "wordListsRowOfficial": "公式",
   "wordListsRowEditList": "{p0} を編集",
   "@wordListsRowEditList": {
     "placeholders": {
@@ -1133,7 +1122,6 @@
       }
     }
   },
-  "wordListsRowPracticeThis": "このリストを練習",
   "wordListsRowRankings": "ベスト記録を見る",
   "wordListsRowRecords": "練習記録を見る",
   "wordListsRowExport": "CSVエクスポート",
@@ -1147,7 +1135,7 @@
       }
     }
   },
-  "wordListsEditorBack": "単語リスト",
+  "wordListsEditorBack": "単語パック",
   "wordListsEditorDescription": "タイピングで表示する単語と、正解として入力する文字を登録します。",
   "wordListsEditorDisplayRequired": "表示する単語を入力するか、この行を削除してください（空の行は保存できません）。",
   "wordListsEditorInputBlank": "入力する文字が空白だけです。空欄にすると表示する単語と同じになります。",
@@ -1276,21 +1264,9 @@
     }
   },
   "errorsWorkspaceRequestFailed": "データを取得・保存できませんでした。",
-  "errorsInvalidServerData": "サーバーからのデータが不正です。",
-  "errorsLoginRequired": "ログインしてください。",
-  "errorsDatabaseUnavailable": "DBに接続できません。しばらくしてから再試行してください。",
-  "errorsForbiddenRequest": "許可されていないリクエストです。",
-  "errorsEmptyRequest": "データがありません。",
-  "errorsWorkspaceTooLarge": "保存データは1MB以内にしてください。",
-  "errorsLoginAccountChanged": "ログインアカウントが変わりました。画面を開き直してください。",
   "errorsInvalidWorkspace": "保存データの形式やサイズを確認してください。",
-  "errorsConflict": "別の画面で更新されています。最新データを読み込んでから再試行してください。",
-  "errorsWorkspaceSaveFailed": "保存できませんでした。入力内容を残したまま再試行できます。",
-  "errorsGuestReadFailed": "ブラウザーの保存データを読み込めません。元のデータは変更していません。",
   "errorsGuestQuotaExceeded": "保存できるデータ量を超えています。単語リストや記録を整理してください。",
-  "errorsGuestWriteFailed": "ブラウザーに保存できません。空き容量や保存設定を確認して再試行してください。",
   "errorsLoadFailed": "読み込みに失敗しました。",
-  "errorsSaveFailed": "保存に失敗しました。もう一度お試しください。",
   "errorsListNameRequired": "単語リスト名を入力してください。",
   "errorsListNameDuplicate": "同じ名前の単語リストがあります。別の名前を指定してください。",
   "errorsWordsRequired": "単語を1つ以上追加してください。",
@@ -1298,7 +1274,23 @@
   "errorsSavedDataUnreadable": "保存データの形式を読み取れません。",
   "errorsSavedDataCorrupted": "保存データが壊れています。元のデータは変更していません。",
   "errorsListDeleted": "この単語リストは削除されています。画面を開き直してください。",
-  "errorsPackFollowed": "公式パックの単語リストは編集・削除できません。複製すると自分のリストとして編集できます。",
+  "errorsPackFollowed": "公式パックは編集できません。複製すると自分のパックとして編集できます",
+  "errorsFollowLimit": "公式パックは{max}個までフォローできます。",
+  "@errorsFollowLimit": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "errorsPackNameRequired": "パック名を入力してください",
+  "errorsPackNameDuplicate": "同じ名前のパックがあります",
+  "errorsPackListsRequired": "パックにまとめる単語リストを1つ以上選んでください。",
+  "errorsPackDeleted": "このパックは削除されています",
+  "errorsLevelsConflict": "同じパックに、難易度（難易度がないリストは名前）が同じリストがあります",
+  "errorsTooManyLevels": "難易度は1つまでです。",
+  "errorsPackFileUnreadable": "単語パックのファイルとして読み込めませんでした",
+  "errorsInvalidPackFile": "このファイルの中に、保存できる上限を超える項目があります",
   "errorsListLimit": "単語リストは{max}件まで保存できます。",
   "@errorsListLimit": {
     "placeholders": {
@@ -1557,16 +1549,787 @@
   "interestsNameNode": "Node.js",
   "interestsNameShell": "シェル",
   "interestsNameCloud": "クラウド",
-  "settingsPacksHeading": "公式パック",
-  "settingsPacksDescription": "関心を選んで、入門の公式パックのリストを単語リストに追加します（はじめにのツアー）。",
-  "settingsPacksOpen": "関心から公式パックを追加",
-  "settingsRomajiHeading": "日本語のローマ字入力",
-  "settingsRomajiDescription": "かなを入力する単語は、日本語入力をオフにしてローマ字で入力できます。し → shi・si、しゃ → sha・sya のように、よく使うつづりはどれも正解になります。日本語入力で確定したかなも正解になります。練習中は入力欄の下にローマ字の例が出ます。",
-  "settingsRomajiKana": "かな",
-  "settingsRomajiKeys": "入力するキー",
-  "settingsRomajiSyllabicN": "ん：次が子音（な行・や行を除く）のときは n 1つでも入力できます（かんじ → kanji）。",
-  "settingsRomajiSmallTsu": "っ：次のかなの子音を重ねても入力できます（きって → kitte、まっちゃ → maccha）。",
   "practiceWordRomaji": "ローマ字",
+  "navLinksInput": "入力",
+  "inputTitle": "入力",
+  "inputDescription": "練習で文字を入力するときの設定です。",
+  "inputNote": "この設定はこのアプリに保存されます。",
+  "inputSimpleSpecialHeading": "特殊文字の簡易入力",
+  "inputSimpleSpecialDescription": "チェコ語やスペイン語などの í・ó・ñ・č のように、アクセントやティルダなどの記号が付いた文字を、記号のない文字（i・o・n・c）で入力できるようにします。記号付きの文字をそのまま入力しても正解になります。 ロシア語のキリル文字も、привет → privet、школа → shkola、я → ya のようにラテン文字で入力できます。キリル文字の直接入力も正解になります。",
+  "inputSimpleSpecialLabel": "特殊文字の簡易入力を使う",
+  "inputSimpleSpecialHint": "ONにすると、á → a、č → c、ш → sh、я → ya のように入力できます。",
+  "inputIgnoreCaseHeading": "大文字・小文字を区別しない",
+  "inputIgnoreCaseDescription": "A と a のように、大文字と小文字を同じ文字として扱います。Shift キーを押さずに入力しても、押して入力しても正解になります。",
+  "inputIgnoreCaseLabel": "大文字・小文字を区別しない",
+  "inputIgnoreCaseHint": "ONにすると、A や É などの大文字を a や é と入力しても正解になります（逆も同じです）。",
+  "inputSimpleTableHeading": "簡易入力の対応表",
+  "inputSimpleTableDescription": "特殊文字の簡易入力をONにしたときに、それぞれの文字の代わりに入力できるキーです。",
+  "inputSimpleTableLatin": "記号付きのラテン文字",
+  "inputSimpleTableOther": "そのほかの記号",
+  "inputSimpleTableCyrillic": "キリル文字（ロシア語）",
+  "inputSimpleTableLetter": "文字",
+  "inputSimpleTableKey": "入力するキー",
+  "inputSimpleTableCapitals": "大文字も同じように入力できます（Á → A、Ш → Sh または SH）。",
+  "inputRomajiHeading": "日本語のローマ字入力",
+  "inputRomajiDescription": "かなを入力する単語は、日本語入力をオフにしてローマ字で入力できます。し → shi・si、しゃ → sha・sya のように、よく使うつづりはどれも正解になります。日本語入力で確定したかなも正解になります。練習中は入力欄の下にローマ字の例が出ます。",
+  "inputRomajiKana": "かな",
+  "inputRomajiKeys": "入力するキー",
+  "inputRomajiSyllabicN": "次が子音（な行・や行を除く）のときは n 1つでも入力できます（かんじ → kanji）。",
+  "inputRomajiSmallTsu": "次のかなの子音を重ねても入力できます（きって → kitte、まっちゃ → maccha）。",
+  "practiceWordSimpleKeys": "簡易入力",
+  "practiceWordSimpleKeysAll": "すべての対応表",
+  "practiceRecallToggle": "思い出して打つ",
+  "practiceRecallReveal": "答えを見る",
+  "practiceRecallNoHint": "ヒントがありません",
+  "practiceRecallResultHeading": "思い出して打つ",
+  "practiceResultReviewNote": "間違えた単語のおさらいは記録しません。",
+  "practiceResultReviewNoteWeak": "このおさらいは記録しません。ミスなく打てた単語は、苦手な単語から外れます。",
+  "practiceResultReviewing": "間違えた {p0} 語のおさらい（記録しません）",
+  "@practiceResultReviewing": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "practiceResultReviewingWeak": "苦手な {p0} 語のおさらい（記録しません）",
+  "@practiceResultReviewingWeak": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "practiceResultMissedTile": "間違えた単語",
+  "practiceResultMissedOf": "/ {p0} 語",
+  "@practiceResultMissedOf": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "practiceResultMissedTitle": "間違えた単語",
+  "practiceResultMissedNone": "間違えた単語はありません。",
+  "practiceResultMissedTyped": "{p0}文字目で {p1} と打った",
+  "@practiceResultMissedTyped": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceResultMissedWrote": "「{p0}」と書いた",
+  "@practiceResultMissedWrote": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceResultMissedRevealed": "答えを見た",
+  "practiceResultMissedSkipped": "飛ばした",
+  "practiceResultMissedSpace": "スペース",
+  "practiceResultMissedCount": "{p0}回",
+  "@practiceResultMissedCount": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "practiceResultMissedReview": "間違えた {p0} 語だけ練習する",
+  "@practiceResultMissedReview": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardWeakTitle": "苦手な単語",
+  "dashboardWeakDescription": "リストごとに、直近{p0}回の練習（Handwriting を除く）で間違えた単語を、間違えた回の多い順に表示します。苦手な単語だけの練習でミスなく打てた単語は、ここから外れます。",
+  "@dashboardWeakDescription": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardWeakNone": "まだ苦手な単語はありません。練習で間違えた単語がここに出ます。",
+  "dashboardWeakWordsOf": "{p0} の苦手な単語",
+  "@dashboardWeakWordsOf": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardWeakRuns": "{p0}回",
+  "@dashboardWeakRuns": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardWeakMore": "ほか {p0} 語",
+  "@dashboardWeakMore": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardWeakPractice": "苦手な {p0} 語だけ練習する",
+  "@dashboardWeakPractice": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardWeakPracticeList": "{p0} の苦手な {p1} 語だけ練習する",
+  "@dashboardWeakPracticeList": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "int"
+      }
+    }
+  },
+  "commonDeleteDeleting": "削除中…",
+  "commonDeleteDescription": "{description} この操作は取り消せません。",
+  "@commonDeleteDescription": {
+    "placeholders": {
+      "description": {
+        "type": "String"
+      }
+    }
+  },
+  "commonFormSaving": "保存中…",
+  "interestsDescription": "選んだ関心に合う公式パックをフォローできます。公式パックの一覧でも、合うパックを先に表示します。",
+  "interestsTitle": "関心",
+  "wordListsCatalogBack": "パックの一覧へ",
+  "wordListsCatalogChangeInterests": "関心を変える",
+  "wordListsCatalogDescription": "あらかじめ用意されたパックです。フォローすると公式の内容がそのまま使え、更新にも自動で追随します。編集はできませんが、複製すると自分のパックにできます。",
+  "wordListsCatalogFollow": "フォローする",
+  "wordListsCatalogFollowPack": "{p0} をフォローする",
+  "@wordListsCatalogFollowPack": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "wordListsCatalogFollowed": "「{p0}」をフォローしました",
+  "@wordListsCatalogFollowed": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "wordListsCatalogFollowing": "フォロー中",
+  "wordListsCatalogFull": "公式パックは{p0}個までフォローできます。使わないパックのフォローを解除してください。",
+  "@wordListsCatalogFull": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "wordListsCatalogMatching": "関心に合うパック",
+  "wordListsCatalogNoMatching": "関心に合うパックはまだありません",
+  "wordListsCatalogOpen": "開く",
+  "wordListsCatalogOthers": "そのほかのパック",
+  "wordListsCatalogTitle": "公式パック",
+  "wordListsCatalogUnfollowPack": "{p0} のフォローを解除",
+  "@wordListsCatalogUnfollowPack": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "wordListsDeleteExport": "CSVエクスポート",
+  "wordListsDeleteExportHint": "単語はCSVに書き出して残せます（練習記録は含みません）。",
+  "wordListsDeleteLastInPack": "パック「{p0}」も削除されます。",
+  "@wordListsDeleteLastInPack": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "wordListsDeleteNoRecords": "練習記録なし",
+  "wordListsDeletePackDescription": "{p0}リストと{p1}件の記録も削除されます。",
+  "@wordListsDeletePackDescription": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      },
+      "p1": {
+        "type": "int"
+      }
+    }
+  },
+  "wordListsDeletePackTitle": "{p0} を削除しますか？",
+  "@wordListsDeletePackTitle": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "wordListsDeleteRecords": "練習記録 {p0}件（最終 {p1}）",
+  "@wordListsDeleteRecords": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "wordListsDeleteWordCount": "{p0}語",
+  "@wordListsDeleteWordCount": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "wordListsEditorAddTag": "タグを選ぶ・作成する",
+  "wordListsEditorAddingTo": "パック「{p0}」に追加します。",
+  "@wordListsEditorAddingTo": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "wordListsEditorCategory": "カテゴリ（任意）",
+  "wordListsEditorCategoryHelp": "使っているカテゴリから1つ選ぶか、入力して新しく作成します。一覧や練習画面で絞り込めます。",
+  "wordListsEditorCategoryPlaceholder": "プログラミング、語学など",
+  "wordListsEditorChooseCategory": "カテゴリを選ぶ",
+  "wordListsEditorClearCategory": "カテゴリを外す",
+  "wordListsEditorLevelPlaceholder": "初級など",
+  "wordListsEditorLevels": "難易度（任意）",
+  "wordListsEditorLevelsHelp": "練習画面で、パックの中のリストを選ぶのに使います。例：初級",
+  "wordListsEditorNewPack": "新しいパック（リスト名で作成）",
+  "wordListsEditorPack": "パック",
+  "wordListsEditorPackHelp": "リストを入れるパックです。ほかのパックを選ぶと、リストはそのパックに移ります。",
+  "wordListsEditorPackWillBeDeleted": "パック「{p0}」は削除されます。",
+  "@wordListsEditorPackWillBeDeleted": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "wordListsEditorRemoveTag": "タグ「{p0}」を外す",
+  "@wordListsEditorRemoveTag": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "wordListsEditorTagList": "付けたタグ",
+  "wordListsEditorTagPlaceholder": "Kotlin、PostgreSQLなど",
+  "wordListsEditorTags": "タグ（任意）",
+  "wordListsEditorTagsFull": "タグは{p0}個までです",
+  "@wordListsEditorTagsFull": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "wordListsEditorTagsHelp": "使っているタグから選ぶか、入力して新しく作成します（{p0}個まで）。リスト名やタグでの検索に使えます。",
+  "@wordListsEditorTagsHelp": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "wordListsEmptyCatalogLink": "公式パックをフォローする",
+  "wordListsEmptyPackDescription": "まだパックがありません。公式パックをフォローするか、新しいパックを作りましょう",
+  "wordListsEmptyPackTitle": "単語パックはまだありません",
+  "wordListsFilterAllCategories": "すべてのカテゴリ",
+  "wordListsFilterAllTags": "すべてのタグ",
+  "wordListsFilterCategory": "カテゴリで絞り込む",
+  "wordListsFilterCategoryCurrent": "カテゴリ：{p0}",
+  "@wordListsFilterCategoryCurrent": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "wordListsFilterClear": "絞り込みを解除",
+  "wordListsFilterClearAll": "検索と絞り込みを解除",
+  "wordListsFilterClearTags": "タグの選択を解除",
+  "wordListsFilterNoCategory": "カテゴリなし",
+  "wordListsFilterNoMatch": "条件に一致するパックはありません。",
+  "wordListsFilterOption": "{p0}（{p1}）",
+  "@wordListsFilterOption": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "int"
+      }
+    }
+  },
+  "wordListsFilterSeparator": "・",
+  "wordListsFilterTagsCurrent": "タグ：{p0}",
+  "@wordListsFilterTagsCurrent": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "wordListsFilterTagsHint": "選んだタグをすべて持つパック",
+  "wordListsFollowBadge": "公式",
+  "wordListsFollowConfirm": "フォロー解除する",
+  "wordListsFollowConfirming": "解除中…",
+  "wordListsFollowDescription": "「{p0}」のフォローを解除します。このパックの記録も消えます。",
+  "@wordListsFollowDescription": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "wordListsFollowDone": "「{p0}」のフォローを解除しました",
+  "@wordListsFollowDone": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "wordListsFollowTitle": "「{p0}」のフォローを解除しますか？",
+  "@wordListsFollowTitle": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "wordListsFollowUnfollow": "フォロー解除",
+  "wordListsImportReadFailed": "ファイルを読み込めませんでした。",
+  "wordListsLabelsCategory": "カテゴリ",
+  "wordListsLabelsTag": "タグ",
+  "wordListsManagerClearSearch": "検索をクリア",
+  "wordListsManagerCreateList": "単語リストを作成",
+  "wordListsManagerCreatePack": "新しいパック",
+  "wordListsManagerFollowedCount": "フォロー {p0} / {p1}パック",
+  "@wordListsManagerFollowedCount": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      },
+      "p1": {
+        "type": "int"
+      }
+    }
+  },
+  "wordListsManagerFull": "自作の単語リストは{p0}件まで保存できます。使わなくなったリストを削除すると作成できます。フォローしたパックのリストは数えません。",
+  "@wordListsManagerFull": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "wordListsManagerImportFile": "ファイルから取り込む",
+  "wordListsManagerLimitTitle": "自作のリストは{p0}件まで、公式パックは{p1}個までフォローできます。フォローしたパックのリストは自作の件数に数えません。",
+  "@wordListsManagerLimitTitle": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      },
+      "p1": {
+        "type": "int"
+      }
+    }
+  },
+  "wordListsManagerOwnCount": "自作 {p0} / {p1}",
+  "@wordListsManagerOwnCount": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      },
+      "p1": {
+        "type": "int"
+      }
+    }
+  },
+  "wordListsOrderCurrent": "並び順：{p0}",
+  "@wordListsOrderCurrent": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "wordListsPackAddList": "リストを追加",
+  "wordListsPackCopy": "複製",
+  "wordListsPackDelete": "削除",
+  "wordListsPackEdit": "パックを編集",
+  "wordListsPackExport": "書き出す",
+  "wordListsPackLists": "{p0}リスト",
+  "@wordListsPackLists": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "wordListsPackListsOf": "{p0} のリスト",
+  "@wordListsPackListsOf": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "wordListsPackMoreFor": "{p0} のパックの操作",
+  "@wordListsPackMoreFor": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "wordListsPackPractice": "練習",
+  "wordListsPackPracticed": "練習済み {p0}/{p1}",
+  "@wordListsPackPracticed": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      },
+      "p1": {
+        "type": "int"
+      }
+    }
+  },
+  "wordListsPackWordCount": "{p0}語",
+  "@wordListsPackWordCount": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "wordListsPackEditorChoose": "単語リスト",
+  "wordListsPackEditorChooseFilter": "単語リストを名前で絞り込む",
+  "wordListsPackEditorChooseHelp": "選んだリストは、今入っているパックからこのパックへ移ります。リストがなくなったパックは削除されます。",
+  "wordListsPackEditorChosen": "{p0}件を選択中",
+  "@wordListsPackEditorChosen": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "wordListsPackEditorCreateDescription": "パックの情報を入力し、パックにまとめる単語リストを選びます。リストはあとから追加できます。",
+  "wordListsPackEditorCreateList": "単語リストを作成",
+  "wordListsPackEditorCreateTitle": "パックを作成",
+  "wordListsPackEditorCreated": "パック「{p0}」を作成しました。",
+  "@wordListsPackEditorCreated": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "wordListsPackEditorDescriptionLabel": "説明（任意）",
+  "wordListsPackEditorDescriptionPlaceholder": "このパックの内容など",
+  "wordListsPackEditorDrag": "{p0} をドラッグして並べ替え",
+  "@wordListsPackEditorDrag": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "wordListsPackEditorDragTitle": "ドラッグして並べ替え",
+  "wordListsPackEditorEditDescription": "パックの情報と、中のリストの順番を変更します。",
+  "wordListsPackEditorEditTitle": "パックを編集",
+  "wordListsPackEditorInPack": "パック「{p0}」",
+  "@wordListsPackEditorInPack": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "wordListsPackEditorLevels": "難易度: {p0}",
+  "@wordListsPackEditorLevels": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "wordListsPackEditorListActions": "{p0} の操作",
+  "@wordListsPackEditorListActions": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "wordListsPackEditorLists": "リスト",
+  "wordListsPackEditorListsHelp": "つまみをドラッグするか、「…」のメニューで並べ替えます。",
+  "wordListsPackEditorName": "パック名",
+  "wordListsPackEditorNameHelp": "パックの一覧と、練習するパックの選択に表示されます。",
+  "wordListsPackEditorNoLevels": "難易度なし",
+  "wordListsPackEditorNoLists": "パックにまとめられる単語リストがありません。先に単語リストを作成してください。",
+  "wordListsPackEditorNoMatch": "一致する単語リストはありません。",
+  "wordListsPackEditorUpdated": "パック「{p0}」を更新しました。",
+  "@wordListsPackEditorUpdated": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "wordListsPackEditorWordCount": "{p0}語",
+  "@wordListsPackEditorWordCount": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "wordListsPageCatalog": "公式パック",
+  "wordListsPagePackDeleted": "パック「{p0}」を削除しました。",
+  "@wordListsPagePackDeleted": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "wordListsPageUpdated": "「{p0}」を更新しました。",
+  "@wordListsPageUpdated": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "wordListsRowExamples": "単語の例",
+  "wordListsRowMoreActions": "その他の操作",
+  "wordListsRowPractice": "練習",
+  "wordListsRowRecordCount": "{p0}件",
+  "@wordListsRowRecordCount": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "navLinksWords": "単語一覧",
+  "navLinksInterests": "関心",
+  "commonPackList": "{p0} › {p1}",
+  "@commonPackList": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "wordListsWordsTitle": "単語一覧",
+  "wordListsWordsDescription": "単語リストを選ぶと、そのリストの入力する文字と補足を一覧で表示します。",
+  "wordListsWordsLists": "単語リスト",
+  "wordListsWordsFilter": "リスト名・カテゴリ・タグで絞り込む",
+  "wordListsWordsNoMatch": "一致するリストがありません。",
+  "wordListsWordsCandidates": "単語リストの候補",
+  "wordListsWordsPickerTitle": "単語リストを選ぶ",
+  "wordListsWordsPickerDescription": "選んだリストの単語を一覧で表示します。",
+  "wordListsWordsSwitch": "リストを選ぶ",
+  "wordListsWordsSwitchList": "単語リストを選ぶ（現在: {p0}）",
+  "@wordListsWordsSwitchList": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "wordListsWordsWordCount": "{p0}語",
+  "@wordListsWordsWordCount": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "wordListsWordsPractice": "練習",
+  "wordListsWordsPracticeList": "{p0} を練習",
+  "@wordListsWordsPracticeList": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "wordListsWordsEdit": "編集",
+  "wordListsWordsEditList": "{p0} を編集",
+  "@wordListsWordsEditList": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "wordListsWordsNumber": "番号",
+  "practiceOptionsSelected": "{p0} を選択中",
+  "@practiceOptionsSelected": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceOptionsSelect": "{p0} を選択",
+  "@practiceOptionsSelect": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceOptionsGroupSelected": "{p0} · {p1}",
+  "@practiceOptionsGroupSelected": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceOptionsGroupLists": "{p0}リスト · 難易度を選ぶ",
+  "@practiceOptionsGroupLists": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "practiceOptionsGroupListsPlain": "{p0}リスト · リストを選ぶ",
+  "@practiceOptionsGroupListsPlain": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "practiceOptionsLevels": "{p0} の難易度",
+  "@practiceOptionsLevels": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceOptionsListsOf": "{p0} のリスト",
+  "@practiceOptionsListsOf": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceOptionsChooseLevel": "難易度を選んでください。",
+  "practiceOptionsChooseList": "リストを選んでください。",
+  "practiceOptionsMatch": "検索に一致",
+  "interestsChildrenLabel": "{p0}の関心",
+  "@interestsChildrenLabel": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "interestsPacksTitle": "関心に合う公式パック",
+  "interestsPacksDescription": "スイッチをオンにしたパックを「追加」でフォローします。フォロー中のパックのスイッチをオフにすると、フォローを解除します。チェックを付けたパックは、下の「まとめてフォロー」「まとめて解除」で一度にフォローしたり、フォローを解除したりできます。",
+  "interestsPacksPick": "関心を選ぶと、合う公式パックがここに並びます。",
+  "interestsPacksNone": "選んだ関心に合う公式パックはありません。",
+  "interestsPacksLists": "含まれる単語リスト",
+  "interestsPacksSeparator": "、",
+  "interestsPacksSwitch": "{p0} をフォローする",
+  "@interestsPacksSwitch": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "interestsPacksSelect": "{p0} を選ぶ",
+  "@interestsPacksSelect": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "interestsPacksSelectAll": "すべて選択",
+  "interestsPacksSelected": "{p0}個を選択中",
+  "@interestsPacksSelected": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "interestsPacksFollowSelected": "まとめてフォロー",
+  "interestsPacksUnfollowSelected": "まとめて解除",
+  "interestsPacksAdd": "追加",
+  "interestsPacksSaving": "保存中…",
+  "interestsPacksDoneFollowed": "{p0}個のパックをフォローしました。",
+  "@interestsPacksDoneFollowed": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "interestsPacksDoneUnfollowed": "{p0}個のパックのフォローを解除しました。",
+  "@interestsPacksDoneUnfollowed": {
+    "placeholders": {
+      "p0": {
+        "type": "int"
+      }
+    }
+  },
+  "interestsPacksConfirmTitle": "フォローの解除を含みます",
+  "interestsPacksConfirmDescription": "{p0}のフォローを解除します。これらのパックの記録も消えます。",
+  "@interestsPacksConfirmDescription": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
   "settingsAppearanceHeading": "外観",
   "settingsAppearanceDescription": "画面の明るさを選びます。「システム」はOSの設定に合わせます。",
   "settingsAppearanceSystem": "システム",
@@ -1578,5 +2341,7 @@
   "practiceWritingModelDownloading": "ダウンロードしています…",
   "practiceWritingModelFailed": "手書きのモデルを入れられないため、OS の手書き入力を使います。",
   "practiceWritingModelRetry": "もう一度ダウンロード",
-  "errorsWritingModelUnavailable": "手書きのモデルをダウンロードできませんでした。ネットワークの接続と空き容量を確認してください。"
+  "errorsWritingModelUnavailable": "手書きのモデルをダウンロードできませんでした。ネットワークの接続と空き容量を確認してください。",
+  "errorsSaveFailed": "保存に失敗しました。もう一度お試しください。",
+  "wordListsEditorFirstError": "最初のエラーへ移動"
 }

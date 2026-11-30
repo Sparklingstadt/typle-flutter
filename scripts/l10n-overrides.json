@@ -14,7 +14,8 @@
     "dashboard.week.countUnit": "{p0, plural, other{回}}",
     "dashboard.week.streakUnit": "{p0, plural, other{日}}",
     "rankings.detail.stats.runsUnit": "{p0, plural, other{回}}",
-    "practice.result.wordUnit": "{p0, plural, other{語}}"
+    "input.note": "この設定はこのアプリに保存されます。",
+    "practice.picker.filter": "リスト名・カテゴリ・タグで絞り込む"
   },
   "en": {
     "dashboard.sourceLocal": "Totals are based on the records saved in this app.",
@@ -31,50 +32,16 @@
     "dashboard.week.countUnit": "{p0, plural, =1{run} other{runs}}",
     "dashboard.week.streakUnit": "{p0, plural, =1{day} other{days}}",
     "rankings.detail.stats.runsUnit": "{p0, plural, =1{run} other{runs}}",
-    "practice.result.wordUnit": "{p0, plural, =1{word} other{words}}",
-    "dashboard.week.times": "{p0, plural, =1{1 run} other{{p0} runs}}",
-    "dashboard.next.words": "{p0, plural, =1{1 word} other{{p0} words}}",
-    "dashboard.next.stale": "Not practiced for {p0, plural, =1{1 day} other{{p0} days}}",
-    "devices.count": "{p0, plural, =1{1 device} other{{p0} devices}}",
-    "practice.header.wordCount": "{p0, plural, =1{1 word} other{{p0} words}}",
-    "practice.result.mistakes": "{p0, plural, =1{1 mistake} other{{p0} mistakes}}",
     "practice.result.writingMistakes": "{p0, plural, =1{1 mistake} other{{p0} mistakes}}",
-    "practice.result.correct": "{p0, plural, =1{1 character} other{{p0} characters}}",
-    "rankings.list.words": "{p0, plural, =1{1 word} other{{p0} words}}",
-    "rankings.list.runs": "{p0, plural, =1{1 run} other{{p0} runs}}",
-    "rankings.detail.words": "{p0, plural, =1{1 word} other{{p0} words}}",
-    "rankings.detail.records": "{p0, plural, =1{1 record} other{{p0} records}}",
-    "rankings.detail.stats.recent": "Last {p0, plural, =1{1 run} other{{p0} runs}}",
-    "rankings.detail.trend.recent": "last {p0, plural, =1{1 run} other{{p0} runs}}",
-    "records.filter.count": "{p0, plural, =1{1 record} other{{p0} records}}",
-    "records.row.words": "{p0, plural, =1{1 word} other{{p0} words}}",
-    "wordLists.manager.count": "{p0, plural, =1{1 list} other{{p0} lists}}",
-    "wordLists.row.wordCount": "{p0, plural, =1{1 word} other{{p0} words}}",
-    "wordLists.editor.wordTotal": "· {p0, plural, =1{1 word} other{{p0} words}}",
-    "wordLists.import.add": "Add {p0, plural, =1{1 word} other{{p0} words}}",
-    "wordLists.import.replaceWith": "Replace with {p0, plural, =1{1 word} other{{p0} words}}",
-    "practice.options.noRecord": "{p0, plural, =1{1 word} other{{p0} words}} · no records",
-    "practice.options.withBest": "{p0, plural, =1{1 word} other{{p0} words}} · best {p1} s",
-    "devices.usage": "Practised {p0, plural, =1{1 time} other{{p0} times}} · last {p1}",
-    "dashboard.trends.summary": "{p0, plural, =1{1 run} other{{p0} runs}} · Last practiced {p1}",
-    "devices.deleteRecords": "The {p0, plural, =1{1 record} other{{p0} records}} practised on this device will not be deleted and will keep the device name used at the time.",
-    "wordLists.editor.errorCount": "{p0, plural, =1{There is 1 error} other{There are {p0} errors}}",
     "dashboard.next.description": "Shows up to 3 lists you have not practiced yet, have not practiced for {p0, plural, =1{1 day} other{{p0} days}} or more, or with recent accuracy below {p1}%.",
-    "dashboard.next.lowAccuracy": "Accuracy over last {p0, plural, =1{1 run} other{{p0} runs}}: {p1}%",
-    "practice.progress.value": "{p0} / {p1, plural, =1{1 word} other{{p1} words}}",
-    "practice.aside.bestOrderAtCount": "Highest accuracy first, then fastest · runs at the current {p0, plural, =1{1 word} other{{p0} words}}",
     "practice.switch.description": "Your progress on “{p0}” ({p1} / {p2, plural, =1{1 word} other{{p2} words}}) won’t be recorded. You’ll switch to “{p3}”.",
-    "practice.result.firstAtCount": "First record at the current {p0, plural, =1{1 word} other{{p0} words}}",
-    "rankings.fallback": "There are no records at the current {p0, plural, =1{1 word} other{{p0} words}}, so all records are compared.",
-    "rankings.detail.stats.atCount": "At the current {p0, plural, =1{1 word} other{{p0} words}}",
     "records.filter.filteredCount": "{p0} of {p1, plural, =1{1 record} other{{p1} records}}",
-    "records.day.summary": "{p0, plural, =1{1 run} other{{p0} runs}} · {p1}",
-    "wordLists.page.editDescription": "{p0, plural, =1{1 word} other{{p0} words}} · {p1}",
-    "wordLists.row.practiced": "Practiced {p0, plural, =1{1 time} other{{p0} times}} · Last: {p1}",
     "wordLists.editor.recount": "The word count changes from {p0} to {p1}. The {p2, plural, =1{1 record} other{{p2} records}} practised at {p0, plural, =1{1 word} other{{p0} words}} are kept but no longer count toward the best records.",
     "wordLists.import.appendHint": "You can add {p1, plural, =1{1 word} other{{p1} words}} after the {p0} already entered.",
     "practice.modeSwitch.description": "Progress on “{p0}” ({p1} / {p2, plural, =1{1 word} other{{p2} words}}) will not be recorded. The practice mode will change.",
-    "tour.packs.stats": "{p0, plural, =1{1 list} other{{p0} lists}} · {p1, plural, =1{1 word} other{{p1} words}}"
+    "tour.packs.stats": "{p0, plural, =1{1 list} other{{p0} lists}} · {p1, plural, =1{1 word} other{{p1} words}}",
+    "input.note": "This setting is saved in this app.",
+    "practice.picker.filter": "Filter by list name, category or tag"
   },
   "additions": {
     "ja": {
@@ -89,7 +56,9 @@
       "practice.writing.model.downloading": "ダウンロードしています…",
       "practice.writing.model.failed": "手書きのモデルを入れられないため、OS の手書き入力を使います。",
       "practice.writing.model.retry": "もう一度ダウンロード",
-      "errors.writingModelUnavailable": "手書きのモデルをダウンロードできませんでした。ネットワークの接続と空き容量を確認してください。"
+      "errors.writingModelUnavailable": "手書きのモデルをダウンロードできませんでした。ネットワークの接続と空き容量を確認してください。",
+      "errors.saveFailed": "保存に失敗しました。もう一度お試しください。",
+      "wordLists.editor.firstError": "最初のエラーへ移動"
     },
     "en": {
       "settings.appearance.heading": "Appearance",
@@ -103,7 +72,9 @@
       "practice.writing.model.downloading": "Downloading…",
       "practice.writing.model.failed": "The handwriting model can’t be installed, so your system’s handwriting input is used instead.",
       "practice.writing.model.retry": "Try downloading again",
-      "errors.writingModelUnavailable": "Couldn’t download the handwriting model. Check your network connection and free storage."
+      "errors.writingModelUnavailable": "Couldn’t download the handwriting model. Check your network connection and free storage.",
+      "errors.saveFailed": "Failed to save. Please try again.",
+      "wordLists.editor.firstError": "Go to first error"
     }
   }
 }

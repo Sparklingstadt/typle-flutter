@@ -13,8 +13,7 @@ class MemoryWorkspaceRepository implements WorkspaceRepository {
     WorkspaceDocument? document,
     this._revision = 1,
     this._failNextWriteWith,
-  }) : _document =
-           document ?? WorkspaceDocument(lists: initialLists(), devices: []);
+  }) : _document = document ?? WorkspaceDocument(library: startingLibrary());
 
   @override
   int? get revision => _revision;

@@ -16,6 +16,20 @@ import '../l10n/format.dart';
 import '../state/providers.dart';
 import 'record_row.dart';
 
+/// 記録の画面をこのリストで絞って開いてほしい、という依頼（Swift 版の `AppModel.recordsList`、Web 版の
+/// `/records?list=<id>`）。単語リストの「練習記録を見る」が出し、記録の画面が受け取って空に戻す。
+final recordsListRequestProvider =
+    NotifierProvider<RecordsListRequest, String?>(RecordsListRequest.new);
+
+class RecordsListRequest extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void request(String listId) => state = listId;
+
+  void clear() => state = null;
+}
+
 /// すべての記録を新しい順に日ごとにまとめ、リストと端末で絞り込む（Swift 版の `RecordsView`）。
 class RecordsPage extends ConsumerStatefulWidget {
   const RecordsPage({super.key});
@@ -31,6 +45,21 @@ class _RecordsPageState extends ConsumerState<RecordsPage> {
   String _list = _all;
   String _device = _all;
   ({String text, bool failed})? _status;
+
+  @override
+  void initState() {
+    super.initState();
+    // 画面が作られる前に出された「練習記録を見る」も受ける。依頼を空に戻すのは作り終えてから。
+    if (ref.read(recordsListRequestProvider) case final id?) {
+      _list = id;
+      _device = _all;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          ref.read(recordsListRequestProvider.notifier).clear();
+        }
+      });
+    }
+  }
 
   Future<void> _delete(RecordRow row) async {
     final l = AppLocalizations.of(context);
@@ -81,6 +110,16 @@ class _RecordsPageState extends ConsumerState<RecordsPage> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final c = TypleColors.of(context);
+    // 開いたままの画面への「練習記録を見る」は、そのリストで絞り直す。
+    ref.listen(recordsListRequestProvider, (_, id) {
+      if (id != null) {
+        setState(() {
+          _list = id;
+          _device = _all;
+        });
+        ref.read(recordsListRequestProvider.notifier).clear();
+      }
+    });
     final lists = ref.watch(workspaceProvider).value?.lists ?? const [];
     final all = recordRows(lists);
     // 消えたリストを選んだままにしない。

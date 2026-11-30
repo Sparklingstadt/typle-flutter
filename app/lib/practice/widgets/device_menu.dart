@@ -7,6 +7,7 @@ import '../../design/typle_colors.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/format.dart';
 import '../../state/providers.dart';
+import '../../state/save_setting.dart';
 
 /// 記録に付ける端末（Web 版の DeviceMenu）。練習中は変えられない。
 class DeviceMenu extends ConsumerWidget {
@@ -51,7 +52,7 @@ class DeviceMenu extends ConsumerWidget {
           if (value == _manage) {
             context.go('/devices');
           } else {
-            ref.read(settingsProvider.notifier).setDeviceId(value);
+            saveSetting(ref, l, (s) => s.setDeviceId(value));
           }
         },
         itemBuilder: (context) => [

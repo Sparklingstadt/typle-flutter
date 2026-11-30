@@ -4,6 +4,7 @@ import 'dates.dart';
 import 'models.dart';
 import 'support.dart';
 import 'typing.dart';
+import 'word_lists.dart' show maxWordField;
 
 // src/lib/records.ts
 
@@ -26,6 +27,19 @@ enum PracticeMode {
   }
 }
 
+/// 手書きが画面を取る。始めた練習は始めたときの方式のまま（端末と同じ）で、思い出して打つの選択は次の練習から効く。
+/// 手書きは思い出して打つと重ならない（src/lib/practiceView.ts の currentMode）。
+PracticeMode currentMode({
+  required bool writing,
+  required bool started,
+  PracticeMode? runMode,
+  required PracticeMode chosen,
+}) => writing
+    ? PracticeMode.writing
+    : started
+    ? (runMode ?? chosen)
+    : chosen;
+
 PracticeMode recordMode(StoredRecord record) {
   final mode = record.mode == null
       ? null
@@ -43,7 +57,7 @@ List<StoredRecord> recordsOfMode(
 
 StoredRecord makeRecord(
   TypingSession session, {
-  required int wordCount,
+  required List<Word> words,
   required String id,
   required PracticeDevice? device,
   PracticeMode mode = PracticeMode.normal,
@@ -53,6 +67,7 @@ StoredRecord makeRecord(
     throw const TypleError('practiceIncomplete');
   }
   final result = sessionResult(session);
+  final missed = missedWords(session, words: words);
   return StoredRecord(
     id: id,
     time: result.time,
@@ -62,8 +77,9 @@ StoredRecord makeRecord(
     mistakes: result.mistakes,
     accuracy: result.accuracy,
     device: device,
-    wordCount: wordCount,
+    wordCount: words.length,
     mode: mode == PracticeMode.normal ? null : mode.value,
+    missed: missed.isEmpty ? null : missed,
   );
 }
 
@@ -527,3 +543,82 @@ String formatAccuracy(double? accuracy) {
       ? '${rounded.toInt()}%'
       : '$rounded%';
 }
+
+/// 1 回の記録が持つ間違えた単語の数。
+const maxMissedWords = 20;
+
+/// 苦手な単語の復習が持つ間違えた単語の数：その `weakRuns` の回が挙げる単語すべて。
+const maxWeakReviewMissed = 200;
+
+/// [value] が記録の `missed` か：[limit] 語まで、どれも空でなく [maxWordField] 以内の文字で、回数は 1 以上。
+bool isMissedWords(List<MissedWord> value, {int limit = maxMissedWords}) =>
+    value.length <= limit &&
+    value.every(
+      (m) => m.word.isNotEmpty && m.word.length <= maxWordField && m.count >= 1,
+    );
+
+/// [value] がリストの `weakReview` か：読める日付と、[maxWeakReviewMissed] 語までの間違えた単語。
+bool isWeakReview(WeakReview value) =>
+    parseDate(value.date) != null &&
+    (value.missed == null ||
+        isMissedWords(value.missed!, limit: maxWeakReviewMissed));
+
+/// 終えた練習の間違えた単語（記録に残す）：間違いの多い順、[limit] 語まで。
+List<MissedWord> missedWords(
+  TypingSession session, {
+  required List<Word> words,
+  int limit = maxMissedWords,
+}) {
+  final words0 = <String>[];
+  final counts = <int>[];
+  for (final mistake in session.wordMistakes) {
+    if (mistake.index < 0 || mistake.index >= words.length) {
+      continue;
+    }
+    final word = words[mistake.index].input;
+    if (word.isEmpty) {
+      continue;
+    }
+    final found = words0.indexOf(word);
+    final add = mistake.count < 1 ? 1 : mistake.count;
+    if (found >= 0) {
+      counts[found] += add;
+    } else {
+      words0.add(word);
+      counts.add(add);
+    }
+  }
+  final sorted = stableSorted<int>(
+    List.generate(words0.length, (i) => i),
+    byLess<int>((a, b) => counts[a] > counts[b]),
+  );
+  return [
+    for (final i in sorted.take(limit))
+      MissedWord(word: words0[i], count: counts[i]),
+  ];
+}
+
+/// 苦手な単語だけの練習を終えたときに、リストに残す復習。
+WeakReview weakReviewOf(TypingSession session, {required List<Word> words}) {
+  final finishedAt = session.finishedAt;
+  if (finishedAt == null) {
+    throw const TypleError('practiceIncomplete');
+  }
+  final missed = missedWords(session, words: words, limit: maxWeakReviewMissed);
+  return WeakReview(
+    date: isoString(
+      DateTime.fromMillisecondsSinceEpoch(finishedAt.truncate(), isUtc: true),
+    ),
+    missed: missed.isEmpty ? null : missed,
+  );
+}
+
+/// リスト [listId] に復習を持たせたリスト。リストがなければそのまま。
+List<WordList> setWeakReview(
+  List<WordList> lists, {
+  required String listId,
+  required WeakReview review,
+}) => [
+  for (final list in lists)
+    if (list.id == listId) list.copyWith(weakReview: review) else list,
+];

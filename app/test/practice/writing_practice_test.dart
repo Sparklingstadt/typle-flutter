@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,36 +18,7 @@ import 'package:typle/storage/memory_workspace_repository.dart';
 import 'package:typle/storage/settings_store.dart';
 import 'package:typle_core/typle_core.dart';
 
-class FakeRecognizer implements HandwritingRecognizer {
-  bool ready = true;
-  Completer<bool>? readyCompleter;
-  final recognized = <List<InkStroke>>[];
-  final pending = <Completer<List<String>>>[];
-  final preparing = <Completer<void>>[];
-
-  @override
-  Future<bool> isModelReady(WritingLanguage language) =>
-      readyCompleter?.future ?? Future.value(ready);
-
-  @override
-  Future<void> prepareModel(WritingLanguage language) {
-    final c = Completer<void>();
-    preparing.add(c);
-    return c.future;
-  }
-
-  @override
-  Future<List<String>> recognize(
-    List<InkStroke> strokes, {
-    required WritingLanguage language,
-    required Size area,
-  }) {
-    recognized.add(List.of(strokes));
-    final c = Completer<List<String>>();
-    pending.add(c);
-    return c.future;
-  }
-}
+import '../helpers/fake_recognizer.dart';
 
 WordList makeList(List<Word> words) => WordList(
   id: 'a',
@@ -114,7 +86,7 @@ Future<void> pumpWriting(
     overrides: [
       workspaceRepositoryProvider.overrideWithValue(
         MemoryWorkspaceRepository(
-          document: WorkspaceDocument(lists: [list], devices: const []),
+          document: WorkspaceDocument.fromLists([list], devices: const []),
         ),
       ),
       settingsStoreProvider.overrideWithValue(store),
@@ -429,6 +401,54 @@ void main() {
       expect(find.byType(LinearProgressIndicator), findsNothing);
       expect(find.byType(WritingCanvas), findsOneWidget);
       expect(unavailable, isEmpty);
+    });
+
+    testWidgets('入れたあと、入ったと確かめ終えるまでダウンロード中のまま（案内とボタンを一瞬も出さない）', (tester) async {
+      await pumpWriting(tester, ready: false);
+      await tester.tap(find.byKey(const Key('writingModelDownload')));
+      await tester.pump();
+      final check = Completer<bool>();
+      recognizer.readyCompleter = check;
+      recognizer.preparing.single.complete();
+      for (var i = 0; i < 3; i++) {
+        await tester.pump();
+        expect(find.byKey(const Key('writingModelDownload')), findsNothing);
+        expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      }
+      check.complete(true);
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+      expect(find.byType(WritingCanvas), findsOneWidget);
+    });
+
+    testWidgets('書いている途中で OS の手書き入力に替えても落ちず、古い線は読まない', (tester) async {
+      await pumpWriting(tester);
+      final g = await tester.startGesture(
+        tester.getTopLeft(find.byType(WritingCanvas)) + const Offset(40, 40),
+      );
+      await g.moveBy(const Offset(10, 10));
+      await tester.pump();
+      await tester.pumpWidget(host(WritingMethod.system));
+      await g.up();
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.takeException(), isNull);
+      expect(find.byType(WritingCanvas), findsNothing);
+      expect(recognizer.recognized, isEmpty);
+    });
+
+    testWidgets('マウスでボタンを押したあとも Return で判定する', (tester) async {
+      await pumpWriting(tester);
+      await draw(tester);
+      await draw(tester, dx: 30);
+      await tester.tap(
+        find.byKey(const Key('writingUndo')),
+        kind: PointerDeviceKind.mouse,
+      );
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      expect(recognizer.recognized, hasLength(1));
     });
 
     testWidgets('案内が出ているあいだは判定も飛ばすも押せず、時計も動かない', (tester) async {

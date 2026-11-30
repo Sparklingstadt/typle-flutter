@@ -98,7 +98,7 @@ void main() {
   testWidgets('次に練習するリストの「練習する」で練習の依頼を出して /practice へ', (tester) async {
     await _open(tester, _withRecords());
     final seen = <String?>[];
-    container.listen(practiceRequestProvider, (_, v) => seen.add(v));
+    container.listen(practiceRequestProvider, (_, v) => seen.add(v?.listId));
     await tester.tap(find.byKey(const Key('home-next-practice-b')));
     await tester.pumpAndSettle();
     expect(location, '/practice');
@@ -127,16 +127,19 @@ void main() {
     expect(location, '/home');
     expect(container.read(practiceRequestProvider), isNull);
 
+    // 見本に苦手な単語の節が増えて長くなったので、始めるボタンまで戻す。
+    await tester.ensureVisible(find.byKey(const Key('home-start-practice')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('home-start-practice')));
     await tester.pumpAndSettle();
     expect(location, '/practice');
   });
 
-  testWidgets('「リストを作成」で /lists/new へ', (tester) async {
+  testWidgets('「リストを作成」で /create へ', (tester) async {
     await _open(tester, _withRecords());
     await tester.tap(find.byKey(const Key('home-create')));
     await tester.pumpAndSettle();
-    expect(location, '/lists/new');
+    expect(location, '/create');
   });
 
   testWidgets('思い出すの記録だけ：正確率の欄は空の表示で例外にならない', (tester) async {

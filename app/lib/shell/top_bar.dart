@@ -5,8 +5,8 @@ import '../design/typle_colors.dart';
 import '../design/widgets/badge.dart';
 import '../design/widgets/typle_button.dart';
 import '../l10n/app_localizations.dart';
-import '../state/providers.dart';
 import '../storage/settings_store.dart';
+import '../state/save_setting.dart';
 
 /// 上部バー（Swift 版の `TopBar`）：狭いときのメニュー、ブランド、保存先、ライト／ダークの切り替え。
 class TopBar extends ConsumerWidget {
@@ -67,11 +67,13 @@ class TopBar extends ConsumerWidget {
                     key: const Key('theme-toggle'),
                     variant: TypleButtonVariant.ghost,
                     size: TypleButtonSize.iconLg,
-                    onPressed: () => ref
-                        .read(settingsProvider.notifier)
-                        .setAppearance(
-                          dark ? Appearance.light : Appearance.dark,
-                        ),
+                    onPressed: () => saveSetting(
+                      ref,
+                      l,
+                      (s) => s.setAppearance(
+                        dark ? Appearance.light : Appearance.dark,
+                      ),
+                    ),
                     child: Icon(
                       dark
                           ? Icons.dark_mode_outlined

@@ -1,6 +1,8 @@
 import 'package:collection/collection.dart';
 
-import 'packs.dart' show WordPack;
+import 'interests.dart' show defaultInterests;
+import 'packs.dart' show Library, WordPack, normalizeLibrary, viewLists;
+import 'records.dart' show isWeakReview;
 import 'support.dart' show integralOrNull;
 import 'writing.dart' show WritingMark;
 
@@ -207,6 +209,9 @@ class StoredRecord {
   /// 普通の記録は null で、書き出さない。
   final String? mode;
 
+  /// その回で間違えた単語。間違いの多い順（typle-r v2.42.0）。保存されたまま持ち、ないときは書き出さない。
+  final List<MissedWord>? missed;
+
   const StoredRecord({
     this.id,
     required this.time,
@@ -216,6 +221,7 @@ class StoredRecord {
     this.device,
     this.wordCount,
     this.mode,
+    this.missed,
   });
 
   /// `"mode": null` は Web 版と同じく拒む。キーがないか、モードを持つかのどちらか。
@@ -235,6 +241,8 @@ class StoredRecord {
           : PracticeDevice.fromJson(_object(device, 'device')),
       wordCount: _optionalInt(json, 'wordCount'),
       mode: json['mode'] as String?,
+      // null は Web 版と同じく「なし」。
+      missed: _optionalMissed(json, 'missed'),
     );
   }
 
@@ -247,6 +255,7 @@ class StoredRecord {
     if (device != null) 'device': device!.toJson(),
     if (wordCount != null) 'wordCount': wordCount,
     if (mode != null) 'mode': mode,
+    if (missed != null) 'missed': [for (final m in missed!) m.toJson()],
   };
 
   StoredRecord copyWith({
@@ -258,6 +267,7 @@ class StoredRecord {
     Object? device = _unset,
     Object? wordCount = _unset,
     Object? mode = _unset,
+    Object? missed = _unset,
   }) => StoredRecord(
     id: identical(id, _unset) ? this.id : id as String?,
     time: time ?? this.time,
@@ -269,6 +279,9 @@ class StoredRecord {
         ? this.wordCount
         : wordCount as int?,
     mode: identical(mode, _unset) ? this.mode : mode as String?,
+    missed: identical(missed, _unset)
+        ? this.missed
+        : missed as List<MissedWord>?,
   );
 
   @override
@@ -281,11 +294,104 @@ class StoredRecord {
       other.accuracy == accuracy &&
       other.device == device &&
       other.wordCount == wordCount &&
-      other.mode == mode;
+      other.mode == mode &&
+      _listEq.equals(other.missed, missed);
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    time,
+    date,
+    mistakes,
+    accuracy,
+    device,
+    wordCount,
+    mode,
+    missed == null ? null : _listEq.hash(missed),
+  );
+}
+
+List<MissedWord>? _optionalMissed(Map<String, Object?> json, String key) {
+  final v = json[key];
+  if (v == null) return null;
+  if (v is List) {
+    return [for (final e in v) MissedWord.fromJson(_object(e, key))];
+  }
+  throw _bad('$key has the wrong type');
+}
+
+/// 間違えた単語。入力する文字（`input`）で持つ：リストはあとで編集・並べ替えされるので、場所でなく文字で合わせる。
+/// `count` は間違いの数で 1 以上（答えを見た・飛ばした単語は、間違ったキーがなくても 1）。
+class MissedWord {
+  final String word;
+  final int count;
+
+  const MissedWord({required this.word, required this.count});
+
+  /// `word` と `count` だけ（Web 版の isMissedWords と同じ）。ほかのキーは拒む。
+  factory MissedWord.fromJson(Map<String, Object?> json) {
+    if (json.keys.any((k) => k != 'word' && k != 'count')) {
+      throw _bad('unknown key in a missed word');
+    }
+    final count = json['count'];
+    final n = count is num ? integralOrNull(count) : null;
+    if (n == null) throw _bad('count is missing or has the wrong type');
+    return MissedWord(word: _required<String>(json, 'word'), count: n);
+  }
+
+  Map<String, Object?> toJson() => {'word': word, 'count': count};
+
+  @override
+  bool operator ==(Object other) =>
+      other is MissedWord && other.word == word && other.count == count;
+
+  @override
+  int get hashCode => Object.hash(word, count);
+
+  @override
+  String toString() => 'MissedWord($word, $count)';
+}
+
+/// リストの苦手な単語だけの最後の練習：いつ終わったかと、そこで間違えた単語（なければ null）。記録でなくリストに持つので、
+/// 最高・ランキング・統計には入らない。
+class WeakReview {
+  final String date;
+  final List<MissedWord>? missed;
+
+  const WeakReview({required this.date, this.missed});
+
+  /// `date` と `missed` だけ。`missed` のキーがあって null なら拒む（Swift と同じ）。
+  factory WeakReview.fromJson(Map<String, Object?> json) {
+    if (json.keys.any((k) => k != 'date' && k != 'missed')) {
+      throw _bad('unknown key in a weak review');
+    }
+    final date = _required<String>(json, 'date');
+    if (!json.containsKey('missed')) return WeakReview(date: date);
+    final v = json['missed'];
+    if (v is! List) throw _bad('missed has the wrong type');
+    return WeakReview(
+      date: date,
+      missed: [for (final e in v) MissedWord.fromJson(_object(e, 'missed'))],
+    );
+  }
+
+  Map<String, Object?> toJson() => {
+    'date': date,
+    if (missed != null) 'missed': [for (final m in missed!) m.toJson()],
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is WeakReview &&
+      other.date == date &&
+      _listEq.equals(other.missed, missed);
 
   @override
   int get hashCode =>
-      Object.hash(id, time, date, mistakes, accuracy, device, wordCount, mode);
+      Object.hash(date, missed == null ? null : _listEq.hash(missed));
+
+  @override
+  String toString() => 'WeakReview($date, $missed)';
 }
 
 class ListOrigin {
@@ -330,6 +436,9 @@ class WordList {
   /// 作者が手書きの練習を許すとき。ないときは書き出さない。
   final WritingMark? writing;
 
+  /// 苦手な単語だけの最後の練習。まだないときは書き出さない。
+  final WeakReview? weakReview;
+
   const WordList({
     required this.id,
     required this.name,
@@ -343,6 +452,7 @@ class WordList {
     this.packId,
     this.origin,
     this.writing,
+    this.weakReview,
   });
 
   /// `writing` のキーは正しい印を持つこと（null は Web 版の isWritingMark と同じく拒む）。
@@ -370,6 +480,7 @@ class WordList {
       writing: json.containsKey('writing')
           ? WritingMark.fromJson(_object(json['writing'], 'writing'))
           : null,
+      weakReview: _weakReview(json['weakReview']),
     );
   }
 
@@ -386,6 +497,7 @@ class WordList {
     if (packId != null) 'packId': packId,
     if (origin != null) 'origin': origin!.toJson(),
     if (writing != null) 'writing': writing!.toJson(),
+    if (weakReview != null) 'weakReview': weakReview!.toJson(),
   };
 
   /// フォローしている公式パックのリスト。変えられるのはカタログだけ（Web 版は編集を拒む）。
@@ -404,6 +516,7 @@ class WordList {
     Object? packId = _unset,
     Object? origin = _unset,
     Object? writing = _unset,
+    Object? weakReview = _unset,
   }) => WordList(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -419,6 +532,9 @@ class WordList {
     writing: identical(writing, _unset)
         ? this.writing
         : writing as WritingMark?,
+    weakReview: identical(weakReview, _unset)
+        ? this.weakReview
+        : weakReview as WeakReview?,
   );
 
   @override
@@ -435,7 +551,8 @@ class WordList {
       other.createdAt == createdAt &&
       other.packId == packId &&
       other.origin == origin &&
-      other.writing == writing;
+      other.writing == writing &&
+      other.weakReview == weakReview;
 
   @override
   int get hashCode => Object.hash(
@@ -451,43 +568,70 @@ class WordList {
     packId,
     origin,
     writing,
+    weakReview,
   );
 }
 
+/// 形の違う weakReview は捨てる（Web 版と同じ）：失うのは苦手な単語がもとに戻ることだけ。
+WeakReview? _weakReview(Object? value) {
+  if (value == null) return null;
+  try {
+    final review = WeakReview.fromJson(_object(value, 'weakReview'));
+    return isWeakReview(review) ? review : null;
+  } on FormatException {
+    return null;
+  }
+}
+
+/// workspace が持つもの：ライブラリ（保存の形のパックとリスト）、端末、関心。
 class WorkspaceDocument {
-  final List<WordList> lists;
+  final Library library;
   final List<PracticeDevice> devices;
 
-  /// アカウントが保存した単語パック。ないとき（この端末、パック以前のアカウント）は null。
-  final List<WordPack>? packs;
+  /// 選んだ関心（interests.dart）。保存するまでは全部。
+  final List<String> interests;
 
-  const WorkspaceDocument({
-    required this.lists,
-    required this.devices,
-    this.packs,
-  });
+  WorkspaceDocument({
+    required this.library,
+    this.devices = const [],
+    List<String>? interests,
+  }) : interests = interests ?? defaultInterests;
+
+  /// テストとデモ用：パックのないリストから作る。どのリストも自分の名前のパックを持ち、リストのラベルはパックへ
+  /// 移る（normalizeLibrary）。
+  factory WorkspaceDocument.fromLists(
+    List<WordList> lists, {
+    List<PracticeDevice> devices = const [],
+    List<String>? interests,
+  }) => WorkspaceDocument(
+    library: normalizeLibrary(lists: lists),
+    devices: devices,
+    interests: interests,
+  );
+
+  List<WordPack> get packs => library.packs;
+
+  /// 画面が見るリスト（viewLists）：パックのラベルつき。保存の形は `library.lists`。
+  late final List<WordList> lists = viewLists(library);
 
   WorkspaceDocument copyWith({
-    List<WordList>? lists,
+    Library? library,
     List<PracticeDevice>? devices,
-    Object? packs = _unset,
+    List<String>? interests,
   }) => WorkspaceDocument(
-    lists: lists ?? this.lists,
+    library: library ?? this.library,
     devices: devices ?? this.devices,
-    packs: identical(packs, _unset) ? this.packs : packs as List<WordPack>?,
+    interests: interests ?? this.interests,
   );
 
   @override
   bool operator ==(Object other) =>
       other is WorkspaceDocument &&
-      _listEq.equals(other.lists, lists) &&
+      other.library == library &&
       _listEq.equals(other.devices, devices) &&
-      _listEq.equals(other.packs, packs);
+      _listEq.equals(other.interests, interests);
 
   @override
-  int get hashCode => Object.hash(
-    _listEq.hash(lists),
-    _listEq.hash(devices),
-    packs == null ? null : _listEq.hash(packs),
-  );
+  int get hashCode =>
+      Object.hash(library, _listEq.hash(devices), _listEq.hash(interests));
 }

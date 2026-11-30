@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,27 +16,7 @@ import 'package:typle/storage/memory_workspace_repository.dart';
 import 'package:typle/storage/settings_store.dart';
 import 'package:typle_core/typle_core.dart';
 
-class FakeRecognizer implements HandwritingRecognizer {
-  bool ready = true;
-  final preparing = <Completer<void>>[];
-
-  @override
-  Future<bool> isModelReady(WritingLanguage language) => Future.value(ready);
-
-  @override
-  Future<void> prepareModel(WritingLanguage language) {
-    final c = Completer<void>();
-    preparing.add(c);
-    return c.future;
-  }
-
-  @override
-  Future<List<String>> recognize(
-    List<InkStroke> strokes, {
-    required WritingLanguage language,
-    required Size area,
-  }) => Completer<List<String>>().future;
-}
+import '../helpers/fake_recognizer.dart';
 
 WordList list(
   String id,
@@ -86,9 +64,8 @@ Future<void> pumpPractice(
     overrides: [
       workspaceRepositoryProvider.overrideWithValue(
         MemoryWorkspaceRepository(
-          document: WorkspaceDocument(
-            lists:
-                lists ??
+          document: WorkspaceDocument.fromLists(
+            lists ??
                 [
                   list('a', ['one', 'two'], writing: WritingLanguage.en),
                   list('b', ['x', 'y']),
@@ -264,6 +241,24 @@ void main() {
       await tapKey(tester, 'mode-typing');
       expect(find.text('中断して切り替える'), findsNothing);
       expect(state().mode, PracticeMode.normal);
+      await unmount(tester);
+    });
+
+    testWidgets('切り替えは選びを保存してから始め直す（始め直したときには新しい選び）', (tester) async {
+      await pumpPractice(tester, writing: true);
+      final seen = <(bool, WritingMethod)>[];
+      final sub = container.listen(
+        practiceProvider.select((s) => s.restartCount),
+        (_, _) => seen.add((settings().writing, settings().writingMethod)),
+      );
+      addTearDown(sub.close);
+      await write(tester, 'x');
+      await tapKey(tester, 'method-canvas');
+      await tester.tap(find.text('中断して切り替える'));
+      await settle(tester);
+      expect(seen.last, (true, WritingMethod.canvas));
+      await tapKey(tester, 'mode-typing');
+      expect(seen.last, (false, WritingMethod.canvas));
       await unmount(tester);
     });
 

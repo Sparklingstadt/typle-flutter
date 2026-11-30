@@ -21,8 +21,8 @@ class TypingSession {
   /// 練習を途中で止めた時刻。再開するまで時計は進まない。
   final double? pausedAt;
 
-  /// 最後の判定が合わなかった（手書き）、または最後のキーがかなにならなかった（ローマ字）。
-  /// 単語を判定し直す・正しいキーを打つ・次の単語に進むと消える。
+  /// 最後のキーが次の文字に合わなかった（手書きでは、最後の判定が合わなかった）。正しい文字を打つ・
+  /// 単語を判定し直す・次の単語に進むまで印が残る。
   final bool missed;
 
   /// 今のかなに受け付けたキーのうち、まだ 1 つのかなにならないもの。かなになったものだけが input に入る。
@@ -30,6 +30,18 @@ class TypingSession {
 
   /// 今の単語に受け付けたローマ字のキーすべて（案内用）。次の単語に進むと消える。
   final String romajiTyped;
+
+  /// ß を 2 つのキーで打つときの 1 つ目の s を受け付けた。input は打つ文字の位置のまま。
+  final bool pendingSharpS;
+
+  /// 今のキリル文字に受け付けたラテン文字のキー（簡易入力）。1 文字になったものだけが input に入る。
+  final String pendingCyrillic;
+
+  /// 今の単語の答えを見た（思い出して打つ）。次の単語に進むと消える。
+  final bool revealed;
+
+  /// この練習で間違えた単語。練習した順。結果と記録に使う。
+  final List<WordMistake> wordMistakes;
 
   const TypingSession({
     this.index = 0,
@@ -42,6 +54,10 @@ class TypingSession {
     this.missed = false,
     this.pendingKana = '',
     this.romajiTyped = '',
+    this.pendingSharpS = false,
+    this.pendingCyrillic = '',
+    this.revealed = false,
+    this.wordMistakes = const [],
   });
 
   /// 渡した項目だけ変える。null を渡すと null にする（startedAt・finishedAt・pausedAt）。
@@ -56,6 +72,10 @@ class TypingSession {
     bool? missed,
     String? pendingKana,
     String? romajiTyped,
+    bool? pendingSharpS,
+    String? pendingCyrillic,
+    bool? revealed,
+    List<WordMistake>? wordMistakes,
   }) => TypingSession(
     index: index ?? this.index,
     input: input ?? this.input,
@@ -73,6 +93,10 @@ class TypingSession {
     missed: missed ?? this.missed,
     pendingKana: pendingKana ?? this.pendingKana,
     romajiTyped: romajiTyped ?? this.romajiTyped,
+    pendingSharpS: pendingSharpS ?? this.pendingSharpS,
+    pendingCyrillic: pendingCyrillic ?? this.pendingCyrillic,
+    revealed: revealed ?? this.revealed,
+    wordMistakes: wordMistakes ?? this.wordMistakes,
   );
 
   @override
@@ -87,7 +111,14 @@ class TypingSession {
       other.pausedAt == pausedAt &&
       other.missed == missed &&
       other.pendingKana == pendingKana &&
-      other.romajiTyped == romajiTyped;
+      other.romajiTyped == romajiTyped &&
+      other.pendingSharpS == pendingSharpS &&
+      other.pendingCyrillic == pendingCyrillic &&
+      other.revealed == revealed &&
+      const ListEquality<WordMistake>().equals(
+        other.wordMistakes,
+        wordMistakes,
+      );
 
   @override
   int get hashCode => Object.hash(
@@ -101,11 +132,69 @@ class TypingSession {
     missed,
     pendingKana,
     romajiTyped,
+    pendingSharpS,
+    pendingCyrillic,
+    revealed,
+    const ListEquality<WordMistake>().hash(wordMistakes),
   );
 
   @override
   String toString() =>
-      'TypingSession(index: $index, input: $input, attempts: $attempts, mistakes: $mistakes)';
+      'TypingSession(index: $index, input: $input, attempts: $attempts, mistakes: $mistakes, missed: $missed)';
+}
+
+/// 練習の 1 語がどう間違ったか。`count` は間違えたキー（タイピング）か間違えた答え（手書き）の数。
+/// `position` と `typed` は最初の誤打：打つはずだった文字の位置と、代わりに押したキー。答えを見た
+/// （思い出して打つ）・飛ばした（手書き）だけで、誤打のない語も載る。
+class WordMistake {
+  final int index;
+  final int count;
+  final int? position;
+  final String? typed;
+  final bool revealed;
+  final bool skipped;
+
+  const WordMistake({
+    required this.index,
+    required this.count,
+    this.position,
+    this.typed,
+    this.revealed = false,
+    this.skipped = false,
+  });
+
+  WordMistake _with({
+    int? count,
+    int? position,
+    String? typed,
+    bool? revealed,
+    bool? skipped,
+  }) => WordMistake(
+    index: index,
+    count: count ?? this.count,
+    position: position ?? this.position,
+    typed: typed ?? this.typed,
+    revealed: revealed ?? this.revealed,
+    skipped: skipped ?? this.skipped,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is WordMistake &&
+      other.index == index &&
+      other.count == count &&
+      other.position == position &&
+      other.typed == typed &&
+      other.revealed == revealed &&
+      other.skipped == skipped;
+
+  @override
+  int get hashCode =>
+      Object.hash(index, count, position, typed, revealed, skipped);
+
+  @override
+  String toString() =>
+      'WordMistake(index: $index, count: $count, position: $position, typed: $typed, revealed: $revealed, skipped: $skipped)';
 }
 
 /// 動いている練習の時計を止める。最初の文字の前、最後の文字の後は止めるものがない。
@@ -265,64 +354,92 @@ bool matchesCharacter(
 
 const _codePointsEq = ListEquality<String>();
 
-/// 入力欄の新しい値を反映する。前の値から増えた文字だけが試行で、増えた文字がその位置の文字と違えば間違い。
-TypingSession typeInput(
-  TypingSession session,
-  List<Word> words,
-  String value,
-  double now,
-) {
-  if (session.finishedAt != null || session.index >= words.length) {
-    return session;
+/// 簡易入力でほかのキーで打てる文字と、押すキー。1 文字 1 回、出てきた順：[(é, e), (ш, sh)]。
+/// 大文字はタイトルケースで見せる（Ш → Sh）。
+List<({String character, String key})> simpleInputKeys(String text) {
+  final keys = <({String character, String key})>[];
+  for (final char in codePoints(text)) {
+    if (keys.any((k) => k.character == char)) continue;
+    final key = char == 'ß'
+        ? 'ss'
+        : char == '¿'
+        ? '?'
+        : cyrillicAlternatives(char).firstOrNull ?? latinBase(char);
+    if (key != null && key != char) keys.add((character: char, key: key));
   }
-  if (isRomajiTarget(words[session.index].input)) {
-    return _typeRomaji(session, words, value, now);
-  }
-  final target = codePoints(words[session.index].input);
-  final previous = codePoints(session.input);
-  final next = codePoints(value);
-  var common = 0;
-  while (common < previous.length &&
-      common < next.length &&
-      previous[common] == next[common]) {
-    common++;
-  }
-  final inserted = next.sublist(common);
-  var mistakes = session.mistakes;
-  for (final (offset, char) in inserted.indexed) {
-    final index = common + offset;
-    if (index >= target.length || char != target[index]) mistakes++;
-  }
-  var updated = session.copyWith(
-    input: value,
-    startedAt: session.startedAt ?? (value.isEmpty ? null : now),
-    attempts: session.attempts + inserted.length,
-    mistakes: mistakes,
-  );
-  // JavaScript と同じくコードポイントで比べるので、合成形と分解形は別の文字。
-  if (!_codePointsEq.equals(next, target)) return updated;
-  if (session.index == words.length - 1) {
-    return updated.copyWith(finishedAt: now);
-  }
-  return updated.copyWith(
-    index: updated.index + 1,
-    input: '',
-    pendingKana: '',
-    romajiTyped: '',
-  );
+  return keys;
 }
 
-/// かなの単語の typeInput（typle-r v2.64.0）。かなはローマ字で打つか、入力方式で確定したかなとして打つ。
-/// Web 版と同じく、1 つのかなになったものだけが `input` に入り、まだなっていないキーは `pendingKana` に
-/// 待つ。何も打てないキーは入力に入らない間違いで、それまでのキーは残る。単語の最後のかなの後のキーは
-/// 次の単語へ進む。
-TypingSession _typeRomaji(
+/// 思い出して打つで答えを見せる：打っていない文字を、1 単語に 1 度だけ、試行と間違いに数える。判定は変わらず、
+/// 単語全体を打たなければならない。
+TypingSession revealAnswer(
   TypingSession session,
   List<Word> words,
-  String value,
   double now,
 ) {
-  final previous = codePoints(session.input);
+  if (session.finishedAt != null ||
+      session.index >= words.length ||
+      session.revealed) {
+    return session;
+  }
+  final remaining = max(
+    0,
+    words[session.index].input.runes.length - session.input.runes.length,
+  );
+  var resumed = resumeSession(session, now);
+  if (resumed.startedAt == null) resumed = resumed.copyWith(startedAt: now);
+  resumed = resumed.copyWith(
+    attempts: resumed.attempts + remaining,
+    mistakes: resumed.mistakes + remaining,
+    revealed: true,
+  );
+  return resumed.copyWith(wordMistakes: noteMistake(resumed, revealed: true));
+}
+
+/// 今の単語の項目に足す。最初の間違いで項目を作る。最初の誤打はそのまま残す。
+List<WordMistake> noteMistake(
+  TypingSession session, {
+  ({int? position, String typed})? wrong,
+  bool revealed = false,
+  bool skipped = false,
+}) {
+  final list = [...session.wordMistakes];
+  final found = list.indexWhere((m) => m.index == session.index);
+  var entry = found >= 0
+      ? list[found]
+      : WordMistake(index: session.index, count: 0);
+  if (wrong != null) {
+    entry = entry._with(count: entry.count + 1);
+    if (entry.typed == null) {
+      entry = entry._with(typed: wrong.typed, position: wrong.position);
+    }
+  }
+  if (revealed) entry = entry._with(revealed: true);
+  if (skipped) entry = entry._with(skipped: true);
+  if (found >= 0) {
+    list[found] = entry;
+  } else {
+    list.add(entry);
+  }
+  return list;
+}
+
+/// 入力欄の新しい値を反映する（src/lib/typing.ts の typeInput）。前の呼び出しから足されたものだけが新しいキー。
+/// 次の文字に合うキーは先へ進み、ほかのキーは間違いで位置はそのまま。なので `input` には正しい文字しか
+/// 入らない。文字を消しても何も起きない：取り消す間違いの入力がない。アクセントなしで合ったキーは、それが
+/// 表す文字を足すので、`input` は単語のまま読める。かなはローマ字（romaji.dart）か、入力方式で確定した
+/// かなで打つ。
+TypingSession typeInput(
+  TypingSession current,
+  List<Word> words,
+  String value,
+  double now, {
+  TypingOptions options = const TypingOptions(),
+}) {
+  if (current.finishedAt != null || current.index >= words.length) {
+    return current;
+  }
+  final previous = codePoints(current.input);
   final next = codePoints(value);
   var common = 0;
   while (common < previous.length &&
@@ -330,88 +447,117 @@ TypingSession _typeRomaji(
       previous[common] == next[common]) {
     common++;
   }
-  var updated = session;
-  if (common < previous.length) {
-    // 削除: 残ったところまでかなが戻り、途中のかなのキーは捨てる。
-    updated = updated.copyWith(
-      input: previous.sublist(0, common).join(),
+  final inserted = next.sublist(common);
+  if (inserted.isEmpty) return current;
+  // ふだんのイベントでフォーカスしていなくても、打てば時計が動く。
+  var session = resumeSession(current, now);
+  if (session.startedAt == null) session = session.copyWith(startedAt: now);
+  // `input` が単語全体になったら、次の単語へ進むか終える。
+  TypingSession advance(TypingSession value, String target) {
+    if (value.input != target) return value;
+    if (value.index == words.length - 1) return value.copyWith(finishedAt: now);
+    return value.copyWith(
+      index: value.index + 1,
+      input: '',
+      revealed: false,
       pendingKana: '',
-      missed: false,
+      romajiTyped: '',
     );
   }
-  final inserted = next.sublist(common);
-  if (inserted.isEmpty) return updated;
-  updated = updated.copyWith(startedAt: updated.startedAt ?? now);
-  final target = words[updated.index].input;
-  final chars = codePoints(target);
-  for (final (offset, char) in inserted.indexed) {
-    final inputPoints = codePoints(updated.input);
-    final position = inputPoints.length;
-    // 入力に間違いがある（入力方式での以前の入力）ときは、打ったままのキーとして比べる。
-    final startsWith =
-        inputPoints.length <= chars.length &&
-        _codePointsEq.equals(chars.sublist(0, inputPoints.length), inputPoints);
-    if (!startsWith || position >= chars.length) {
-      updated = updated.copyWith(
-        input: updated.input + char,
-        attempts: updated.attempts + 1,
-        mistakes: updated.mistakes + 1,
+
+  TypingSession mistake(TypingSession value, int position, String typed) =>
+      value.copyWith(
+        wordMistakes: noteMistake(
+          value,
+          wrong: (position: position, typed: typed),
+        ),
+        attempts: value.attempts + 1,
+        mistakes: value.mistakes + 1,
+        missed: true,
+      );
+
+  for (final char in inserted) {
+    if (session.finishedAt != null) break;
+    final target = words[session.index].input;
+    final chars = codePoints(target);
+    final position = codePoints(session.input).length;
+    final expected = position < chars.length ? chars[position] : null;
+    // かなはローマ字で打つ（入力方式で確定したかなは、下でほかの文字と同じく比べる）。
+    if (expected != null && char != expected) {
+      final kana = feedKana(
+        chars,
+        position,
+        pending: session.pendingKana,
+        key: char,
+      );
+      if (kana != null) {
+        session = session.copyWith(
+          input: session.input + kana.committed,
+          pendingKana: kana.pending,
+        );
+        if (!kana.ok) {
+          session = mistake(session, codePoints(session.input).length, char);
+          continue;
+        }
+        session = session.copyWith(
+          romajiTyped: session.romajiTyped + char.toLowerCase(),
+          attempts: session.attempts + 1,
+          missed: false,
+        );
+        session = advance(session, target);
+        continue;
+      }
+    }
+    var cyrillicKey = false;
+    if (expected != null &&
+        options.ignoreAccents &&
+        !matchesCharacter(char, expected, options: options)) {
+      final candidate =
+          session.pendingCyrillic +
+          (options.ignoreCase ? char.toLowerCase() : char);
+      final alternatives = cyrillicAlternatives(
+        options.ignoreCase ? expected.toLowerCase() : expected,
+      );
+      cyrillicKey = alternatives.contains(candidate);
+      if (!cyrillicKey && alternatives.any((a) => a.startsWith(candidate))) {
+        session = session.copyWith(
+          pendingCyrillic: candidate,
+          attempts: session.attempts + 1,
+          missed: false,
+        );
+        continue;
+      }
+    }
+    final sharpSKey =
+        options.ignoreAccents &&
+        (expected == 'ß' || expected == 'ẞ') &&
+        matchesCharacter(char, expected == 'ß' ? 's' : 'S', options: options);
+    if (sharpSKey && !session.pendingSharpS) {
+      session = session.copyWith(
+        pendingSharpS: true,
+        attempts: session.attempts + 1,
+        missed: false,
       );
       continue;
     }
-    updated = updated.copyWith(attempts: updated.attempts + 1);
-    if (char == chars[position]) {
-      updated = updated.copyWith(
-        input: updated.input + char,
-        pendingKana: '',
-        missed: false,
-      );
-    } else {
-      final step = feedKana(
-        chars,
-        position,
-        pending: updated.pendingKana,
-        key: char,
-      );
-      if (step != null) {
-        updated = updated.copyWith(
-          input: updated.input + step.committed,
-          pendingKana: step.pending,
-        );
-        if (step.ok) {
-          updated = updated.copyWith(
-            romajiTyped: updated.romajiTyped + char.toLowerCase(),
-            missed: false,
-          );
-        } else {
-          updated = updated.copyWith(
-            mistakes: updated.mistakes + 1,
-            missed: true,
-          );
-        }
-      } else {
-        // そのまま打つ文字（ラテン文字・漢字）が合わなかった。
-        updated = updated.copyWith(
-          mistakes: updated.mistakes + 1,
-          missed: true,
-        );
-      }
+    if (expected == null ||
+        !(cyrillicKey ||
+            sharpSKey ||
+            matchesCharacter(char, expected, options: options))) {
+      session = mistake(session, position, char);
+      continue;
     }
-    if (updated.input != target) continue;
-    if (updated.index == words.length - 1) {
-      return updated.copyWith(finishedAt: now);
-    }
-    updated = updated.copyWith(
-      index: updated.index + 1,
-      input: '',
-      pendingKana: '',
-      romajiTyped: '',
+    session = session.copyWith(
+      input: session.input + expected,
+      attempts: session.attempts + 1,
       missed: false,
+      pendingSharpS: false,
+      pendingCyrillic: '',
+      pendingKana: '',
     );
-    final rest = inserted.sublist(offset + 1).join();
-    return rest.isEmpty ? updated : typeInput(updated, words, rest, now);
+    session = advance(session, target);
   }
-  return updated;
+  return session;
 }
 
 class SessionResult {
@@ -490,8 +636,12 @@ class InputComparison {
 }
 
 /// 確定した入力だけを、打つ文字と比べる。最初の不一致から先はすべて間違いで、後ろでたまたま合う文字は
-/// 正しいとは見せない。
-InputComparison compareInput({required String target, required String typed}) {
+/// 正しいとは見せない。`missed` は次の文字を打ち間違えた印にする。
+InputComparison compareInput({
+  required String target,
+  required String typed,
+  bool missed = false,
+}) {
   final characters = codePoints(target);
   final actual = codePoints(typed);
   int? errorIndex;
@@ -504,6 +654,7 @@ InputComparison compareInput({required String target, required String typed}) {
   if (errorIndex == null && actual.length > characters.length) {
     errorIndex = characters.length;
   }
+  if (errorIndex == null && missed) errorIndex = actual.length;
   final states = [
     for (var index = 0; index < characters.length; index++)
       if (index < actual.length)
@@ -527,11 +678,42 @@ InputComparison compareInput({required String target, required String typed}) {
   );
 }
 
-/// 1 分あたりの正しく打った文字数。1 秒たつまでは null。
+/// 隠した答えの文字（思い出して打つ）：打った文字は見せ、まだの文字は ＿ にする（空白はそのまま）。
+List<String> concealCharacters(
+  List<String> characters,
+  List<CharacterState> states,
+) => [
+  for (final (index, char) in characters.indexed)
+    () {
+      final state = index < states.length
+          ? states[index]
+          : CharacterState.pending;
+      if (state == CharacterState.done || state == CharacterState.error) {
+        return char;
+      }
+      final runes = char.runes.toList();
+      if (runes.length == 1 && _isWhiteSpace(runes.first)) return char;
+      return '＿';
+    }(),
+];
+
+bool _isWhiteSpace(int c) =>
+    (c >= 0x09 && c <= 0x0D) ||
+    c == 0x20 ||
+    c == 0x85 ||
+    c == 0xA0 ||
+    c == 0x1680 ||
+    (c >= 0x2000 && c <= 0x200A) ||
+    c == 0x2028 ||
+    c == 0x2029 ||
+    c == 0x202F ||
+    c == 0x205F ||
+    c == 0x3000;
+
+/// 1 分あたりの正しく打った文字数（入力方式では確定した文字数）。1 秒たつまでは null。
 int? typingSpeed(TypingSession session, double now) {
-  final startedAt = session.startedAt;
-  if (startedAt == null) return null;
-  final elapsed = (session.finishedAt ?? now) - startedAt;
+  if (session.startedAt == null) return null;
+  final elapsed = elapsedTime(session, now);
   return elapsed < 1000
       ? null
       : ((session.attempts - session.mistakes) / (elapsed / 60000)).round();

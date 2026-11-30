@@ -7,11 +7,28 @@ void main() {
     final ids = {for (final p in officialPacks()) p.catalogId};
     for (final option in interestOptions) {
       for (final child in option.children) {
-        final catalogId = welcomePackIds[child];
-        expect(catalogId, isNotNull, reason: child);
-        expect(ids.contains(catalogId), isTrue, reason: child);
+        final catalogId = welcomePackIds[child.id];
+        expect(catalogId, isNotNull, reason: child.id);
+        expect(ids.contains(catalogId), isTrue, reason: child.id);
+        // そのパックは、勧める関心に合う。
+        final entry = officialPacks()
+            .where((p) => p.catalogId == catalogId)
+            .firstOrNull;
+        expect(
+          matchesInterests(
+            category: entry?.pack.category,
+            tags: entry?.pack.tags,
+            [option.id, child.id],
+          ),
+          isTrue,
+          reason: child.id,
+        );
       }
     }
+    expect(welcomePackIds.keys.toSet(), {
+      for (final o in interestOptions)
+        for (final c in o.children) c.id,
+    });
     for (final catalogId in starterCatalogIds) {
       expect(ids.contains(catalogId), isTrue, reason: catalogId);
     }
@@ -70,23 +87,41 @@ void main() {
     expect(shouldWelcome(revision: null, dismissed: false), isFalse);
   });
 
-  test('testAddOfficialListsKeepsTheListsTheDeviceHas', () {
-    const mine = WordList(
-      id: 'mine',
-      name: 'Mine',
-      words: [Word(display: 'a', input: 'a')],
-      createdAt: '2026-01-01',
+  test('testFollowOfficialPacksKeepsTheLibraryAndThePacksFollowedAlready', () {
+    final mine = Library(
+      packs: const [WordPack(id: 'own', name: 'Mine', createdAt: '2026-01-01')],
+      lists: [
+        WordList(
+          id: 'mine',
+          name: 'Mine',
+          words: const [Word(display: 'a', input: 'a')],
+          createdAt: '2026-01-01',
+          packId: 'own',
+        ),
+      ],
     );
     final packs = welcomePacks(['language/ja']);
-    final added = addOfficialLists([mine], packs);
-    expect(added.first, mine);
-    expect(added.length, 1 + packs.expand((p) => p.lists).length);
-    expect(addOfficialLists(added, packs), added);
+    final added = followOfficialPacks(mine, packs);
+    expect(added.lists.first, mine.lists[0]);
+    expect(added.lists.length, 1 + packs.expand((p) => p.lists).length);
+    expect(added.packs.last.origin?.catalogId, 'pack-japanese-romaji-beginner');
+    expect(added.packs.last.isFollowed, isTrue);
+    expect(followOfficialPacks(added, packs), added);
     // 日本語の入り口のパックはローマ字で打つ。
     expect(
-      added.skip(1).every((l) => l.words.every((w) => isRomajiTarget(w.input))),
+      added.lists
+          .skip(1)
+          .every((l) => l.words.every((w) => isRomajiTarget(w.input))),
       isTrue,
     );
+  });
+
+  test('testToggleWelcomeInterestKeepsUnknownIds', () {
+    expect(toggleWelcomeInterest(['x/y'], 'language/en'), [
+      'language',
+      'language/en',
+      'x/y',
+    ]);
   });
 
   test('testSampleListsFillTheWeekOnAnyDay', () {
@@ -102,6 +137,17 @@ void main() {
       expect(
         lists.every((l) => l.records.every((r) => r.device == sampleDevice)),
         isTrue,
+      );
+      // 間違えた単語が苦手な単語になる（Web 版のサンプルと同じ）。
+      expect(
+        [
+          for (final w in weakLists(lists))
+            [for (final x in w.words) x.word.input],
+        ],
+        [
+          ['git rebase -i', 'git add -p', 'git commit --amend'],
+          ['idempotent', 'deprecate', 'throughput'],
+        ],
       );
     }
   });

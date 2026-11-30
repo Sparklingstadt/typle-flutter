@@ -133,17 +133,69 @@ void main() {
     expect(errorText(l, const TypleError('noSuchKey')), 'noSuchKey');
   });
 
-  test('英語の単位は 1 のとき単数（1 run・1 day・1 word）', () {
+  test('英語の単位は 1 のとき単数（1 run・1 day・1 word・1 time）', () {
     final e = lookupAppLocalizations(const Locale('en'));
     expect(e.dashboardWeekCountUnit(1), 'run');
     expect(e.dashboardWeekCountUnit(2), 'runs');
     expect(e.dashboardWeekStreakUnit(1), 'day');
     expect(e.dashboardWeekStreakUnit(0), 'days');
     expect(e.rankingsDetailStatsRunsUnit(1), 'run');
-    expect(e.practiceResultWordUnit(1), 'word');
-    expect(e.practiceResultWordUnit(5), 'words');
+    expect(e.practiceResultMissedReview(1), 'Practice the 1 missed word');
+    expect(e.practiceResultMissedReview(5), 'Practice the 5 missed words');
+    expect(e.practiceResultMissedCount(1), '1 time');
+    expect(e.practiceResultMissedCount(2), '2 times');
     final j = lookupAppLocalizations(const Locale('ja'));
     expect(j.dashboardWeekCountUnit(1), '回');
     expect(j.dashboardWeekStreakUnit(3), '日');
   });
+
+  test('en の plural はどれも =1 と other の枝を持つ（stringsdict 由来のものも含め全部）', () {
+    var count = 0;
+    for (final e in en.entries) {
+      for (final (one, other) in _pluralBranches(e.value)) {
+        count++;
+        expect(one, isNotNull, reason: '${e.key}: =1 の枝がない');
+        expect(other, isNotNull, reason: '${e.key}: other の枝がない');
+      }
+    }
+    // パック・関心・単語一覧の文言が入って増えた。数が減ったら、plural が消えたことになる。
+    expect(count, greaterThanOrEqualTo(69));
+  });
+
+  test('ja の plural は other だけ（日本語は数で形を変えない）', () {
+    for (final e in ja.entries) {
+      for (final (one, other) in _pluralBranches(e.value)) {
+        expect(one, isNull, reason: e.key);
+        expect(other, isNotNull, reason: e.key);
+      }
+    }
+  });
+}
+
+/// `{pN, plural, =1{…} other{…}}` を見つけ、枝の中身を返す。枝の中の入れ子の波括弧も数える。
+List<(String?, String?)> _pluralBranches(String message) {
+  final found = <(String?, String?)>[];
+  for (final m in RegExp(r'\{p\d+, plural, ').allMatches(message)) {
+    var i = m.end;
+    String? one, other;
+    while (i < message.length && message[i] != '}') {
+      if (message[i] == ' ') {
+        i++;
+        continue;
+      }
+      final open = message.indexOf('{', i);
+      final name = message.substring(i, open);
+      var depth = 0, j = open;
+      for (; j < message.length; j++) {
+        if (message[j] == '{') depth++;
+        if (message[j] == '}' && --depth == 0) break;
+      }
+      final body = message.substring(open + 1, j);
+      if (name == '=1') one = body;
+      if (name == 'other') other = body;
+      i = j + 1;
+    }
+    found.add((one, other));
+  }
+  return found;
 }

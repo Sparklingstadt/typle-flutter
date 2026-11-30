@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:typle/design/widgets/typle_button.dart';
 import 'package:typle/practice/practice_controller.dart';
 import 'package:typle/practice/widgets/target_text.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:typle/state/providers.dart';
+import 'package:typle/storage/settings_store.dart';
 import 'package:typle/welcome/widgets/key_toggle.dart';
 import 'package:typle/welcome/widgets/step_dots.dart';
 import 'package:typle/welcome/widgets/typed_heading.dart';
@@ -25,15 +29,40 @@ Future<void> _open(
   double width = 1400,
   double height = 1000,
   Object? failNextWriteWith,
+  SettingsStore Function(SharedPreferences prefs)? settingsStore,
 }) => pumpLists(
   tester,
-  lists: lists ?? initialLists(),
+  lists: lists ?? const [],
+  // 何も保存していない端末は、スターターパックをフォローした状態で始まる。
+  library: lists == null ? startingLibrary() : null,
   revision: revision,
   path: '/welcome',
   width: width,
   height: height,
   failNextWriteWith: failNextWriteWith,
+  settingsStore: settingsStore,
 );
+
+/// ツアーを閉じた印の保存を数え、[gate] が終わるまで待たせる。[error] があれば投げる。
+class _DismissStore extends SettingsStore {
+  _DismissStore(super.prefs);
+
+  var dismisses = 0;
+  Completer<void>? gate;
+  Object? error;
+
+  @override
+  Future<void> dismissWelcome() async {
+    dismisses++;
+    await gate?.future;
+    final e = error;
+    if (e != null) {
+      error = null;
+      throw e;
+    }
+    await super.dismissWelcome();
+  }
+}
 
 Future<void> _pickInterest(WidgetTester tester, String id) async {
   final finder = find.byKey(Key('interest-$id'));
@@ -135,16 +164,21 @@ void main() {
     await _tap(tester, 'welcome-add');
 
     final en = _pack(_enId);
-    // 初めのリストを入れ替えて、選んだパックのリストだけになる。
-    expect(savedLists.map((l) => l.id).toList(), [
-      for (final l in en.lists) l.id,
+    // 初めのパックを入れ替えて、選んだパックのフォローだけになる。
+    expect(savedOrigins, [for (final l in en.lists) l.id]);
+    // 初めてのツアーは選んだ関心も保存する。
+    expect(container.read(workspaceProvider).value!.interests, [
+      'language',
+      'language/zh',
+      'language/en',
     ]);
     expect(container.read(settingsProvider).welcomeDismissed, isTrue);
     expect(find.byKey(const Key('welcome-start')), findsOneWidget);
     expect(find.byKey(const Key('welcome-add')), findsNothing);
 
     await _tap(tester, 'welcome-start');
-    expect(container.read(practiceProvider).listId, en.lists.first.id);
+    expect(container.read(practiceProvider).listId, savedLists.first.id);
+    expect(savedLists.first.origin?.listId, en.lists.first.id);
     expect(location, '/practice');
   });
 
@@ -155,6 +189,48 @@ void main() {
     await _tap(tester, 'welcome-later');
     expect(container.read(settingsProvider).welcomeDismissed, isTrue);
     expect(savedLists.map((l) => l.id).toList(), before);
+    expect(location, '/home');
+  });
+
+  testWidgets('あとでを続けて押しても、閉じた印の保存は 1 回', (tester) async {
+    _reduceMotion(tester);
+    late _DismissStore store;
+    await _open(
+      tester,
+      settingsStore: (prefs) =>
+          store = _DismissStore(prefs)..gate = Completer<void>(),
+    );
+    await _pickInterest(tester, 'language/en');
+    await tester.tap(find.byKey(const Key('welcome-later')));
+    await tester.pump();
+    await tester.tap(
+      find.byKey(const Key('welcome-later')),
+      warnIfMissed: false,
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    expect(store.dismisses, 1);
+    store.gate!.complete();
+    await tester.pumpAndSettle();
+    expect(location, '/home');
+    expect(store.dismisses, 1);
+  });
+
+  testWidgets('閉じた印を保存できなければ、ツアーのまま失敗を出し、もう一度押せる', (tester) async {
+    _reduceMotion(tester);
+    late _DismissStore store;
+    await _open(
+      tester,
+      settingsStore: (prefs) =>
+          store = _DismissStore(prefs)..error = Exception('disk'),
+    );
+    await _pickInterest(tester, 'language/en');
+    await _tap(tester, 'welcome-later');
+    expect(tester.takeException(), isNull);
+    expect(location, '/welcome');
+    expect(find.byKey(const Key('welcome-status')), findsOneWidget);
+    await _tap(tester, 'welcome-later');
+    expect(store.dismisses, 2);
     expect(location, '/home');
   });
 
@@ -190,6 +266,12 @@ void main() {
       await _key(tester, LogicalKeyboardKey.digit1);
       await _key(tester, LogicalKeyboardKey.digit9); // 範囲外は何もしない
       expect(on(_zhId), isTrue);
+      // 文字でなくキーで読む：日本語入力で全角の「２」が来ても、テンキーでも同じ。
+      await tester.sendKeyEvent(LogicalKeyboardKey.digit2, character: '２');
+      await tester.pumpAndSettle();
+      expect(on(_enId), isTrue);
+      await _key(tester, LogicalKeyboardKey.numpad2);
+      expect(on(_enId), isFalse);
 
       // ← で関心に戻ると、残るパックのチェックは保たれる。
       await _key(tester, LogicalKeyboardKey.arrowLeft);
@@ -203,10 +285,10 @@ void main() {
       expect(find.byKey(const Key('welcome-start')), findsOneWidget);
       await _key(tester, LogicalKeyboardKey.enter);
       expect(location, '/practice');
-      expect(
-        container.read(practiceProvider).listId,
-        _pack(_zhId).lists.first.id,
+      final zh = savedLists.firstWhere(
+        (l) => l.origin?.listId == _pack(_zhId).lists.first.id,
       );
+      expect(container.read(practiceProvider).listId, zh.id);
     });
 
     testWidgets('Tab で関心のキーに届き、Space で選び、Return で進める', (tester) async {
@@ -336,6 +418,47 @@ void main() {
       await tester.pump(const Duration(seconds: 2));
       expect(hidden(), isEmpty);
     });
+
+    testWidgets('見出しは 1 文字ずつ進み、打ち終わると止まる', (tester) async {
+      // 長い見出しは全体で 1 秒：1 文字 10ms。
+      final text = List.filled(100, 'あ').join();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: TypedHeading(text: text)),
+        ),
+      );
+      int shown() {
+        final rich = tester.widget<RichText>(
+          find
+              .descendant(
+                of: find.byType(TypedHeading),
+                matching: find.byType(RichText),
+              )
+              .first,
+        );
+        var count = 0;
+        rich.text.visitChildren((span) {
+          if (span is TextSpan &&
+              span.text != null &&
+              span.text != '▏' &&
+              span.style?.color != Colors.transparent) {
+            count += span.text!.runes.length;
+          }
+          return true;
+        });
+        return count;
+      }
+
+      expect(shown(), 1);
+      for (var n = 2; n <= 100; n++) {
+        await tester.pump(const Duration(milliseconds: 10));
+        expect(shown(), n);
+      }
+      // 打ち終わったら、時計は残らない。
+      await tester.pump(const Duration(seconds: 1));
+      expect(shown(), 100);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+    });
   });
 
   testWidgets('保存後に開いて足すと、今のリストが残る', (tester) async {
@@ -348,9 +471,11 @@ void main() {
     await _tap(tester, 'welcome-add');
     // 保存で revision が上がっても、開いたときの判断のまま。
     expect(savedLists.first.id, 'mine');
+    expect(savedOrigins, containsAll(_pack(_enId).lists.map((l) => l.id)));
+    // 保存のある人のツアーは関心を変えない。
     expect(
-      savedLists.map((l) => l.id),
-      containsAll(['mine', ..._pack(_enId).lists.map((l) => l.id)]),
+      container.read(workspaceProvider).value!.interests,
+      defaultInterests,
     );
     expect(find.byKey(const Key('welcome-start')), findsOneWidget);
   });
@@ -367,7 +492,7 @@ void main() {
     expect(find.byKey(const Key('welcome-add')), findsOneWidget);
     expect(find.byKey(const Key('welcome-status')), findsOneWidget);
     expect(container.read(settingsProvider).welcomeDismissed, isFalse);
-    expect(savedLists.length, initialLists().length);
+    expect(savedLists.length, starterPacks().expand((p) => p.lists).length);
   });
 
   testWidgets('狭い幅（375×812）では右側が下に積まれ、あふれない', (tester) async {

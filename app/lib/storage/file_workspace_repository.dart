@@ -25,11 +25,11 @@ class FileWorkspaceRepository implements WorkspaceRepository {
     return _serialized(() async {
       _current = null;
       if (!await _file.exists()) {
-        // 最初の保存までは、始まりのリストを見せるだけでファイルは作らない。
+        // 最初の保存までは、スターターパックをフォローした状態を見せるだけでファイルは作らない。最初の保存が残す。
         final initial = WorkspaceFile(
           accountId: localAccountId,
           revision: 0,
-          document: WorkspaceDocument(lists: initialLists(), devices: []),
+          document: WorkspaceDocument(library: startingLibrary()),
         );
         _current = initial;
         return initial.document;

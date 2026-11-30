@@ -881,13 +881,13 @@ abstract class AppLocalizations {
   /// No description provided for @navLinksEdit.
   ///
   /// In ja, this message translates to:
-  /// **'単語リスト'**
+  /// **'単語パック'**
   String get navLinksEdit;
 
   /// No description provided for @navLinksCreate.
   ///
   /// In ja, this message translates to:
-  /// **'リストを作成'**
+  /// **'パックを作成'**
   String get navLinksCreate;
 
   /// No description provided for @navLinksGeneral.
@@ -941,7 +941,7 @@ abstract class AppLocalizations {
   /// No description provided for @practiceEmpty.
   ///
   /// In ja, this message translates to:
-  /// **'単語がありません。単語リストを作成してください。'**
+  /// **'まだパックがありません。公式パックをフォローするか、新しいパックを作りましょう'**
   String get practiceEmpty;
 
   /// No description provided for @practiceStatsLabel.
@@ -995,7 +995,7 @@ abstract class AppLocalizations {
   /// No description provided for @practiceFeedbackMismatch.
   ///
   /// In ja, this message translates to:
-  /// **'{p0}文字目から違います。Backspace で直してください。'**
+  /// **'{p0}文字目が違います。正しい文字を入力してください。'**
   String practiceFeedbackMismatch(int p0);
 
   /// No description provided for @practiceFeedbackComposing.
@@ -1003,12 +1003,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'変換中の文字は、確定してから判定します'**
   String get practiceFeedbackComposing;
-
-  /// No description provided for @practiceFeedbackBackspace.
-  ///
-  /// In ja, this message translates to:
-  /// **'1文字戻る'**
-  String get practiceFeedbackBackspace;
 
   /// No description provided for @practiceFeedbackRestart.
   ///
@@ -1109,7 +1103,7 @@ abstract class AppLocalizations {
   /// No description provided for @practiceAsideCreate.
   ///
   /// In ja, this message translates to:
-  /// **'作成'**
+  /// **'パックを作成'**
   String get practiceAsideCreate;
 
   /// No description provided for @practiceAsideAllLists.
@@ -1157,7 +1151,7 @@ abstract class AppLocalizations {
   /// No description provided for @practicePickerFilter.
   ///
   /// In ja, this message translates to:
-  /// **'リスト名で絞り込む'**
+  /// **'リスト名・カテゴリ・タグで絞り込む'**
   String get practicePickerFilter;
 
   /// No description provided for @practicePickerNoMatch.
@@ -1267,18 +1261,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'{p0} 文字'**
   String practiceResultCorrect(int p0);
-
-  /// No description provided for @practiceResultWords.
-  ///
-  /// In ja, this message translates to:
-  /// **'単語'**
-  String get practiceResultWords;
-
-  /// No description provided for @practiceResultWordUnit.
-  ///
-  /// In ja, this message translates to:
-  /// **'{p0, plural, other{語}}'**
-  String practiceResultWordUnit(int p0);
 
   /// No description provided for @practiceResultFirstAtCount.
   ///
@@ -1949,13 +1931,13 @@ abstract class AppLocalizations {
   /// No description provided for @wordListsPageTitle.
   ///
   /// In ja, this message translates to:
-  /// **'単語リスト'**
+  /// **'単語パック'**
   String get wordListsPageTitle;
 
   /// No description provided for @wordListsPageDescription.
   ///
   /// In ja, this message translates to:
-  /// **'練習に使う単語リストを作成・編集します。CSVで書き出すと、別の端末やアカウントで読み込めます。'**
+  /// **'練習に使う単語パックを作成・編集します。リストをCSVで書き出すと、別の端末やアカウントで読み込めます。'**
   String get wordListsPageDescription;
 
   /// No description provided for @wordListsPageNotFound.
@@ -1997,37 +1979,37 @@ abstract class AppLocalizations {
   /// No description provided for @wordListsManagerHeading.
   ///
   /// In ja, this message translates to:
-  /// **'保存済みのリスト'**
+  /// **'保存済みのパック'**
   String get wordListsManagerHeading;
 
   /// No description provided for @wordListsManagerCreate.
   ///
   /// In ja, this message translates to:
-  /// **'新しいリストを作成'**
+  /// **'新しいパックを作成'**
   String get wordListsManagerCreate;
 
   /// No description provided for @wordListsManagerSearch.
   ///
   /// In ja, this message translates to:
-  /// **'リスト名・単語で検索'**
+  /// **'パック名・リスト名・カテゴリ・タグ・単語で検索'**
   String get wordListsManagerSearch;
 
   /// No description provided for @wordListsManagerCountFiltered.
   ///
   /// In ja, this message translates to:
-  /// **'{p0}件 / 全{p1}件'**
+  /// **'{p0}パック / 全{p1}パック'**
   String wordListsManagerCountFiltered(int p0, int p1);
 
   /// No description provided for @wordListsManagerCount.
   ///
   /// In ja, this message translates to:
-  /// **'{p0}件'**
+  /// **'{p0}パック'**
   String wordListsManagerCount(int p0);
 
   /// No description provided for @wordListsManagerNoMatch.
   ///
   /// In ja, this message translates to:
-  /// **'「{p0}」に一致するリストはありません。リスト名と単語から探します。'**
+  /// **'「{p0}」に一致するパックはありません。パック名・リスト名・カテゴリ・タグ・単語から探します。'**
   String wordListsManagerNoMatch(String p0);
 
   /// No description provided for @wordListsManagerCsvNote.
@@ -2093,7 +2075,7 @@ abstract class AppLocalizations {
   /// No description provided for @wordListsEmptyDescription.
   ///
   /// In ja, this message translates to:
-  /// **'練習したい単語と、正解として入力する文字を登録します。CSV・TSVファイルから読み込むこともできます。'**
+  /// **'練習したい単語と、正解として入力する文字を登録します。CSVファイルから読み込むこともできます。'**
   String get wordListsEmptyDescription;
 
   /// No description provided for @wordListsRowSeparator.
@@ -2138,12 +2120,6 @@ abstract class AppLocalizations {
   /// **'編集'**
   String get wordListsRowEdit;
 
-  /// No description provided for @wordListsRowOfficial.
-  ///
-  /// In ja, this message translates to:
-  /// **'公式'**
-  String get wordListsRowOfficial;
-
   /// No description provided for @wordListsRowEditList.
   ///
   /// In ja, this message translates to:
@@ -2155,12 +2131,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'{p0} のその他の操作'**
   String wordListsRowMoreFor(String p0);
-
-  /// No description provided for @wordListsRowPracticeThis.
-  ///
-  /// In ja, this message translates to:
-  /// **'このリストを練習'**
-  String get wordListsRowPracticeThis;
 
   /// No description provided for @wordListsRowRankings.
   ///
@@ -2201,7 +2171,7 @@ abstract class AppLocalizations {
   /// No description provided for @wordListsEditorBack.
   ///
   /// In ja, this message translates to:
-  /// **'単語リスト'**
+  /// **'単語パック'**
   String get wordListsEditorBack;
 
   /// No description provided for @wordListsEditorDescription.
@@ -2456,71 +2426,11 @@ abstract class AppLocalizations {
   /// **'データを取得・保存できませんでした。'**
   String get errorsWorkspaceRequestFailed;
 
-  /// No description provided for @errorsInvalidServerData.
-  ///
-  /// In ja, this message translates to:
-  /// **'サーバーからのデータが不正です。'**
-  String get errorsInvalidServerData;
-
-  /// No description provided for @errorsLoginRequired.
-  ///
-  /// In ja, this message translates to:
-  /// **'ログインしてください。'**
-  String get errorsLoginRequired;
-
-  /// No description provided for @errorsDatabaseUnavailable.
-  ///
-  /// In ja, this message translates to:
-  /// **'DBに接続できません。しばらくしてから再試行してください。'**
-  String get errorsDatabaseUnavailable;
-
-  /// No description provided for @errorsForbiddenRequest.
-  ///
-  /// In ja, this message translates to:
-  /// **'許可されていないリクエストです。'**
-  String get errorsForbiddenRequest;
-
-  /// No description provided for @errorsEmptyRequest.
-  ///
-  /// In ja, this message translates to:
-  /// **'データがありません。'**
-  String get errorsEmptyRequest;
-
-  /// No description provided for @errorsWorkspaceTooLarge.
-  ///
-  /// In ja, this message translates to:
-  /// **'保存データは1MB以内にしてください。'**
-  String get errorsWorkspaceTooLarge;
-
-  /// No description provided for @errorsLoginAccountChanged.
-  ///
-  /// In ja, this message translates to:
-  /// **'ログインアカウントが変わりました。画面を開き直してください。'**
-  String get errorsLoginAccountChanged;
-
   /// No description provided for @errorsInvalidWorkspace.
   ///
   /// In ja, this message translates to:
   /// **'保存データの形式やサイズを確認してください。'**
   String get errorsInvalidWorkspace;
-
-  /// No description provided for @errorsConflict.
-  ///
-  /// In ja, this message translates to:
-  /// **'別の画面で更新されています。最新データを読み込んでから再試行してください。'**
-  String get errorsConflict;
-
-  /// No description provided for @errorsWorkspaceSaveFailed.
-  ///
-  /// In ja, this message translates to:
-  /// **'保存できませんでした。入力内容を残したまま再試行できます。'**
-  String get errorsWorkspaceSaveFailed;
-
-  /// No description provided for @errorsGuestReadFailed.
-  ///
-  /// In ja, this message translates to:
-  /// **'ブラウザーの保存データを読み込めません。元のデータは変更していません。'**
-  String get errorsGuestReadFailed;
 
   /// No description provided for @errorsGuestQuotaExceeded.
   ///
@@ -2528,23 +2438,11 @@ abstract class AppLocalizations {
   /// **'保存できるデータ量を超えています。単語リストや記録を整理してください。'**
   String get errorsGuestQuotaExceeded;
 
-  /// No description provided for @errorsGuestWriteFailed.
-  ///
-  /// In ja, this message translates to:
-  /// **'ブラウザーに保存できません。空き容量や保存設定を確認して再試行してください。'**
-  String get errorsGuestWriteFailed;
-
   /// No description provided for @errorsLoadFailed.
   ///
   /// In ja, this message translates to:
   /// **'読み込みに失敗しました。'**
   String get errorsLoadFailed;
-
-  /// No description provided for @errorsSaveFailed.
-  ///
-  /// In ja, this message translates to:
-  /// **'保存に失敗しました。もう一度お試しください。'**
-  String get errorsSaveFailed;
 
   /// No description provided for @errorsListNameRequired.
   ///
@@ -2591,8 +2489,62 @@ abstract class AppLocalizations {
   /// No description provided for @errorsPackFollowed.
   ///
   /// In ja, this message translates to:
-  /// **'公式パックの単語リストは編集・削除できません。複製すると自分のリストとして編集できます。'**
+  /// **'公式パックは編集できません。複製すると自分のパックとして編集できます'**
   String get errorsPackFollowed;
+
+  /// No description provided for @errorsFollowLimit.
+  ///
+  /// In ja, this message translates to:
+  /// **'公式パックは{max}個までフォローできます。'**
+  String errorsFollowLimit(String max);
+
+  /// No description provided for @errorsPackNameRequired.
+  ///
+  /// In ja, this message translates to:
+  /// **'パック名を入力してください'**
+  String get errorsPackNameRequired;
+
+  /// No description provided for @errorsPackNameDuplicate.
+  ///
+  /// In ja, this message translates to:
+  /// **'同じ名前のパックがあります'**
+  String get errorsPackNameDuplicate;
+
+  /// No description provided for @errorsPackListsRequired.
+  ///
+  /// In ja, this message translates to:
+  /// **'パックにまとめる単語リストを1つ以上選んでください。'**
+  String get errorsPackListsRequired;
+
+  /// No description provided for @errorsPackDeleted.
+  ///
+  /// In ja, this message translates to:
+  /// **'このパックは削除されています'**
+  String get errorsPackDeleted;
+
+  /// No description provided for @errorsLevelsConflict.
+  ///
+  /// In ja, this message translates to:
+  /// **'同じパックに、難易度（難易度がないリストは名前）が同じリストがあります'**
+  String get errorsLevelsConflict;
+
+  /// No description provided for @errorsTooManyLevels.
+  ///
+  /// In ja, this message translates to:
+  /// **'難易度は1つまでです。'**
+  String get errorsTooManyLevels;
+
+  /// No description provided for @errorsPackFileUnreadable.
+  ///
+  /// In ja, this message translates to:
+  /// **'単語パックのファイルとして読み込めませんでした'**
+  String get errorsPackFileUnreadable;
+
+  /// No description provided for @errorsInvalidPackFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'このファイルの中に、保存できる上限を超える項目があります'**
+  String get errorsInvalidPackFile;
 
   /// No description provided for @errorsListLimit.
   ///
@@ -3230,65 +3182,1385 @@ abstract class AppLocalizations {
   /// **'クラウド'**
   String get interestsNameCloud;
 
-  /// No description provided for @settingsPacksHeading.
-  ///
-  /// In ja, this message translates to:
-  /// **'公式パック'**
-  String get settingsPacksHeading;
-
-  /// No description provided for @settingsPacksDescription.
-  ///
-  /// In ja, this message translates to:
-  /// **'関心を選んで、入門の公式パックのリストを単語リストに追加します（はじめにのツアー）。'**
-  String get settingsPacksDescription;
-
-  /// No description provided for @settingsPacksOpen.
-  ///
-  /// In ja, this message translates to:
-  /// **'関心から公式パックを追加'**
-  String get settingsPacksOpen;
-
-  /// No description provided for @settingsRomajiHeading.
-  ///
-  /// In ja, this message translates to:
-  /// **'日本語のローマ字入力'**
-  String get settingsRomajiHeading;
-
-  /// No description provided for @settingsRomajiDescription.
-  ///
-  /// In ja, this message translates to:
-  /// **'かなを入力する単語は、日本語入力をオフにしてローマ字で入力できます。し → shi・si、しゃ → sha・sya のように、よく使うつづりはどれも正解になります。日本語入力で確定したかなも正解になります。練習中は入力欄の下にローマ字の例が出ます。'**
-  String get settingsRomajiDescription;
-
-  /// No description provided for @settingsRomajiKana.
-  ///
-  /// In ja, this message translates to:
-  /// **'かな'**
-  String get settingsRomajiKana;
-
-  /// No description provided for @settingsRomajiKeys.
-  ///
-  /// In ja, this message translates to:
-  /// **'入力するキー'**
-  String get settingsRomajiKeys;
-
-  /// No description provided for @settingsRomajiSyllabicN.
-  ///
-  /// In ja, this message translates to:
-  /// **'ん：次が子音（な行・や行を除く）のときは n 1つでも入力できます（かんじ → kanji）。'**
-  String get settingsRomajiSyllabicN;
-
-  /// No description provided for @settingsRomajiSmallTsu.
-  ///
-  /// In ja, this message translates to:
-  /// **'っ：次のかなの子音を重ねても入力できます（きって → kitte、まっちゃ → maccha）。'**
-  String get settingsRomajiSmallTsu;
-
   /// No description provided for @practiceWordRomaji.
   ///
   /// In ja, this message translates to:
   /// **'ローマ字'**
   String get practiceWordRomaji;
+
+  /// No description provided for @navLinksInput.
+  ///
+  /// In ja, this message translates to:
+  /// **'入力'**
+  String get navLinksInput;
+
+  /// No description provided for @inputTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'入力'**
+  String get inputTitle;
+
+  /// No description provided for @inputDescription.
+  ///
+  /// In ja, this message translates to:
+  /// **'練習で文字を入力するときの設定です。'**
+  String get inputDescription;
+
+  /// No description provided for @inputNote.
+  ///
+  /// In ja, this message translates to:
+  /// **'この設定はこのアプリに保存されます。'**
+  String get inputNote;
+
+  /// No description provided for @inputSimpleSpecialHeading.
+  ///
+  /// In ja, this message translates to:
+  /// **'特殊文字の簡易入力'**
+  String get inputSimpleSpecialHeading;
+
+  /// No description provided for @inputSimpleSpecialDescription.
+  ///
+  /// In ja, this message translates to:
+  /// **'チェコ語やスペイン語などの í・ó・ñ・č のように、アクセントやティルダなどの記号が付いた文字を、記号のない文字（i・o・n・c）で入力できるようにします。記号付きの文字をそのまま入力しても正解になります。 ロシア語のキリル文字も、привет → privet、школа → shkola、я → ya のようにラテン文字で入力できます。キリル文字の直接入力も正解になります。'**
+  String get inputSimpleSpecialDescription;
+
+  /// No description provided for @inputSimpleSpecialLabel.
+  ///
+  /// In ja, this message translates to:
+  /// **'特殊文字の簡易入力を使う'**
+  String get inputSimpleSpecialLabel;
+
+  /// No description provided for @inputSimpleSpecialHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'ONにすると、á → a、č → c、ш → sh、я → ya のように入力できます。'**
+  String get inputSimpleSpecialHint;
+
+  /// No description provided for @inputIgnoreCaseHeading.
+  ///
+  /// In ja, this message translates to:
+  /// **'大文字・小文字を区別しない'**
+  String get inputIgnoreCaseHeading;
+
+  /// No description provided for @inputIgnoreCaseDescription.
+  ///
+  /// In ja, this message translates to:
+  /// **'A と a のように、大文字と小文字を同じ文字として扱います。Shift キーを押さずに入力しても、押して入力しても正解になります。'**
+  String get inputIgnoreCaseDescription;
+
+  /// No description provided for @inputIgnoreCaseLabel.
+  ///
+  /// In ja, this message translates to:
+  /// **'大文字・小文字を区別しない'**
+  String get inputIgnoreCaseLabel;
+
+  /// No description provided for @inputIgnoreCaseHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'ONにすると、A や É などの大文字を a や é と入力しても正解になります（逆も同じです）。'**
+  String get inputIgnoreCaseHint;
+
+  /// No description provided for @inputSimpleTableHeading.
+  ///
+  /// In ja, this message translates to:
+  /// **'簡易入力の対応表'**
+  String get inputSimpleTableHeading;
+
+  /// No description provided for @inputSimpleTableDescription.
+  ///
+  /// In ja, this message translates to:
+  /// **'特殊文字の簡易入力をONにしたときに、それぞれの文字の代わりに入力できるキーです。'**
+  String get inputSimpleTableDescription;
+
+  /// No description provided for @inputSimpleTableLatin.
+  ///
+  /// In ja, this message translates to:
+  /// **'記号付きのラテン文字'**
+  String get inputSimpleTableLatin;
+
+  /// No description provided for @inputSimpleTableOther.
+  ///
+  /// In ja, this message translates to:
+  /// **'そのほかの記号'**
+  String get inputSimpleTableOther;
+
+  /// No description provided for @inputSimpleTableCyrillic.
+  ///
+  /// In ja, this message translates to:
+  /// **'キリル文字（ロシア語）'**
+  String get inputSimpleTableCyrillic;
+
+  /// No description provided for @inputSimpleTableLetter.
+  ///
+  /// In ja, this message translates to:
+  /// **'文字'**
+  String get inputSimpleTableLetter;
+
+  /// No description provided for @inputSimpleTableKey.
+  ///
+  /// In ja, this message translates to:
+  /// **'入力するキー'**
+  String get inputSimpleTableKey;
+
+  /// No description provided for @inputSimpleTableCapitals.
+  ///
+  /// In ja, this message translates to:
+  /// **'大文字も同じように入力できます（Á → A、Ш → Sh または SH）。'**
+  String get inputSimpleTableCapitals;
+
+  /// No description provided for @inputRomajiHeading.
+  ///
+  /// In ja, this message translates to:
+  /// **'日本語のローマ字入力'**
+  String get inputRomajiHeading;
+
+  /// No description provided for @inputRomajiDescription.
+  ///
+  /// In ja, this message translates to:
+  /// **'かなを入力する単語は、日本語入力をオフにしてローマ字で入力できます。し → shi・si、しゃ → sha・sya のように、よく使うつづりはどれも正解になります。日本語入力で確定したかなも正解になります。練習中は入力欄の下にローマ字の例が出ます。'**
+  String get inputRomajiDescription;
+
+  /// No description provided for @inputRomajiKana.
+  ///
+  /// In ja, this message translates to:
+  /// **'かな'**
+  String get inputRomajiKana;
+
+  /// No description provided for @inputRomajiKeys.
+  ///
+  /// In ja, this message translates to:
+  /// **'入力するキー'**
+  String get inputRomajiKeys;
+
+  /// No description provided for @inputRomajiSyllabicN.
+  ///
+  /// In ja, this message translates to:
+  /// **'次が子音（な行・や行を除く）のときは n 1つでも入力できます（かんじ → kanji）。'**
+  String get inputRomajiSyllabicN;
+
+  /// No description provided for @inputRomajiSmallTsu.
+  ///
+  /// In ja, this message translates to:
+  /// **'次のかなの子音を重ねても入力できます（きって → kitte、まっちゃ → maccha）。'**
+  String get inputRomajiSmallTsu;
+
+  /// No description provided for @practiceWordSimpleKeys.
+  ///
+  /// In ja, this message translates to:
+  /// **'簡易入力'**
+  String get practiceWordSimpleKeys;
+
+  /// No description provided for @practiceWordSimpleKeysAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'すべての対応表'**
+  String get practiceWordSimpleKeysAll;
+
+  /// No description provided for @practiceRecallToggle.
+  ///
+  /// In ja, this message translates to:
+  /// **'思い出して打つ'**
+  String get practiceRecallToggle;
+
+  /// No description provided for @practiceRecallReveal.
+  ///
+  /// In ja, this message translates to:
+  /// **'答えを見る'**
+  String get practiceRecallReveal;
+
+  /// No description provided for @practiceRecallNoHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'ヒントがありません'**
+  String get practiceRecallNoHint;
+
+  /// No description provided for @practiceRecallResultHeading.
+  ///
+  /// In ja, this message translates to:
+  /// **'思い出して打つ'**
+  String get practiceRecallResultHeading;
+
+  /// No description provided for @practiceResultReviewNote.
+  ///
+  /// In ja, this message translates to:
+  /// **'間違えた単語のおさらいは記録しません。'**
+  String get practiceResultReviewNote;
+
+  /// No description provided for @practiceResultReviewNoteWeak.
+  ///
+  /// In ja, this message translates to:
+  /// **'このおさらいは記録しません。ミスなく打てた単語は、苦手な単語から外れます。'**
+  String get practiceResultReviewNoteWeak;
+
+  /// No description provided for @practiceResultReviewing.
+  ///
+  /// In ja, this message translates to:
+  /// **'間違えた {p0} 語のおさらい（記録しません）'**
+  String practiceResultReviewing(int p0);
+
+  /// No description provided for @practiceResultReviewingWeak.
+  ///
+  /// In ja, this message translates to:
+  /// **'苦手な {p0} 語のおさらい（記録しません）'**
+  String practiceResultReviewingWeak(int p0);
+
+  /// No description provided for @practiceResultMissedTile.
+  ///
+  /// In ja, this message translates to:
+  /// **'間違えた単語'**
+  String get practiceResultMissedTile;
+
+  /// No description provided for @practiceResultMissedOf.
+  ///
+  /// In ja, this message translates to:
+  /// **'/ {p0} 語'**
+  String practiceResultMissedOf(int p0);
+
+  /// No description provided for @practiceResultMissedTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'間違えた単語'**
+  String get practiceResultMissedTitle;
+
+  /// No description provided for @practiceResultMissedNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'間違えた単語はありません。'**
+  String get practiceResultMissedNone;
+
+  /// No description provided for @practiceResultMissedTyped.
+  ///
+  /// In ja, this message translates to:
+  /// **'{p0}文字目で {p1} と打った'**
+  String practiceResultMissedTyped(int p0, String p1);
+
+  /// No description provided for @practiceResultMissedWrote.
+  ///
+  /// In ja, this message translates to:
+  /// **'「{p0}」と書いた'**
+  String practiceResultMissedWrote(String p0);
+
+  /// No description provided for @practiceResultMissedRevealed.
+  ///
+  /// In ja, this message translates to:
+  /// **'答えを見た'**
+  String get practiceResultMissedRevealed;
+
+  /// No description provided for @practiceResultMissedSkipped.
+  ///
+  /// In ja, this message translates to:
+  /// **'飛ばした'**
+  String get practiceResultMissedSkipped;
+
+  /// No description provided for @practiceResultMissedSpace.
+  ///
+  /// In ja, this message translates to:
+  /// **'スペース'**
+  String get practiceResultMissedSpace;
+
+  /// No description provided for @practiceResultMissedCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'{p0}回'**
+  String practiceResultMissedCount(int p0);
+
+  /// No description provided for @practiceResultMissedReview.
+  ///
+  /// In ja, this message translates to:
+  /// **'間違えた {p0} 語だけ練習する'**
+  String practiceResultMissedReview(int p0);
+
+  /// No description provided for @dashboardWeakTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'苦手な単語'**
+  String get dashboardWeakTitle;
+
+  /// No description provided for @dashboardWeakDescription.
+  ///
+  /// In ja, this message translates to:
+  /// **'リストごとに、直近{p0}回の練習（Handwriting を除く）で間違えた単語を、間違えた回の多い順に表示します。苦手な単語だけの練習でミスなく打てた単語は、ここから外れます。'**
+  String dashboardWeakDescription(int p0);
+
+  /// No description provided for @dashboardWeakNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'まだ苦手な単語はありません。練習で間違えた単語がここに出ます。'**
+  String get dashboardWeakNone;
+
+  /// No description provided for @dashboardWeakWordsOf.
+  ///
+  /// In ja, this message translates to:
+  /// **'{p0} の苦手な単語'**
+  String dashboardWeakWordsOf(String p0);
+
+  /// No description provided for @dashboardWeakRuns.
+  ///
+  /// In ja, this message translates to:
+  /// **'{p0}回'**
+  String dashboardWeakRuns(int p0);
+
+  /// No description provided for @dashboardWeakMore.
+  ///
+  /// In ja, this message translates to:
+  /// **'ほか {p0} 語'**
+  String dashboardWeakMore(int p0);
+
+  /// No description provided for @dashboardWeakPractice.
+  ///
+  /// In ja, this message translates to:
+  /// **'苦手な {p0} 語だけ練習する'**
+  String dashboardWeakPractice(int p0);
+
+  /// No description provided for @dashboardWeakPracticeList.
+  ///
+  /// In ja, this message translates to:
+  /// **'{p0} の苦手な {p1} 語だけ練習する'**
+  String dashboardWeakPracticeList(String p0, int p1);
+
+  /// No description provided for @commonDeleteDeleting.
+  ///
+  /// In ja, this message translates to:
+  /// **'削除中…'**
+  String get commonDeleteDeleting;
+
+  /// No description provided for @commonDeleteDescription.
+  ///
+  /// In ja, this message translates to:
+  /// **'{description} この操作は取り消せません。'**
+  String commonDeleteDescription(String description);
+
+  /// No description provided for @commonFormSaving.
+  ///
+  /// In ja, this message translates to:
+  /// **'保存中…'**
+  String get commonFormSaving;
+
+  /// No description provided for @interestsDescription.
+  ///
+  /// In ja, this message translates to:
+  /// **'選んだ関心に合う公式パックをフォローできます。公式パックの一覧でも、合うパックを先に表示します。'**
+  String get interestsDescription;
+
+  /// No description provided for @interestsTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'関心'**
+  String get interestsTitle;
+
+  /// No description provided for @wordListsCatalogBack.
+  ///
+  /// In ja, this message translates to:
+  /// **'パックの一覧へ'**
+  String get wordListsCatalogBack;
+
+  /// No description provided for @wordListsCatalogChangeInterests.
+  ///
+  /// In ja, this message translates to:
+  /// **'関心を変える'**
+  String get wordListsCatalogChangeInterests;
+
+  /// No description provided for @wordListsCatalogDescription.
+  ///
+  /// In ja, this message translates to:
+  /// **'あらかじめ用意されたパックです。フォローすると公式の内容がそのまま使え、更新にも自動で追随します。編集はできませんが、複製すると自分のパックにできます。'**
+  String get wordListsCatalogDescription;
+
+  /// No description provided for @wordListsCatalogFollow.
+  ///
+  /// In ja, this message translates to:
+  /// **'フォローする'**
+  String get wordListsCatalogFollow;
+
+  /// No description provided for @wordListsCatalogFollowPack.
+  ///
+  /// In ja, this message translates to:
+  /// **'{p0} をフォローする'**
+  String wordListsCatalogFollowPack(String p0);
+
+  /// No description provided for @wordListsCatalogFollowed.
+  ///
+  /// In ja, this message translates to:
+  /// **'「{p0}」をフォローしました'**
+  String wordListsCatalogFollowed(String p0);
+
+  /// No description provided for @wordListsCatalogFollowing.
+  ///
+  /// In ja, this message translates to:
+  /// **'フォロー中'**
+  String get wordListsCatalogFollowing;
+
+  /// No description provided for @wordListsCatalogFull.
+  ///
+  /// In ja, this message translates to:
+  /// **'公式パックは{p0}個までフォローできます。使わないパックのフォローを解除してください。'**
+  String wordListsCatalogFull(int p0);
+
+  /// No description provided for @wordListsCatalogMatching.
+  ///
+  /// In ja, this message translates to:
+  /// **'関心に合うパック'**
+  String get wordListsCatalogMatching;
+
+  /// No description provided for @wordListsCatalogNoMatching.
+  ///
+  /// In ja, this message translates to:
+  /// **'関心に合うパックはまだありません'**
+  String get wordListsCatalogNoMatching;
+
+  /// No description provided for @wordListsCatalogOpen.
+  ///
+  /// In ja, this message translates to:
+  /// **'開く'**
+  String get wordListsCatalogOpen;
+
+  /// No description provided for @wordListsCatalogOthers.
+  ///
+  /// In ja, this message translates to:
+  /// **'そのほかのパック'**
+  String get wordListsCatalogOthers;
+
+  /// No description provided for @wordListsCatalogTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'公式パック'**
+  String get wordListsCatalogTitle;
+
+  /// No description provided for @wordListsCatalogUnfollowPack.
+  ///
+  /// In ja, this message translates to:
+  /// **'{p0} のフォローを解除'**
+  String wordListsCatalogUnfollowPack(String p0);
+
+  /// No description provided for @wordListsDeleteExport.
+  ///
+  /// In ja, this message translates to:
+  /// **'CSVエクスポート'**
+  String get wordListsDeleteExport;
+
+  /// No description provided for @wordListsDeleteExportHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'単語はCSVに書き出して残せます（練習記録は含みません）。'**
+  String get wordListsDeleteExportHint;
+
+  /// No description provided for @wordListsDeleteLastInPack.
+  ///
+  /// In ja, this message translates to:
+  /// **'パック「{p0}」も削除されます。'**
+  String wordListsDeleteLastInPack(String p0);
+
+  /// No description provided for @wordListsDeleteNoRecords.
+  ///
+  /// In ja, this message translates to:
+  /// **'練習記録なし'**
+  String get wordListsDeleteNoRecords;
+
+  /// No description provided for @wordListsDeletePackDescription.
+  ///
+  /// In ja, this message translates to:
+  /// **'{p0}リストと{p1}件の記録も削除されます。'**
+  String wordListsDeletePackDescription(int p0, int p1);
+
+  /// No description provided for @wordListsDeletePackTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'{p0} を削除しますか？'**
+  String wordListsDeletePackTitle(String p0);
+
+  /// No description provided for @wordListsDeleteRecords.
+  ///
+  /// In ja, this message translates to:
+  /// **'練習記録 {p0}件（最終 {p1}）'**
+  String wordListsDeleteRecords(int p0, String p1);
+
+  /// No description provided for @wordListsDeleteWordCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'{p0}語'**
+  String wordListsDeleteWordCount(int p0);
+
+  /// No description provided for @wordListsEditorAddTag.
+  ///
+  /// In ja, this message translates to:
+  /// **'タグを選ぶ・作成する'**
+  String get wordListsEditorAddTag;
+
+  /// No description provided for @wordListsEditorAddingTo.
+  ///
+  /// In ja, this message translates to:
+  /// **'パック「{p0}」に追加します。'**
+  String wordListsEditorAddingTo(String p0);
+
+  /// No description provided for @wordListsEditorCategory.
+  ///
+  /// In ja, this message translates to:
+  /// **'カテゴリ（任意）'**
+  String get wordListsEditorCategory;
+
+  /// No description provided for @wordListsEditorCategoryHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'使っているカテゴリから1つ選ぶか、入力して新しく作成します。一覧や練習画面で絞り込めます。'**
+  String get wordListsEditorCategoryHelp;
+
+  /// No description provided for @wordListsEditorCategoryPlaceholder.
+  ///
+  /// In ja, this message translates to:
+  /// **'プログラミング、語学など'**
+  String get wordListsEditorCategoryPlaceholder;
+
+  /// No description provided for @wordListsEditorChooseCategory.
+  ///
+  /// In ja, this message translates to:
+  /// **'カテゴリを選ぶ'**
+  String get wordListsEditorChooseCategory;
+
+  /// No description provided for @wordListsEditorClearCategory.
+  ///
+  /// In ja, this message translates to:
+  /// **'カテゴリを外す'**
+  String get wordListsEditorClearCategory;
+
+  /// No description provided for @wordListsEditorLevelPlaceholder.
+  ///
+  /// In ja, this message translates to:
+  /// **'初級など'**
+  String get wordListsEditorLevelPlaceholder;
+
+  /// No description provided for @wordListsEditorLevels.
+  ///
+  /// In ja, this message translates to:
+  /// **'難易度（任意）'**
+  String get wordListsEditorLevels;
+
+  /// No description provided for @wordListsEditorLevelsHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'練習画面で、パックの中のリストを選ぶのに使います。例：初級'**
+  String get wordListsEditorLevelsHelp;
+
+  /// No description provided for @wordListsEditorNewPack.
+  ///
+  /// In ja, this message translates to:
+  /// **'新しいパック（リスト名で作成）'**
+  String get wordListsEditorNewPack;
+
+  /// No description provided for @wordListsEditorPack.
+  ///
+  /// In ja, this message translates to:
+  /// **'パック'**
+  String get wordListsEditorPack;
+
+  /// No description provided for @wordListsEditorPackHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'リストを入れるパックです。ほかのパックを選ぶと、リストはそのパックに移ります。'**
+  String get wordListsEditorPackHelp;
+
+  /// No description provided for @wordListsEditorPackWillBeDeleted.
+  ///
+  /// In ja, this message translates to:
+  /// **'パック「{p0}」は削除されます。'**
+  String wordListsEditorPackWillBeDeleted(String p0);
+
+  /// No description provided for @wordListsEditorRemoveTag.
+  ///
+  /// In ja, this message translates to:
+  /// **'タグ「{p0}」を外す'**
+  String wordListsEditorRemoveTag(String p0);
+
+  /// No description provided for @wordListsEditorTagList.
+  ///
+  /// In ja, this message translates to:
+  /// **'付けたタグ'**
+  String get wordListsEditorTagList;
+
+  /// No description provided for @wordListsEditorTagPlaceholder.
+  ///
+  /// In ja, this message translates to:
+  /// **'Kotlin、PostgreSQLなど'**
+  String get wordListsEditorTagPlaceholder;
+
+  /// No description provided for @wordListsEditorTags.
+  ///
+  /// In ja, this message translates to:
+  /// **'タグ（任意）'**
+  String get wordListsEditorTags;
+
+  /// No description provided for @wordListsEditorTagsFull.
+  ///
+  /// In ja, this message translates to:
+  /// **'タグは{p0}個までです'**
+  String wordListsEditorTagsFull(int p0);
+
+  /// No description provided for @wordListsEditorTagsHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'使っているタグから選ぶか、入力して新しく作成します（{p0}個まで）。リスト名やタグでの検索に使えます。'**
+  String wordListsEditorTagsHelp(int p0);
+
+  /// No description provided for @wordListsEmptyCatalogLink.
+  ///
+  /// In ja, this message translates to:
+  /// **'公式パックをフォローする'**
+  String get wordListsEmptyCatalogLink;
+
+  /// No description provided for @wordListsEmptyPackDescription.
+  ///
+  /// In ja, this message translates to:
+  /// **'まだパックがありません。公式パックをフォローするか、新しいパックを作りましょう'**
+  String get wordListsEmptyPackDescription;
+
+  /// No description provided for @wordListsEmptyPackTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'単語パックはまだありません'**
+  String get wordListsEmptyPackTitle;
+
+  /// No description provided for @wordListsFilterAllCategories.
+  ///
+  /// In ja, this message translates to:
+  /// **'すべてのカテゴリ'**
+  String get wordListsFilterAllCategories;
+
+  /// No description provided for @wordListsFilterAllTags.
+  ///
+  /// In ja, this message translates to:
+  /// **'すべてのタグ'**
+  String get wordListsFilterAllTags;
+
+  /// No description provided for @wordListsFilterCategory.
+  ///
+  /// In ja, this message translates to:
+  /// **'カテゴリで絞り込む'**
+  String get wordListsFilterCategory;
+
+  /// No description provided for @wordListsFilterCategoryCurrent.
+  ///
+  /// In ja, this message translates to:
+  /// **'カテゴリ：{p0}'**
+  String wordListsFilterCategoryCurrent(String p0);
+
+  /// No description provided for @wordListsFilterClear.
+  ///
+  /// In ja, this message translates to:
+  /// **'絞り込みを解除'**
+  String get wordListsFilterClear;
+
+  /// No description provided for @wordListsFilterClearAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'検索と絞り込みを解除'**
+  String get wordListsFilterClearAll;
+
+  /// No description provided for @wordListsFilterClearTags.
+  ///
+  /// In ja, this message translates to:
+  /// **'タグの選択を解除'**
+  String get wordListsFilterClearTags;
+
+  /// No description provided for @wordListsFilterNoCategory.
+  ///
+  /// In ja, this message translates to:
+  /// **'カテゴリなし'**
+  String get wordListsFilterNoCategory;
+
+  /// No description provided for @wordListsFilterNoMatch.
+  ///
+  /// In ja, this message translates to:
+  /// **'条件に一致するパックはありません。'**
+  String get wordListsFilterNoMatch;
+
+  /// No description provided for @wordListsFilterOption.
+  ///
+  /// In ja, this message translates to:
+  /// **'{p0}（{p1}）'**
+  String wordListsFilterOption(String p0, int p1);
+
+  /// No description provided for @wordListsFilterSeparator.
+  ///
+  /// In ja, this message translates to:
+  /// **'・'**
+  String get wordListsFilterSeparator;
+
+  /// No description provided for @wordListsFilterTagsCurrent.
+  ///
+  /// In ja, this message translates to:
+  /// **'タグ：{p0}'**
+  String wordListsFilterTagsCurrent(String p0);
+
+  /// No description provided for @wordListsFilterTagsHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'選んだタグをすべて持つパック'**
+  String get wordListsFilterTagsHint;
+
+  /// No description provided for @wordListsFollowBadge.
+  ///
+  /// In ja, this message translates to:
+  /// **'公式'**
+  String get wordListsFollowBadge;
+
+  /// No description provided for @wordListsFollowConfirm.
+  ///
+  /// In ja, this message translates to:
+  /// **'フォロー解除する'**
+  String get wordListsFollowConfirm;
+
+  /// No description provided for @wordListsFollowConfirming.
+  ///
+  /// In ja, this message translates to:
+  /// **'解除中…'**
+  String get wordListsFollowConfirming;
+
+  /// No description provided for @wordListsFollowDescription.
+  ///
+  /// In ja, this message translates to:
+  /// **'「{p0}」のフォローを解除します。このパックの記録も消えます。'**
+  String wordListsFollowDescription(String p0);
+
+  /// No description provided for @wordListsFollowDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'「{p0}」のフォローを解除しました'**
+  String wordListsFollowDone(String p0);
+
+  /// No description provided for @wordListsFollowTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'「{p0}」のフォローを解除しますか？'**
+  String wordListsFollowTitle(String p0);
+
+  /// No description provided for @wordListsFollowUnfollow.
+  ///
+  /// In ja, this message translates to:
+  /// **'フォロー解除'**
+  String get wordListsFollowUnfollow;
+
+  /// No description provided for @wordListsImportReadFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルを読み込めませんでした。'**
+  String get wordListsImportReadFailed;
+
+  /// No description provided for @wordListsLabelsCategory.
+  ///
+  /// In ja, this message translates to:
+  /// **'カテゴリ'**
+  String get wordListsLabelsCategory;
+
+  /// No description provided for @wordListsLabelsTag.
+  ///
+  /// In ja, this message translates to:
+  /// **'タグ'**
+  String get wordListsLabelsTag;
+
+  /// No description provided for @wordListsManagerClearSearch.
+  ///
+  /// In ja, this message translates to:
+  /// **'検索をクリア'**
+  String get wordListsManagerClearSearch;
+
+  /// No description provided for @wordListsManagerCreateList.
+  ///
+  /// In ja, this message translates to:
+  /// **'単語リストを作成'**
+  String get wordListsManagerCreateList;
+
+  /// No description provided for @wordListsManagerCreatePack.
+  ///
+  /// In ja, this message translates to:
+  /// **'新しいパック'**
+  String get wordListsManagerCreatePack;
+
+  /// No description provided for @wordListsManagerFollowedCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'フォロー {p0} / {p1}パック'**
+  String wordListsManagerFollowedCount(int p0, int p1);
+
+  /// No description provided for @wordListsManagerFull.
+  ///
+  /// In ja, this message translates to:
+  /// **'自作の単語リストは{p0}件まで保存できます。使わなくなったリストを削除すると作成できます。フォローしたパックのリストは数えません。'**
+  String wordListsManagerFull(int p0);
+
+  /// No description provided for @wordListsManagerImportFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルから取り込む'**
+  String get wordListsManagerImportFile;
+
+  /// No description provided for @wordListsManagerLimitTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'自作のリストは{p0}件まで、公式パックは{p1}個までフォローできます。フォローしたパックのリストは自作の件数に数えません。'**
+  String wordListsManagerLimitTitle(int p0, int p1);
+
+  /// No description provided for @wordListsManagerOwnCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'自作 {p0} / {p1}'**
+  String wordListsManagerOwnCount(int p0, int p1);
+
+  /// No description provided for @wordListsOrderCurrent.
+  ///
+  /// In ja, this message translates to:
+  /// **'並び順：{p0}'**
+  String wordListsOrderCurrent(String p0);
+
+  /// No description provided for @wordListsPackAddList.
+  ///
+  /// In ja, this message translates to:
+  /// **'リストを追加'**
+  String get wordListsPackAddList;
+
+  /// No description provided for @wordListsPackCopy.
+  ///
+  /// In ja, this message translates to:
+  /// **'複製'**
+  String get wordListsPackCopy;
+
+  /// No description provided for @wordListsPackDelete.
+  ///
+  /// In ja, this message translates to:
+  /// **'削除'**
+  String get wordListsPackDelete;
+
+  /// No description provided for @wordListsPackEdit.
+  ///
+  /// In ja, this message translates to:
+  /// **'パックを編集'**
+  String get wordListsPackEdit;
+
+  /// No description provided for @wordListsPackExport.
+  ///
+  /// In ja, this message translates to:
+  /// **'書き出す'**
+  String get wordListsPackExport;
+
+  /// No description provided for @wordListsPackLists.
+  ///
+  /// In ja, this message translates to:
+  /// **'{p0}リスト'**
+  String wordListsPackLists(int p0);
+
+  /// No description provided for @wordListsPackListsOf.
+  ///
+  /// In ja, this message translates to:
+  /// **'{p0} のリスト'**
+  String wordListsPackListsOf(String p0);
+
+  /// No description provided for @wordListsPackMoreFor.
+  ///
+  /// In ja, this message translates to:
+  /// **'{p0} のパックの操作'**
+  String wordListsPackMoreFor(String p0);
+
+  /// No description provided for @wordListsPackPractice.
+  ///
+  /// In ja, this message translates to:
+  /// **'練習'**
+  String get wordListsPackPractice;
+
+  /// No description provided for @wordListsPackPracticed.
+  ///
+  /// In ja, this message translates to:
+  /// **'練習済み {p0}/{p1}'**
+  String wordListsPackPracticed(int p0, int p1);
+
+  /// No description provided for @wordListsPackWordCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'{p0}語'**
+  String wordListsPackWordCount(int p0);
+
+  /// No description provided for @wordListsPackEditorChoose.
+  ///
+  /// In ja, this message translates to:
+  /// **'単語リスト'**
+  String get wordListsPackEditorChoose;
+
+  /// No description provided for @wordListsPackEditorChooseFilter.
+  ///
+  /// In ja, this message translates to:
+  /// **'単語リストを名前で絞り込む'**
+  String get wordListsPackEditorChooseFilter;
+
+  /// No description provided for @wordListsPackEditorChooseHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'選んだリストは、今入っているパックからこのパックへ移ります。リストがなくなったパックは削除されます。'**
+  String get wordListsPackEditorChooseHelp;
+
+  /// No description provided for @wordListsPackEditorChosen.
+  ///
+  /// In ja, this message translates to:
+  /// **'{p0}件を選択中'**
+  String wordListsPackEditorChosen(int p0);
+
+  /// No description provided for @wordListsPackEditorCreateDescription.
+  ///
+  /// In ja, this message translates to:
+  /// **'パックの情報を入力し、パックにまとめる単語リストを選びます。リストはあとから追加できます。'**
+  String get wordListsPackEditorCreateDescription;
+
+  /// No description provided for @wordListsPackEditorCreateList.
+  ///
+  /// In ja, this message translates to:
+  /// **'単語リストを作成'**
+  String get wordListsPackEditorCreateList;
+
+  /// No description provided for @wordListsPackEditorCreateTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'パックを作成'**
+  String get wordListsPackEditorCreateTitle;
+
+  /// No description provided for @wordListsPackEditorCreated.
+  ///
+  /// In ja, this message translates to:
+  /// **'パック「{p0}」を作成しました。'**
+  String wordListsPackEditorCreated(String p0);
+
+  /// No description provided for @wordListsPackEditorDescriptionLabel.
+  ///
+  /// In ja, this message translates to:
+  /// **'説明（任意）'**
+  String get wordListsPackEditorDescriptionLabel;
+
+  /// No description provided for @wordListsPackEditorDescriptionPlaceholder.
+  ///
+  /// In ja, this message translates to:
+  /// **'このパックの内容など'**
+  String get wordListsPackEditorDescriptionPlaceholder;
+
+  /// No description provided for @wordListsPackEditorDrag.
+  ///
+  /// In ja, this message translates to:
+  /// **'{p0} をドラッグして並べ替え'**
+  String wordListsPackEditorDrag(String p0);
+
+  /// No description provided for @wordListsPackEditorDragTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'ドラッグして並べ替え'**
+  String get wordListsPackEditorDragTitle;
+
+  /// No description provided for @wordListsPackEditorEditDescription.
+  ///
+  /// In ja, this message translates to:
+  /// **'パックの情報と、中のリストの順番を変更します。'**
+  String get wordListsPackEditorEditDescription;
+
+  /// No description provided for @wordListsPackEditorEditTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'パックを編集'**
+  String get wordListsPackEditorEditTitle;
+
+  /// No description provided for @wordListsPackEditorInPack.
+  ///
+  /// In ja, this message translates to:
+  /// **'パック「{p0}」'**
+  String wordListsPackEditorInPack(String p0);
+
+  /// No description provided for @wordListsPackEditorLevels.
+  ///
+  /// In ja, this message translates to:
+  /// **'難易度: {p0}'**
+  String wordListsPackEditorLevels(String p0);
+
+  /// No description provided for @wordListsPackEditorListActions.
+  ///
+  /// In ja, this message translates to:
+  /// **'{p0} の操作'**
+  String wordListsPackEditorListActions(String p0);
+
+  /// No description provided for @wordListsPackEditorLists.
+  ///
+  /// In ja, this message translates to:
+  /// **'リスト'**
+  String get wordListsPackEditorLists;
+
+  /// No description provided for @wordListsPackEditorListsHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'つまみをドラッグするか、「…」のメニューで並べ替えます。'**
+  String get wordListsPackEditorListsHelp;
+
+  /// No description provided for @wordListsPackEditorName.
+  ///
+  /// In ja, this message translates to:
+  /// **'パック名'**
+  String get wordListsPackEditorName;
+
+  /// No description provided for @wordListsPackEditorNameHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'パックの一覧と、練習するパックの選択に表示されます。'**
+  String get wordListsPackEditorNameHelp;
+
+  /// No description provided for @wordListsPackEditorNoLevels.
+  ///
+  /// In ja, this message translates to:
+  /// **'難易度なし'**
+  String get wordListsPackEditorNoLevels;
+
+  /// No description provided for @wordListsPackEditorNoLists.
+  ///
+  /// In ja, this message translates to:
+  /// **'パックにまとめられる単語リストがありません。先に単語リストを作成してください。'**
+  String get wordListsPackEditorNoLists;
+
+  /// No description provided for @wordListsPackEditorNoMatch.
+  ///
+  /// In ja, this message translates to:
+  /// **'一致する単語リストはありません。'**
+  String get wordListsPackEditorNoMatch;
+
+  /// No description provided for @wordListsPackEditorUpdated.
+  ///
+  /// In ja, this message translates to:
+  /// **'パック「{p0}」を更新しました。'**
+  String wordListsPackEditorUpdated(String p0);
+
+  /// No description provided for @wordListsPackEditorWordCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'{p0}語'**
+  String wordListsPackEditorWordCount(int p0);
+
+  /// No description provided for @wordListsPageCatalog.
+  ///
+  /// In ja, this message translates to:
+  /// **'公式パック'**
+  String get wordListsPageCatalog;
+
+  /// No description provided for @wordListsPagePackDeleted.
+  ///
+  /// In ja, this message translates to:
+  /// **'パック「{p0}」を削除しました。'**
+  String wordListsPagePackDeleted(String p0);
+
+  /// No description provided for @wordListsPageUpdated.
+  ///
+  /// In ja, this message translates to:
+  /// **'「{p0}」を更新しました。'**
+  String wordListsPageUpdated(String p0);
+
+  /// No description provided for @wordListsRowExamples.
+  ///
+  /// In ja, this message translates to:
+  /// **'単語の例'**
+  String get wordListsRowExamples;
+
+  /// No description provided for @wordListsRowMoreActions.
+  ///
+  /// In ja, this message translates to:
+  /// **'その他の操作'**
+  String get wordListsRowMoreActions;
+
+  /// No description provided for @wordListsRowPractice.
+  ///
+  /// In ja, this message translates to:
+  /// **'練習'**
+  String get wordListsRowPractice;
+
+  /// No description provided for @wordListsRowRecordCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'{p0}件'**
+  String wordListsRowRecordCount(int p0);
+
+  /// No description provided for @navLinksWords.
+  ///
+  /// In ja, this message translates to:
+  /// **'単語一覧'**
+  String get navLinksWords;
+
+  /// No description provided for @navLinksInterests.
+  ///
+  /// In ja, this message translates to:
+  /// **'関心'**
+  String get navLinksInterests;
+
+  /// No description provided for @commonPackList.
+  ///
+  /// In ja, this message translates to:
+  /// **'{p0} › {p1}'**
+  String commonPackList(String p0, String p1);
+
+  /// No description provided for @wordListsWordsTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'単語一覧'**
+  String get wordListsWordsTitle;
+
+  /// No description provided for @wordListsWordsDescription.
+  ///
+  /// In ja, this message translates to:
+  /// **'単語リストを選ぶと、そのリストの入力する文字と補足を一覧で表示します。'**
+  String get wordListsWordsDescription;
+
+  /// No description provided for @wordListsWordsLists.
+  ///
+  /// In ja, this message translates to:
+  /// **'単語リスト'**
+  String get wordListsWordsLists;
+
+  /// No description provided for @wordListsWordsFilter.
+  ///
+  /// In ja, this message translates to:
+  /// **'リスト名・カテゴリ・タグで絞り込む'**
+  String get wordListsWordsFilter;
+
+  /// No description provided for @wordListsWordsNoMatch.
+  ///
+  /// In ja, this message translates to:
+  /// **'一致するリストがありません。'**
+  String get wordListsWordsNoMatch;
+
+  /// No description provided for @wordListsWordsCandidates.
+  ///
+  /// In ja, this message translates to:
+  /// **'単語リストの候補'**
+  String get wordListsWordsCandidates;
+
+  /// No description provided for @wordListsWordsPickerTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'単語リストを選ぶ'**
+  String get wordListsWordsPickerTitle;
+
+  /// No description provided for @wordListsWordsPickerDescription.
+  ///
+  /// In ja, this message translates to:
+  /// **'選んだリストの単語を一覧で表示します。'**
+  String get wordListsWordsPickerDescription;
+
+  /// No description provided for @wordListsWordsSwitch.
+  ///
+  /// In ja, this message translates to:
+  /// **'リストを選ぶ'**
+  String get wordListsWordsSwitch;
+
+  /// No description provided for @wordListsWordsSwitchList.
+  ///
+  /// In ja, this message translates to:
+  /// **'単語リストを選ぶ（現在: {p0}）'**
+  String wordListsWordsSwitchList(String p0);
+
+  /// No description provided for @wordListsWordsWordCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'{p0}語'**
+  String wordListsWordsWordCount(int p0);
+
+  /// No description provided for @wordListsWordsPractice.
+  ///
+  /// In ja, this message translates to:
+  /// **'練習'**
+  String get wordListsWordsPractice;
+
+  /// No description provided for @wordListsWordsPracticeList.
+  ///
+  /// In ja, this message translates to:
+  /// **'{p0} を練習'**
+  String wordListsWordsPracticeList(String p0);
+
+  /// No description provided for @wordListsWordsEdit.
+  ///
+  /// In ja, this message translates to:
+  /// **'編集'**
+  String get wordListsWordsEdit;
+
+  /// No description provided for @wordListsWordsEditList.
+  ///
+  /// In ja, this message translates to:
+  /// **'{p0} を編集'**
+  String wordListsWordsEditList(String p0);
+
+  /// No description provided for @wordListsWordsNumber.
+  ///
+  /// In ja, this message translates to:
+  /// **'番号'**
+  String get wordListsWordsNumber;
+
+  /// No description provided for @practiceOptionsSelected.
+  ///
+  /// In ja, this message translates to:
+  /// **'{p0} を選択中'**
+  String practiceOptionsSelected(String p0);
+
+  /// No description provided for @practiceOptionsSelect.
+  ///
+  /// In ja, this message translates to:
+  /// **'{p0} を選択'**
+  String practiceOptionsSelect(String p0);
+
+  /// No description provided for @practiceOptionsGroupSelected.
+  ///
+  /// In ja, this message translates to:
+  /// **'{p0} · {p1}'**
+  String practiceOptionsGroupSelected(String p0, String p1);
+
+  /// No description provided for @practiceOptionsGroupLists.
+  ///
+  /// In ja, this message translates to:
+  /// **'{p0}リスト · 難易度を選ぶ'**
+  String practiceOptionsGroupLists(int p0);
+
+  /// No description provided for @practiceOptionsGroupListsPlain.
+  ///
+  /// In ja, this message translates to:
+  /// **'{p0}リスト · リストを選ぶ'**
+  String practiceOptionsGroupListsPlain(int p0);
+
+  /// No description provided for @practiceOptionsLevels.
+  ///
+  /// In ja, this message translates to:
+  /// **'{p0} の難易度'**
+  String practiceOptionsLevels(String p0);
+
+  /// No description provided for @practiceOptionsListsOf.
+  ///
+  /// In ja, this message translates to:
+  /// **'{p0} のリスト'**
+  String practiceOptionsListsOf(String p0);
+
+  /// No description provided for @practiceOptionsChooseLevel.
+  ///
+  /// In ja, this message translates to:
+  /// **'難易度を選んでください。'**
+  String get practiceOptionsChooseLevel;
+
+  /// No description provided for @practiceOptionsChooseList.
+  ///
+  /// In ja, this message translates to:
+  /// **'リストを選んでください。'**
+  String get practiceOptionsChooseList;
+
+  /// No description provided for @practiceOptionsMatch.
+  ///
+  /// In ja, this message translates to:
+  /// **'検索に一致'**
+  String get practiceOptionsMatch;
+
+  /// No description provided for @interestsChildrenLabel.
+  ///
+  /// In ja, this message translates to:
+  /// **'{p0}の関心'**
+  String interestsChildrenLabel(String p0);
+
+  /// No description provided for @interestsPacksTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'関心に合う公式パック'**
+  String get interestsPacksTitle;
+
+  /// No description provided for @interestsPacksDescription.
+  ///
+  /// In ja, this message translates to:
+  /// **'スイッチをオンにしたパックを「追加」でフォローします。フォロー中のパックのスイッチをオフにすると、フォローを解除します。チェックを付けたパックは、下の「まとめてフォロー」「まとめて解除」で一度にフォローしたり、フォローを解除したりできます。'**
+  String get interestsPacksDescription;
+
+  /// No description provided for @interestsPacksPick.
+  ///
+  /// In ja, this message translates to:
+  /// **'関心を選ぶと、合う公式パックがここに並びます。'**
+  String get interestsPacksPick;
+
+  /// No description provided for @interestsPacksNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'選んだ関心に合う公式パックはありません。'**
+  String get interestsPacksNone;
+
+  /// No description provided for @interestsPacksLists.
+  ///
+  /// In ja, this message translates to:
+  /// **'含まれる単語リスト'**
+  String get interestsPacksLists;
+
+  /// No description provided for @interestsPacksSeparator.
+  ///
+  /// In ja, this message translates to:
+  /// **'、'**
+  String get interestsPacksSeparator;
+
+  /// No description provided for @interestsPacksSwitch.
+  ///
+  /// In ja, this message translates to:
+  /// **'{p0} をフォローする'**
+  String interestsPacksSwitch(String p0);
+
+  /// No description provided for @interestsPacksSelect.
+  ///
+  /// In ja, this message translates to:
+  /// **'{p0} を選ぶ'**
+  String interestsPacksSelect(String p0);
+
+  /// No description provided for @interestsPacksSelectAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'すべて選択'**
+  String get interestsPacksSelectAll;
+
+  /// No description provided for @interestsPacksSelected.
+  ///
+  /// In ja, this message translates to:
+  /// **'{p0}個を選択中'**
+  String interestsPacksSelected(int p0);
+
+  /// No description provided for @interestsPacksFollowSelected.
+  ///
+  /// In ja, this message translates to:
+  /// **'まとめてフォロー'**
+  String get interestsPacksFollowSelected;
+
+  /// No description provided for @interestsPacksUnfollowSelected.
+  ///
+  /// In ja, this message translates to:
+  /// **'まとめて解除'**
+  String get interestsPacksUnfollowSelected;
+
+  /// No description provided for @interestsPacksAdd.
+  ///
+  /// In ja, this message translates to:
+  /// **'追加'**
+  String get interestsPacksAdd;
+
+  /// No description provided for @interestsPacksSaving.
+  ///
+  /// In ja, this message translates to:
+  /// **'保存中…'**
+  String get interestsPacksSaving;
+
+  /// No description provided for @interestsPacksDoneFollowed.
+  ///
+  /// In ja, this message translates to:
+  /// **'{p0}個のパックをフォローしました。'**
+  String interestsPacksDoneFollowed(int p0);
+
+  /// No description provided for @interestsPacksDoneUnfollowed.
+  ///
+  /// In ja, this message translates to:
+  /// **'{p0}個のパックのフォローを解除しました。'**
+  String interestsPacksDoneUnfollowed(int p0);
+
+  /// No description provided for @interestsPacksConfirmTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'フォローの解除を含みます'**
+  String get interestsPacksConfirmTitle;
+
+  /// No description provided for @interestsPacksConfirmDescription.
+  ///
+  /// In ja, this message translates to:
+  /// **'{p0}のフォローを解除します。これらのパックの記録も消えます。'**
+  String interestsPacksConfirmDescription(String p0);
 
   /// No description provided for @settingsAppearanceHeading.
   ///
@@ -3361,6 +4633,18 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'手書きのモデルをダウンロードできませんでした。ネットワークの接続と空き容量を確認してください。'**
   String get errorsWritingModelUnavailable;
+
+  /// No description provided for @errorsSaveFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'保存に失敗しました。もう一度お試しください。'**
+  String get errorsSaveFailed;
+
+  /// No description provided for @wordListsEditorFirstError.
+  ///
+  /// In ja, this message translates to:
+  /// **'最初のエラーへ移動'**
+  String get wordListsEditorFirstError;
 }
 
 class _AppLocalizationsDelegate

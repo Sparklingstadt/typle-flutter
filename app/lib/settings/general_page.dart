@@ -1,17 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:typle_core/typle_core.dart';
 
 import '../design/typle_colors.dart';
-import '../design/widgets/badge.dart';
 import '../design/widgets/page_layout.dart';
-import '../design/widgets/typle_button.dart';
+import '../design/widgets/settings_card.dart';
 import '../l10n/app_localizations.dart';
 import '../state/providers.dart';
 import '../storage/settings_store.dart';
+import '../state/save_setting.dart';
 
-/// 一般（Swift 版の `GeneralSettingsView`）：表示言語・外観・公式パックの追加（はじめにのツアーへ）・ローマ字入力の対応表。
+/// 一般（Swift 版の `GeneralSettingsView`）：表示言語と外観。文字の打ち方は入力（`InputPage`）、関心と合う公式パックは
+/// 関心（`InterestsPage`）にある。
 class GeneralPage extends ConsumerWidget {
   const GeneralPage({super.key});
 
@@ -19,7 +18,8 @@ class GeneralPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final settings = ref.watch(settingsProvider);
-    final notifier = ref.read(settingsProvider.notifier);
+    void save(Future<void> Function(SettingsNotifier s) change) =>
+        saveSetting(ref, l, change);
     // 保存した言語がないときは、表示している言語が使われている。
     final language = settings.language?.name ?? l.localeName;
 
@@ -29,7 +29,7 @@ class GeneralPage extends ConsumerWidget {
       description: l.settingsDescription,
       maxWidth: 832,
       children: [
-        _SettingsCard(
+        SettingsCard(
           icon: Icons.translate,
           title: l.settingsLanguageHeading,
           description: l.settingsLanguageDescription,
@@ -42,7 +42,7 @@ class GeneralPage extends ConsumerWidget {
                   title: l.settingsLanguageNamesJa,
                   subtitle: l.settingsLanguagesJa,
                   currentLabel: l.settingsLanguageCurrent,
-                  onTap: () => notifier.setLanguage(AppLanguage.ja),
+                  onTap: () => save((s) => s.setLanguage(AppLanguage.ja)),
                 ),
                 _Choice(
                   key: const Key('language-en'),
@@ -50,14 +50,14 @@ class GeneralPage extends ConsumerWidget {
                   title: l.settingsLanguageNamesEn,
                   subtitle: l.settingsLanguagesEn,
                   currentLabel: l.settingsLanguageCurrent,
-                  onTap: () => notifier.setLanguage(AppLanguage.en),
+                  onTap: () => save((s) => s.setLanguage(AppLanguage.en)),
                 ),
               ],
             ),
             _Note(l.settingsLanguageNote),
           ],
         ),
-        _SettingsCard(
+        SettingsCard(
           icon: Icons.brightness_6_outlined,
           title: l.settingsAppearanceHeading,
           description: l.settingsAppearanceDescription,
@@ -74,87 +74,13 @@ class GeneralPage extends ConsumerWidget {
                     selected: settings.appearance == value,
                     title: label,
                     currentLabel: l.settingsAppearanceCurrent,
-                    onTap: () => notifier.setAppearance(value),
+                    onTap: () => save((s) => s.setAppearance(value)),
                   ),
               ],
             ),
           ],
         ),
-        _SettingsCard(
-          icon: Icons.inventory_2_outlined,
-          title: l.settingsPacksHeading,
-          description: l.settingsPacksDescription,
-          children: [
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TypleButton(
-                key: const Key('settings-packs-open'),
-                variant: TypleButtonVariant.outline,
-                onPressed: () => context.push('/welcome'),
-                child: Text(l.settingsPacksOpen),
-              ),
-            ),
-          ],
-        ),
-        const _RomajiCard(),
       ],
-    );
-  }
-}
-
-class _SettingsCard extends StatelessWidget {
-  const _SettingsCard({
-    required this.icon,
-    required this.title,
-    required this.description,
-    required this.children,
-  });
-
-  final IconData icon;
-  final String title;
-  final String description;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = TypleColors.of(context);
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: c.card,
-        borderRadius: BorderRadius.circular(TypleRadius.xl),
-        border: Border.all(color: c.border),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          IconTile(icon),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  description,
-                  style: TextStyle(fontSize: 14, color: c.mutedForeground),
-                ),
-                for (final child in children) ...[
-                  const SizedBox(height: 12),
-                  child,
-                ],
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -282,100 +208,6 @@ class _Choice extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// かなの綴り。ん と っ は単独の綴りを出す。
-List<String> _spellings(String kana) {
-  if (kana == romajiSyllabicN.kana) {
-    return romajiSyllabicN.romaji;
-  }
-  if (kana == romajiSmallTsu.kana) {
-    return romajiSmallTsu.romaji;
-  }
-  return romajiSpellings(kana);
-}
-
-/// ローマ字入力の対応表（Web 版の RomajiInputTable）：綴りが 2 通り以上あるかなと、ん・っ の打ち方。
-class _RomajiCard extends StatelessWidget {
-  const _RomajiCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final c = TypleColors.of(context);
-    final kana = [...romajiExamples, romajiSyllabicN.kana, romajiSmallTsu.kana];
-    const pad = EdgeInsets.symmetric(horizontal: 12, vertical: 8);
-    return _SettingsCard(
-      icon: Icons.keyboard_alt_outlined,
-      title: l.settingsRomajiHeading,
-      description: l.settingsRomajiDescription,
-      children: [
-        Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(TypleRadius.md),
-            border: Border.all(color: c.border),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Column(
-            children: [
-              Padding(
-                padding: pad,
-                child: Row(
-                  children: [
-                    SizedBox(
-                      width: 80,
-                      child: Text(
-                        l.settingsRomajiKana,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                          color: c.mutedForeground,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      l.settingsRomajiKeys,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        color: c.mutedForeground,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              for (final k in kana) ...[
-                Divider(height: 1, color: c.border),
-                Padding(
-                  key: Key('romaji-$k'),
-                  padding: pad,
-                  child: Row(
-                    children: [
-                      SizedBox(
-                        width: 80,
-                        child: Text(k, style: const TextStyle(fontSize: 15)),
-                      ),
-                      Expanded(
-                        child: Text(
-                          _spellings(k).join(' · '),
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontFamily: 'monospace',
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-        _Note(l.settingsRomajiSyllabicN),
-        _Note(l.settingsRomajiSmallTsu),
-      ],
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 
 import 'models.dart';
+import 'hangul.dart';
 import 'nfc_pairs.dart';
 import 'records.dart' show PracticeMode;
 import 'support.dart';
@@ -90,8 +91,9 @@ bool _isWhitespace(int c) =>
 /// 移していないもの：U+3200 以降の基底文字と U+0300–036F・かなの濁点以外の結合文字の合成（インド系文字など）、
 /// 結合文字の正準順序への並べ替え（連鎖の表で足りる範囲を超えて結合クラスの違う記号を重ねた並び）。
 List<int> _compose(Iterable<int> input) {
-  const sBase = 0xAC00, lBase = 0x1100, vBase = 0x1161, tBase = 0x11A7;
-  const lCount = 19, vCount = 21, tCount = 28;
+  const sBase = hangulSBase, lBase = hangulLBase, vBase = hangulVBase;
+  const tBase = hangulTBase;
+  const lCount = hangulLCount, vCount = hangulVCount, tCount = hangulTCount;
   final out = <int>[];
   for (final c in input.expand((c) => nfcSingletons[c] ?? [c])) {
     if (out.isNotEmpty) {
@@ -123,6 +125,9 @@ List<int> _compose(Iterable<int> input) {
   }
   return out;
 }
+
+/// [_compose] の届く範囲での NFC。Swift の String の比較（正準等価）の代わりに使う。
+String composedText(String text) => String.fromCharCodes(_compose(text.runes));
 
 /// NFC・前後と間の空白を 1 つの空白に。書くのに空白を使わない言語では空白なし。
 String normalizeWriting(String text, {required WritingLanguage language}) {
@@ -256,7 +261,13 @@ TypingSession judgeWriting(
     return session;
   }
   final started = startWriting(session, now: now);
+  final typed =
+      candidates
+          .where((c) => normalizeWriting(c, language: language).isNotEmpty)
+          .firstOrNull ??
+      '';
   return started.copyWith(
+    wordMistakes: noteMistake(started, wrong: (position: null, typed: typed)),
     attempts: started.attempts + 1,
     mistakes: started.mistakes + 1,
     missed: true,
@@ -274,6 +285,7 @@ TypingSession skipWord(
   final started = startWriting(session, now: now);
   return _advance(
     started.copyWith(
+      wordMistakes: noteMistake(started, skipped: true),
       attempts: started.attempts + 1,
       mistakes: started.mistakes + 1,
       missed: false,

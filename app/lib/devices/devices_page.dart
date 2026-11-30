@@ -14,6 +14,7 @@ import '../l10n/error_text.g.dart';
 import '../l10n/format.dart';
 import '../state/providers.dart';
 import 'device_editor.dart';
+import '../state/save_setting.dart';
 
 /// 練習に使う端末（Swift 版の `DevicesView`）：使う端末を選び、登録した端末を追加・変更・削除する。
 class DevicesPage extends ConsumerStatefulWidget {
@@ -75,7 +76,7 @@ class _DevicesPageState extends ConsumerState<DevicesPage> {
   }
 
   void _choose(String id) =>
-      ref.read(settingsProvider.notifier).setDeviceId(id);
+      saveSetting(ref, AppLocalizations.of(context), (s) => s.setDeviceId(id));
 
   @override
   Widget build(BuildContext context) {

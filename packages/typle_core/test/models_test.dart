@@ -135,7 +135,7 @@ void main() {
     expect(WordList.fromJson(followed.toJson()), followed);
   });
 
-  test('WordPack は id・name・createdAt を求め、残りは保存されたまま持つ', () {
+  test('WordPack は id・name・createdAt を求め、知らない項目は保存されたまま持つ', () {
     expect(
       () => WordPack.fromJson({'id': 'p', 'name': 'P'}),
       throwsA(anything),
@@ -145,9 +145,13 @@ void main() {
       'name': 'P',
       'createdAt': 'x',
       'extra': [1],
-      'origin': {'catalogId': 'c', 'followed': true},
+      'origin': {'catalogId': 'c', 'version': 1, 'followed': true},
     });
-    expect(pack.followedCatalogId, 'c');
+    expect(pack.isFollowed, isTrue);
+    expect(pack.origin?.catalogId, 'c');
+    expect(pack.extra, {
+      'extra': [1],
+    });
     expect(pack.toJson()['extra'], [1]);
   });
 
@@ -175,11 +179,51 @@ void main() {
 
   test('compareNames', () {
     expect(compareNames('b', 'A'), greaterThan(0));
-    expect(compareNames('a', 'A'), greaterThan(0)); // 同じなら元の文字列で比べる
+    expect(compareNames('a', 'A'), lessThan(0)); // ICU と同じく小文字が先
     expect(compareNames('list 10', 'list 2'), lessThan(0));
     expect(compareNames('list 10', 'list 2', numeric: true), greaterThan(0));
     expect(compareNames('list 02', 'list 2', numeric: true), isNot(0));
     expect(compareNames('x', 'x', numeric: true), 0);
+  });
+
+  // Web 版の Intl.Collator(locale, {numeric: true}) と同じ並び（ICU との突き合わせは collation_test.dart）。
+  group('compareNames（Intl.Collator と同じ順）', () {
+    List<String> sorted(List<String> names, {bool numeric = true}) =>
+        stableSorted(names, (a, b) => compareNames(a, b, numeric: numeric));
+
+    test('数字は数として比べる（リスト2 < リスト10）', () {
+      expect(compareNames('リスト2', 'リスト10', numeric: true), lessThan(0));
+      expect(sorted(['リスト10', 'リスト2', 'リスト1']), ['リスト1', 'リスト2', 'リスト10']);
+    });
+
+    test('カタカナとひらがなは同じ文字として混ざって並ぶ', () {
+      expect(sorted(['うし', 'イカ', 'いぬ', 'アヒル']), ['アヒル', 'イカ', 'いぬ', 'うし']);
+      expect(sorted(['ｲｶ', 'いぬ', 'あひる']), ['あひる', 'ｲｶ', 'いぬ']);
+    });
+
+    test('記号付きの文字は元の文字と並ぶ（Ä は A のところ）', () {
+      expect(sorted(['Zebra', 'Banana', 'Apple', 'Äpfel']), [
+        'Äpfel',
+        'Apple',
+        'Banana',
+        'Zebra',
+      ]);
+      expect(sorted(['こうえん', 'がっこう', 'かき']), ['かき', 'がっこう', 'こうえん']);
+    });
+
+    test('全角の英数字は半角と同じに比べる', () {
+      expect(sorted(['リスト１０', 'リスト２']), ['リスト２', 'リスト１０']);
+      expect(sorted(['abd', 'ＡＢＣ']), ['ＡＢＣ', 'abd']);
+      expect(compareNames('Ｌｉｓｔ 2', 'list 10', numeric: true), lessThan(0));
+    });
+
+    test('畳むと同じなら元の文字列で決める（0 にはしない）', () {
+      expect(compareNames('あ', 'ア'), lessThan(0));
+      expect(compareNames('ア', 'あ'), greaterThan(0));
+      expect(compareNames('か', 'が'), lessThan(0));
+      expect(compareNames('A', 'Ａ'), lessThan(0));
+      expect(compareNames('Ä', 'A'), isNot(0));
+    });
   });
 
   test('randomId は小文字の UUID v4', () {
@@ -201,18 +245,14 @@ void main() {
       const TypleError('a', {'k': 'v'}),
     );
     expect(const TypleError('a'), isNot(const TypleError('b')));
-    final doc = WorkspaceDocument(
-      lists: [WordList.fromJson(minimalList)],
-      devices: const [],
-    );
+    final doc = WorkspaceDocument.fromLists([WordList.fromJson(minimalList)]);
+    expect(doc, WorkspaceDocument.fromLists([WordList.fromJson(minimalList)]));
     expect(
-      doc,
-      WorkspaceDocument(
-        lists: [WordList.fromJson(minimalList)],
-        devices: const [],
-      ),
+      doc.hashCode,
+      WorkspaceDocument.fromLists([WordList.fromJson(minimalList)]).hashCode,
     );
-    expect(doc.copyWith(packs: <WordPack>[]), isNot(doc));
+    expect(doc.copyWith(library: Library.empty), isNot(doc));
+    expect(doc.copyWith(interests: ['language']), isNot(doc));
   });
 
   test('整数の time・accuracy は整数で書き、読むと double に戻る', () {

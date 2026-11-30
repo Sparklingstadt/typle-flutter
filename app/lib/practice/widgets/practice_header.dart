@@ -9,8 +9,9 @@ import '../../design/widgets/typle_button.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/providers.dart';
 import 'device_menu.dart';
+import '../../state/save_setting.dart';
 
-/// カードの上：リストの切り替え、端末、ライブ指標の表示、やり直し。
+/// カードの上：リストの切り替え、端末、思い出して打つ、ライブ指標の表示、やり直し。
 class PracticeHeader extends ConsumerWidget {
   const PracticeHeader({
     super.key,
@@ -20,6 +21,9 @@ class PracticeHeader extends ConsumerWidget {
     required this.onOpenPicker,
     required this.onRestart,
     this.onToggleLiveStats,
+    this.mode = PracticeMode.normal,
+    this.recall = false,
+    this.onSwitchRecall,
   });
 
   final WordList list;
@@ -29,6 +33,15 @@ class PracticeHeader extends ConsumerWidget {
   final VoidCallback onRestart;
   final VoidCallback? onToggleLiveStats;
 
+  /// 今の回のモード。Handwriting のときは思い出して打つのボタンを出さない。
+  final PracticeMode mode;
+
+  /// 思い出して打つを選んでいるか（次の回から効く）。
+  final bool recall;
+
+  /// 思い出して打つの切り替え。リストを最初からやり直すので、練習中（[locked]）は押せない。
+  final VoidCallback? onSwitchRecall;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
@@ -36,6 +49,11 @@ class PracticeHeader extends ConsumerWidget {
     final visible = ref.watch(
       settingsProvider.select((s) => s.liveStatsVisible),
     );
+    void toggleLiveStats() {
+      saveSetting(ref, l, (s) => s.setLiveStatsVisible(!visible));
+      onToggleLiveStats?.call();
+    }
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       child: Wrap(
@@ -49,6 +67,7 @@ class PracticeHeader extends ConsumerWidget {
               button: true,
               label: l.practiceHeaderSwitchList(list.name),
               excludeSemantics: true,
+              onTap: onOpenPicker,
               child: InkWell(
                 key: const Key('open-picker'),
                 borderRadius: BorderRadius.circular(TypleRadius.md),
@@ -101,21 +120,44 @@ class PracticeHeader extends ConsumerWidget {
             runSpacing: 4,
             children: [
               DeviceMenu(current: device, locked: locked),
+              // Handwriting は思い出して打つと重ならないので、書いているあいだは出さない。
+              if (mode != PracticeMode.writing)
+                Tooltip(
+                  message: l.practiceRecallToggle,
+                  child: Semantics(
+                    label: l.practiceRecallToggle,
+                    value: recall ? l.commonOn : l.commonOff,
+                    selected: recall,
+                    enabled: !locked,
+                    excludeSemantics: true,
+                    button: true,
+                    onTap: locked ? null : onSwitchRecall,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: recall ? c.accent : null,
+                        borderRadius: BorderRadius.circular(TypleRadius.md),
+                      ),
+                      child: TypleButton(
+                        key: const Key('toggle-recall'),
+                        variant: TypleButtonVariant.ghost,
+                        size: TypleButtonSize.iconLg,
+                        onPressed: locked ? null : onSwitchRecall,
+                        child: const Icon(Icons.psychology_outlined, size: 18),
+                      ),
+                    ),
+                  ),
+                ),
               Semantics(
                 label: l.practiceHeaderLiveStats,
                 value: visible ? l.commonOn : l.commonOff,
                 excludeSemantics: true,
                 button: true,
+                onTap: toggleLiveStats,
                 child: TypleButton(
                   key: const Key('toggle-live-stats'),
                   variant: TypleButtonVariant.ghost,
                   size: TypleButtonSize.iconLg,
-                  onPressed: () {
-                    ref
-                        .read(settingsProvider.notifier)
-                        .setLiveStatsVisible(!visible);
-                    onToggleLiveStats?.call();
-                  },
+                  onPressed: toggleLiveStats,
                   child: Icon(
                     visible
                         ? Icons.visibility_outlined
@@ -128,6 +170,7 @@ class PracticeHeader extends ConsumerWidget {
                 label: l.practiceHeaderRestart,
                 button: true,
                 excludeSemantics: true,
+                onTap: onRestart,
                 child: TypleButton(
                   key: const Key('restart'),
                   variant: TypleButtonVariant.ghost,
