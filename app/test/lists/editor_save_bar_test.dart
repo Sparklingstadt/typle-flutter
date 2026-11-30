@@ -129,9 +129,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('横向きのスマートフォン（812×375）でもはみ出さず、キーボードが出ても帯が見える', (
-      tester,
-    ) async {
+    testWidgets('横向きのスマートフォン（812×375）でもはみ出さず、キーボードが出ても帯が見える', (tester) async {
       await pumpLists(
         tester,
         lists: _longList,

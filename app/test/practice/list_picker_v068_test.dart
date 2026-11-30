@@ -178,7 +178,10 @@ void main() {
       final field = tester.widget<TextField>(
         find.byKey(const Key('picker-filter')),
       );
-      expect(field.decoration?.hintText, 'Filter by list name, category or tag');
+      expect(
+        field.decoration?.hintText,
+        'Filter by list name, category or tag',
+      );
     });
 
     testWidgets('検索はリスト名・カテゴリ・タグ・グループに当たる（Web 版の matchesQuery）', (

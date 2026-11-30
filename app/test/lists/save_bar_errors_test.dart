@@ -146,6 +146,65 @@ void main() {
       _expectOnScreen(tester, 'name-field');
     });
 
+    testWidgets('2 つのうち 1 つを直すと件数が 1 になり、リンクは残った行へ移る（Web 版と同じく直すたびに数え直す）', (
+      tester,
+    ) async {
+      await pumpLists(
+        tester,
+        lists: _longList,
+        path: '/edit/list/a',
+        width: 375,
+        height: 812,
+      );
+      for (final key in ['display-10', 'display-50']) {
+        await tester.ensureVisible(find.byKey(Key(key)));
+        await tester.enterText(find.byKey(Key(key)), '');
+        await tester.pumpAndSettle();
+      }
+      await _tapSave(tester);
+      expect(find.text('2件のエラーがあります'), findsOneWidget);
+      expect(_focused(tester, 'display-10'), isTrue);
+      // 最初のエラーを直す。
+      await tester.enterText(find.byKey(const Key('display-10')), 'fixed');
+      await tester.pumpAndSettle();
+      expect(find.text('1件のエラーがあります'), findsOneWidget);
+      await _scrollToTop(tester);
+      await tester.tap(find.byKey(const Key('name-field')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('first-error')));
+      await tester.pumpAndSettle();
+      expect(_focused(tester, 'display-50'), isTrue);
+      _expectOnScreen(tester, 'display-50');
+    });
+
+    testWidgets('全部直すと帯からエラーが消える', (tester) async {
+      await pumpLists(
+        tester,
+        lists: _longList,
+        path: '/edit/list/a',
+        width: 375,
+        height: 812,
+      );
+      await tester.enterText(find.byKey(const Key('name-field')), '');
+      await tester.ensureVisible(find.byKey(const Key('display-30')));
+      await tester.enterText(find.byKey(const Key('display-30')), '');
+      await tester.pumpAndSettle();
+      await _tapSave(tester);
+      expect(find.text('2件のエラーがあります'), findsOneWidget);
+      await tester.ensureVisible(find.byKey(const Key('display-30')));
+      await tester.enterText(find.byKey(const Key('display-30')), 'back');
+      await tester.pumpAndSettle();
+      await _scrollToTop(tester);
+      await tester.enterText(find.byKey(const Key('name-field')), 'Alpha 2');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('first-error')), findsNothing);
+      expect(find.textContaining('件のエラーがあります'), findsNothing);
+      expect(
+        find.descendant(of: _bar, matching: find.text('未保存の変更があります')),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('英語でも出す', (tester) async {
       await pumpLists(
         tester,
@@ -198,6 +257,7 @@ void main() {
       ),
       findsOneWidget,
     );
+    expect(find.text('Ctrl+Enter'), findsOneWidget);
     await pumpLists(
       tester,
       lists: _longList,

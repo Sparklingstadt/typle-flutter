@@ -67,15 +67,19 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
 
   /// 新しいリストの id。保存を何度やり直しても同じ。
   final _draftId = randomId();
-  String? _nameError;
 
   /// 断られた名前かレベルの保存。名前・パック・レベルが変わるまで、その欄に出す。
   ({String key, String name, String? pack, String level})? _failure;
-  final _rowErrors = <Object, String>{};
   String? _error;
 
-  /// 保存しようとして見つかった問題（Web 版の `shown`）。帯の件数と「最初のエラーへ移動」に使う。
-  List<DraftProblem<Object>> _problems = const [];
+  /// 保存を一度試したか（Web 版の `submitted`）。試したあとは、問題を今の下書きから数え直して出す。
+  bool _submitted = false;
+
+  /// 出す問題（Web 版の `shown`）：保存を試したあとだけ、今の下書きの問題。帯の件数・「最初のエラーへ移動」・
+  /// 名前と行の欄の理由に使う。直すたびに減り、全部直せば消える。
+  List<DraftProblem<Object>> get _problems => _submitted
+      ? draftProblems<Object>(name: _draft.name, words: _draft.rows)
+      : const [];
 
   /// 行ごとの WordRow の状態（行の key から）。最初のエラーの欄へ移るのに使う。
   final _rowKeys = <Object, GlobalKey<WordRowState>>{};
@@ -269,6 +273,14 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
     }
   }
 
+  /// 行を足す。問題がもうなければ、足した空の行は次の保存まで印を付けない（Web 版の addWord）。
+  void _addWord() {
+    if (_problems.isEmpty) {
+      _submitted = false;
+    }
+    _update(_draft.addRow());
+  }
+
   Future<void> _save() async {
     final l = AppLocalizations.of(context);
     if (_saving || _followed || _notFound) {
@@ -277,29 +289,10 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
     setState(() {
       _error = null;
       _failure = null;
-      _nameError = null;
-      _rowErrors.clear();
-      _problems = const [];
+      _submitted = true;
     });
     // 空の行も含めて全部を調べる（Web 版と同じ）。表示する単語のない行は、埋めるか消す。
-    final problems = draftProblems<Object>(
-      name: _draft.name,
-      words: _draft.rows,
-    );
-    if (problems.isNotEmpty) {
-      setState(() {
-        for (final p in problems) {
-          switch (p.kind) {
-            case DraftProblemKind.name:
-              _nameError = errorText(l, const TypleError('listNameRequired'));
-            case DraftProblemKind.display:
-              _rowErrors[p.key!] = l.wordListsEditorDisplayRequired;
-            case DraftProblemKind.input:
-              _rowErrors[p.key!] = l.wordListsEditorInputBlank;
-          }
-        }
-        _problems = problems;
-      });
+    if (_problems.isNotEmpty) {
       // Web 版と同じく、最初のエラーの欄へ移る。
       WidgetsBinding.instance.addPostFrameCallback((_) => _focusFirstError());
       return;
@@ -603,6 +596,9 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
         : null;
     final duplicate = _duplicateName;
     final levelError = _levelError(l);
+    final nameError = _problems.any((p) => p.kind == DraftProblemKind.name)
+        ? errorText(l, const TypleError('listNameRequired'))
+        : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -623,11 +619,11 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
           textInputAction: TextInputAction.next,
           onChanged: (v) => _update(_draft.copyWith(name: v)),
           style: const TextStyle(fontSize: 14),
-          decoration: _decoration(c, invalid: _nameError != null || duplicate),
+          decoration: _decoration(c, invalid: nameError != null || duplicate),
         ),
-        if (_nameError != null) ...[
+        if (nameError != null) ...[
           const SizedBox(height: 8),
-          _fieldError(c, _nameError!),
+          _fieldError(c, nameError),
         ] else if (duplicate) ...[
           const SizedBox(height: 8),
           _fieldError(c, errorText(l, const TypleError('listNameDuplicate'))),
@@ -843,6 +839,13 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
 
   Widget _wordsCard(AppLocalizations l, TypleColors c) {
     final rows = _draft.rows;
+    final rowErrors = {
+      for (final p in _problems)
+        if (p.kind != DraftProblemKind.name)
+          p.key!: p.kind == DraftProblemKind.display
+              ? l.wordListsEditorDisplayRequired
+              : l.wordListsEditorInputBlank,
+    };
     final live = {for (final r in rows) r.key};
     _rowKeys.removeWhere((key, _) => !live.contains(key));
     final limit = NumberFormat.decimalPattern(l.localeName).format(maxWords);
@@ -901,7 +904,7 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
                 index: i,
                 count: rows.length,
                 word: row.word,
-                error: _rowErrors[row.key],
+                error: rowErrors[row.key],
                 onChanged: (word) => _update(_draft.setWord(i, word)),
                 onMove: (from, to) => _update(_draft.moveRow(from, to)),
                 onRemove: (index) => _update(_draft.removeRow(index)),
@@ -916,9 +919,7 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
             children: [
               OutlinedButton.icon(
                 key: const Key('add-word'),
-                onPressed: rows.length >= maxWords
-                    ? null
-                    : () => _update(_draft.addRow()),
+                onPressed: rows.length >= maxWords ? null : _addWord,
                 icon: const Icon(Icons.add, size: 16),
                 label: Text(l.wordListsEditorAddWord),
                 style: OutlinedButton.styleFrom(
@@ -965,6 +966,7 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
     WordList? original,
   ) {
     final error = _error;
+    final problems = _problems;
     final recount =
         original != null &&
         original.records.isNotEmpty &&
@@ -995,7 +997,7 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
               ),
             )
           : null,
-      status: _problems.isNotEmpty
+      status: problems.isNotEmpty
           ? Wrap(
               key: const Key('editor-error'),
               spacing: 8,
@@ -1006,7 +1008,7 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
                 Semantics(
                   liveRegion: true,
                   child: Text(
-                    l.wordListsEditorErrorCount(_problems.length),
+                    l.wordListsEditorErrorCount(problems.length),
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
@@ -1040,8 +1042,8 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
             ),
       cancelLabel: l.commonFormCancel,
       saveLabel: _saving ? l.commonFormSaving : l.wordListsEditorSave,
-      // Web 版と同じく、リストの保存にだけ広い幅でショートカットの案内を付ける。
-      saveShortcut: '⌘/Ctrl+Enter',
+      // Web 版と同じく、リストの保存にだけ広い幅でショートカットの案内を付ける（文言も Web と同じ。⌘Enter も効く）。
+      saveShortcut: 'Ctrl+Enter',
       onCancel: _leave,
       onSave: _saving ? null : _save,
     );
