@@ -8,6 +8,7 @@ import 'package:typle_core/typle_core.dart';
 import '../design/typle_colors.dart';
 import '../design/widgets/badge.dart';
 import '../design/widgets/callout.dart';
+import '../design/widgets/editor_save_bar.dart';
 import '../design/widgets/page_layout.dart';
 import '../design/widgets/screen_notice.dart';
 import '../design/widgets/status_message.dart';
@@ -157,12 +158,6 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
         throw const TypleError('importFileType');
       }
       final words = parseWordData(picked.bytes, format);
-      if (_draft.name.trim().isEmpty) {
-        final dot = picked.name.lastIndexOf('.');
-        final base = dot > 0 ? picked.name.substring(0, dot) : picked.name;
-        _name.text = base;
-        _draft = _draft.copyWith(name: base);
-      }
       var replacing = true;
       if (_draft.rows.any((r) => ListDraft.filled(r.word))) {
         final choice = await _askImport(words.length);
@@ -176,7 +171,19 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
         }
         replacing = choice;
       }
-      _update(_draft.importWords(words, replacing: replacing));
+      var next = _draft.importWords(words, replacing: replacing);
+      // 名前が空なら、取り込めたときだけファイル名を入れる（Web 版の WordListEditor と同じ）。
+      // 取り消しや 1000 語の上限で止まったときは名前を変えない。拡張子を外し、リスト名の上限で切る。
+      if (next.name.trim().isEmpty) {
+        final dot = picked.name.lastIndexOf('.');
+        var base = dot > 0 ? picked.name.substring(0, dot) : picked.name;
+        if (base.length > maxListName) {
+          base = base.substring(0, maxListName);
+        }
+        _name.text = base;
+        next = next.copyWith(name: base);
+      }
+      _update(next);
     } on TypleError catch (e) {
       if (mounted) {
         setState(() => _error = errorText(l, e));
@@ -431,7 +438,9 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
           const SingleActivator(LogicalKeyboardKey.enter, meta: true): _save,
           const SingleActivator(LogicalKeyboardKey.enter, control: true): _save,
         },
-        child: _Frame(
+        child: EditorLayout(
+          key: const Key('page-list-editor'),
+          bar: _footer(l, c, dirty, original),
           children: [
             Align(
               alignment: Alignment.centerLeft,
@@ -468,36 +477,8 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
                   : l.wordListsPageEditTitle,
               description: _description(l),
             ),
-            if (_error != null)
-              Callout(
-                key: const Key('editor-error'),
-                tone: CalloutTone.destructive,
-                child: Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: StatusMessage.error(_error!),
-                ),
-              ),
             _card(c, _basicsCard(l, c), key: const Key('list-basics')),
             _card(c, _wordsCard(l, c), padding: EdgeInsets.zero),
-            if (original != null &&
-                original.records.isNotEmpty &&
-                original.words.length != _draft.rows.length &&
-                currentRecordCount(original) > 0)
-              Callout(
-                tone: CalloutTone.warning,
-                child: Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Text(
-                    l.wordListsEditorRecount(
-                      original.words.length,
-                      _draft.rows.length,
-                      currentRecordCount(original),
-                    ),
-                    style: TextStyle(fontSize: 13, color: c.amber),
-                  ),
-                ),
-              ),
-            _footer(l, c, dirty),
           ],
         ),
       ),
@@ -936,58 +917,57 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
   TextStyle _hint(TypleColors c) =>
       TextStyle(fontSize: 12, color: c.mutedForeground);
 
-  Widget _footer(AppLocalizations l, TypleColors c, bool dirty) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-      decoration: BoxDecoration(
-        color: c.card,
-        borderRadius: BorderRadius.circular(TypleRadius.xl),
-        border: Border.all(color: c.border),
-      ),
-      child: Wrap(
-        spacing: 12,
-        runSpacing: 8,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        alignment: WrapAlignment.spaceBetween,
-        children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                dirty ? l.wordListsEditorUnsaved : l.wordListsEditorNoChanges,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: dirty ? c.foreground : c.mutedForeground,
+  /// 画面の下に貼り付く保存の帯（Web 版の WordListSaveBar）：件数の変わる注意、保存できなかった理由か変更が
+  /// あるかと単語数、キャンセルと保存。
+  Widget _footer(
+    AppLocalizations l,
+    TypleColors c,
+    bool dirty,
+    WordList? original,
+  ) {
+    final error = _error;
+    final recount =
+        original != null &&
+        original.records.isNotEmpty &&
+        original.words.length != _draft.rows.length &&
+        currentRecordCount(original) > 0;
+    final total = Text(
+      l.wordListsEditorWordTotal(_draft.filledCount),
+      style: TextStyle(fontSize: 14, color: c.mutedForeground),
+    );
+    return EditorSaveBar(
+      notice: recount
+          ? Callout(
+              key: const Key('editor-recount'),
+              tone: CalloutTone.warning,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                child: Text(
+                  l.wordListsEditorRecount(
+                    original.words.length,
+                    _draft.rows.length,
+                    currentRecordCount(original),
+                  ),
+                  style: TextStyle(fontSize: 13, color: c.amber),
                 ),
               ),
-              const SizedBox(width: 12),
-              Text(
-                l.wordListsEditorWordTotal(_draft.filledCount),
-                style: TextStyle(fontSize: 14, color: c.mutedForeground),
-              ),
-            ],
-          ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TypleButton(
-                key: const Key('cancel'),
-                variant: TypleButtonVariant.ghost,
-                size: TypleButtonSize.lg,
-                onPressed: _leave,
-                child: Text(l.commonFormCancel),
-              ),
-              const SizedBox(width: 8),
-              TypleButton(
-                key: const Key('save'),
-                size: TypleButtonSize.lg,
-                onPressed: _saving ? null : _save,
-                child: Text(l.wordListsEditorSave),
-              ),
-            ],
-          ),
-        ],
-      ),
+            )
+          : null,
+      status: error != null
+          ? StatusMessage.error(error, key: const Key('editor-error'))
+          : EditorSaveStatus(
+              dirty: dirty,
+              unsavedLabel: l.wordListsEditorUnsaved,
+              noChangesLabel: l.wordListsEditorNoChanges,
+              trailing: total,
+            ),
+      cancelLabel: l.commonFormCancel,
+      saveLabel: l.wordListsEditorSave,
+      onCancel: _leave,
+      onSave: _saving ? null : _save,
     );
   }
 }

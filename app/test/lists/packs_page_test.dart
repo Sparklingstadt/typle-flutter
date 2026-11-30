@@ -723,6 +723,17 @@ void main() {
       await _tap(tester, find.byKey(const Key('empty-create')));
       expect(location, '/create');
     });
+
+    testWidgets('ファイルから取り込むの印は、Web 版の Upload と同じ上向き', (tester) async {
+      await pumpLists(tester, library: Library.empty);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('empty-import')),
+          matching: find.byIcon(Icons.file_upload_outlined),
+        ),
+        findsOneWidget,
+      );
+    });
   });
 
   testWidgets('見出しの「新しいパック」と「単語リストを作成」と「公式パック」', (tester) async {

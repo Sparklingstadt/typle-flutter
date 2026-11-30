@@ -186,6 +186,46 @@ void main() {
     expect(compareNames('x', 'x', numeric: true), 0);
   });
 
+  // Web 版の Intl.Collator(locale, {numeric: true}) に近づけた比較（全角半角・カタカナひらがな・記号付きの文字を畳む）。
+  group('compareNames（Intl.Collator に近い順）', () {
+    List<String> sorted(List<String> names, {bool numeric = true}) =>
+        stableSorted(names, (a, b) => compareNames(a, b, numeric: numeric));
+
+    test('数字は数として比べる（リスト2 < リスト10）', () {
+      expect(compareNames('リスト2', 'リスト10', numeric: true), lessThan(0));
+      expect(sorted(['リスト10', 'リスト2', 'リスト1']), ['リスト1', 'リスト2', 'リスト10']);
+    });
+
+    test('カタカナとひらがなは同じ文字として混ざって並ぶ', () {
+      expect(sorted(['うし', 'イカ', 'いぬ', 'アヒル']), ['アヒル', 'イカ', 'いぬ', 'うし']);
+      expect(sorted(['ｲｶ', 'いぬ', 'あひる']), ['あひる', 'ｲｶ', 'いぬ']);
+    });
+
+    test('記号付きの文字は元の文字と並ぶ（Ä は A のところ）', () {
+      expect(sorted(['Zebra', 'Banana', 'Apple', 'Äpfel']), [
+        'Äpfel',
+        'Apple',
+        'Banana',
+        'Zebra',
+      ]);
+      expect(sorted(['こうえん', 'がっこう', 'かき']), ['かき', 'がっこう', 'こうえん']);
+    });
+
+    test('全角の英数字は半角と同じに比べる', () {
+      expect(sorted(['リスト１０', 'リスト２']), ['リスト２', 'リスト１０']);
+      expect(sorted(['abd', 'ＡＢＣ']), ['ＡＢＣ', 'abd']);
+      expect(compareNames('Ｌｉｓｔ 2', 'list 10', numeric: true), lessThan(0));
+    });
+
+    test('畳むと同じなら元の文字列で決める（0 にはしない）', () {
+      expect(compareNames('あ', 'ア'), lessThan(0));
+      expect(compareNames('ア', 'あ'), greaterThan(0));
+      expect(compareNames('か', 'が'), lessThan(0));
+      expect(compareNames('A', 'Ａ'), lessThan(0));
+      expect(compareNames('Ä', 'A'), isNot(0));
+    });
+  });
+
   test('randomId は小文字の UUID v4', () {
     final id = randomId();
     expect(

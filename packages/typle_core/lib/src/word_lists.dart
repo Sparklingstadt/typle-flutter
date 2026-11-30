@@ -275,13 +275,14 @@ List<ListOverview> sortOverviews(
   });
 }
 
-/// リストの名前・category・tags と単語に合う。単語でもリストを探せる。
+/// リストの名前・group・category・tags と単語に合う（Web 版の listOverview.ts の matchesQuery）。単語でもリストを探せる。
 bool matchesQuery(WordList list, String query) {
   final needle = jsTrim(query).toLowerCase();
   if (needle.isEmpty) {
     return true;
   }
   return list.name.toLowerCase().contains(needle) ||
+      (list.group?.toLowerCase().contains(needle) ?? false) ||
       (list.category?.toLowerCase().contains(needle) ?? false) ||
       (list.tags ?? const <String>[]).any(
         (t) => t.toLowerCase().contains(needle),

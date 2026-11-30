@@ -158,13 +158,46 @@ void main() {
       );
     });
 
-    testWidgets('検索欄の案内は、実際に当たるもの（パック名・リスト名・カテゴリ・タグ・単語）を言う', (tester) async {
+    testWidgets('検索欄の案内は Web 版と同じ「リスト名・カテゴリ・タグで絞り込む」', (tester) async {
       await pumpLists(tester, library: _own, path: '/practice');
       await _openPicker(tester);
       final field = tester.widget<TextField>(
         find.byKey(const Key('picker-filter')),
       );
-      expect(field.decoration?.hintText, 'パック名・リスト名・カテゴリ・タグ・単語で検索');
+      expect(field.decoration?.hintText, 'リスト名・カテゴリ・タグで絞り込む');
+    });
+
+    testWidgets('検索はリスト名・カテゴリ・タグ・グループに当たる（Web 版の matchesQuery）', (
+      tester,
+    ) async {
+      final library = Library(
+        packs: _own.packs,
+        lists: [
+          for (final list in _own.lists)
+            list.id == 'k1'
+                ? list.copyWith(tags: ['jvm'], group: 'Backend')
+                : list,
+        ],
+      );
+      await pumpLists(tester, library: library, path: '/practice');
+      await _openPicker(tester);
+      Future<void> search(String query) async {
+        await tester.enterText(find.byKey(const Key('picker-filter')), query);
+        await tester.pumpAndSettle();
+      }
+
+      await search('keyword');
+      expect(find.byKey(const Key('option-k1')), findsOneWidget);
+      expect(find.byKey(const Key('pack-option-p1')), findsNothing);
+      await search('語学');
+      expect(find.byKey(const Key('option-k1')), findsNothing);
+      expect(find.byKey(const Key('pack-option-p1')), findsOneWidget);
+      await search('JVM');
+      expect(find.byKey(const Key('option-k1')), findsOneWidget);
+      expect(find.byKey(const Key('pack-option-p1')), findsNothing);
+      await search('backend');
+      expect(find.byKey(const Key('option-k1')), findsOneWidget);
+      expect(find.byKey(const Key('pack-option-p1')), findsNothing);
     });
 
     testWidgets('Handwriting を選んでいれば、複数リストのパックのレベルの行も Handwriting のベストを出す', (

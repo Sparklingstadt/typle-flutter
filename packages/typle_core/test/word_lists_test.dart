@@ -132,6 +132,12 @@ void main() {
       expect(matchesName(list, 'linux'), isFalse);
     });
 
+    test('testMatchesQueryLooksAtTheGroupLikeTheWeb', () {
+      final grouped = list.copyWith(group: 'Shell 基本');
+      expect(matchesQuery(grouped, 'shell'), isTrue);
+      expect(matchesQuery(list, 'shell'), isFalse);
+    });
+
     test('testLooksAtTheNameOnlyUnlikeMatchesQuery', () {
       expect(matchesName(list, 'ls'), isFalse);
       expect(matchesQuery(list, 'ls'), isTrue);

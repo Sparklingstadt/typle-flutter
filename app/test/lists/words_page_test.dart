@@ -319,7 +319,9 @@ void main() {
       expect(location, '/edit/list/e2');
     });
 
-    testWidgets('フォロー中のリストには「編集」を出さない', (tester) async {
+    testWidgets('フォロー中のリストにも「編集」を出し、エディタは公式パックの注意を出す（Web 版と同じ）', (
+      tester,
+    ) async {
       await pumpLists(
         tester,
         library: _withFollowed,
@@ -329,7 +331,10 @@ void main() {
         ).toString(),
       );
       expect(find.byKey(const Key('words-practice')), findsOneWidget);
-      expect(find.byKey(const Key('words-edit')), findsNothing);
+      await _tap(tester, find.byKey(const Key('words-edit')));
+      expect(location, '/edit/list/${Uri.encodeComponent(_followedListId)}');
+      expect(find.textContaining('公式パック'), findsWidgets);
+      expect(find.byKey(const Key('name-field')), findsNothing);
     });
 
     testWidgets('リストがなければ、パックを作る案内を出す', (tester) async {

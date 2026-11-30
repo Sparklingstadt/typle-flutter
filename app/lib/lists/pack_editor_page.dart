@@ -6,6 +6,7 @@ import 'package:typle_core/typle_core.dart';
 
 import '../design/typle_colors.dart';
 import '../design/widgets/confirm.dart';
+import '../design/widgets/editor_save_bar.dart';
 import '../design/widgets/page_layout.dart';
 import '../design/widgets/screen_notice.dart';
 import '../design/widgets/toast.dart';
@@ -486,7 +487,9 @@ class _PackFormState extends ConsumerState<_PackForm> {
           const SingleActivator(LogicalKeyboardKey.enter, meta: true): _save,
           const SingleActivator(LogicalKeyboardKey.enter, control: true): _save,
         },
-        child: _Frame(
+        child: EditorLayout(
+          key: const Key('page-pack-editor'),
+          bar: _footer(l, c, dirty),
           children: [
             Align(
               alignment: Alignment.centerLeft,
@@ -530,7 +533,6 @@ class _PackFormState extends ConsumerState<_PackForm> {
               _Card(child: _choices(l, c, lists, document))
             else
               _Card(child: _listOrder(l, c, order, lists)),
-            _footer(l, c, dirty),
           ],
         ),
       ),
@@ -1089,76 +1091,22 @@ class _PackFormState extends ConsumerState<_PackForm> {
 
   // MARK: 保存の帯
 
-  /// 変更があるか、保存できなかった理由と、キャンセルと保存。
+  /// 画面の下に貼り付く保存の帯（Web 版の PackEditor の帯）：保存できなかった理由か変更があるかと、
+  /// キャンセルと保存。
   Widget _footer(AppLocalizations l, TypleColors c, bool dirty) {
     final error = _serverError;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-      decoration: BoxDecoration(
-        color: c.card,
-        borderRadius: BorderRadius.circular(TypleRadius.xl),
-        border: Border.all(color: c.border),
-      ),
-      child: Wrap(
-        spacing: 12,
-        runSpacing: 8,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        alignment: WrapAlignment.spaceBetween,
-        children: [
-          if (error != null)
-            _FieldError(error, key: const Key('pack-editor-error'))
-          else
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (dirty) ...[
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration: const BoxDecoration(
-                      color: Colors.orange,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                ],
-                Flexible(
-                  child: Text(
-                    dirty
-                        ? l.wordListsEditorUnsaved
-                        : l.wordListsEditorNoChanges,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: dirty ? FontWeight.w500 : FontWeight.w400,
-                      color: dirty ? c.foreground : c.mutedForeground,
-                    ),
-                  ),
-                ),
-              ],
+    return EditorSaveBar(
+      status: error != null
+          ? _FieldError(error, key: const Key('pack-editor-error'))
+          : EditorSaveStatus(
+              dirty: dirty,
+              unsavedLabel: l.wordListsEditorUnsaved,
+              noChangesLabel: l.wordListsEditorNoChanges,
             ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TypleButton(
-                key: const Key('cancel'),
-                variant: TypleButtonVariant.ghost,
-                size: TypleButtonSize.lg,
-                onPressed: () => _cancel(dirty),
-                child: Text(l.commonFormCancel),
-              ),
-              const SizedBox(width: 8),
-              TypleButton(
-                key: const Key('save'),
-                size: TypleButtonSize.lg,
-                onPressed: _saving ? null : _save,
-                child: Text(
-                  _saving ? l.commonFormSaving : l.wordListsEditorSave,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
+      cancelLabel: l.commonFormCancel,
+      saveLabel: _saving ? l.commonFormSaving : l.wordListsEditorSave,
+      onCancel: () => _cancel(dirty),
+      onSave: _saving ? null : _save,
     );
   }
 

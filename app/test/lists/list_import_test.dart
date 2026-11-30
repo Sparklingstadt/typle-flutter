@@ -144,6 +144,50 @@ void main() {
       expect(_name(tester), '');
     });
 
+    testWidgets('名前が空でも、置き換えか足すかを取り消したら名前を変えない', (tester) async {
+      final opener = _FakeOpener(_file('fruit.csv', _csv));
+      await _open(tester, opener, path: '/edit/list/a');
+      await tester.enterText(find.byKey(const Key('name-field')), '');
+      await _import(tester);
+      await tester.tap(find.byKey(const Key('import-cancel')));
+      await tester.pumpAndSettle();
+      expect(_name(tester), '');
+      expect(_displays(tester), ['one', 'two']);
+    });
+
+    testWidgets('名前が空でも、1000 語を超えて取り込めなければ名前を変えない', (tester) async {
+      final big = StringBuffer('input,display\n');
+      for (var i = 0; i < maxWords - 1; i++) {
+        big.writeln('w$i,w$i');
+      }
+      final opener = _FakeOpener(_file('fruit.csv', big.toString()));
+      await _open(tester, opener, path: '/edit/list/a');
+      await tester.enterText(find.byKey(const Key('name-field')), '');
+      await _import(tester);
+      await tester.tap(find.byKey(const Key('import-append')));
+      await tester.pumpAndSettle();
+      expect(find.text('単語は1リストにつき1,000件までです。'), findsOneWidget);
+      expect(_name(tester), '');
+    });
+
+    testWidgets('名前が空なら、取り込めたときにファイル名を入れる（足す）', (tester) async {
+      final opener = _FakeOpener(_file('fruit.csv', _csv));
+      await _open(tester, opener, path: '/edit/list/a');
+      await tester.enterText(find.byKey(const Key('name-field')), '');
+      await _import(tester);
+      await tester.tap(find.byKey(const Key('import-append')));
+      await tester.pumpAndSettle();
+      expect(_name(tester), 'fruit');
+    });
+
+    testWidgets('長いファイル名はリスト名の上限（200 字）で切る', (tester) async {
+      final long = 'あ' * (maxListName + 50);
+      final opener = _FakeOpener(_file('$long.csv', _csv));
+      await _open(tester, opener);
+      await _import(tester);
+      expect(_name(tester), 'あ' * maxListName);
+    });
+
     testWidgets('行があるときは置き換えか足すかを選ぶ（足す）', (tester) async {
       final opener = _FakeOpener(_file('x.csv', _csv));
       await _open(tester, opener, path: '/edit/list/a');

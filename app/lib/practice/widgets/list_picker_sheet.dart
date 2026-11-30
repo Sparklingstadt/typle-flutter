@@ -923,9 +923,9 @@ Future<void> showListPicker(
       selectedId: selectedId,
       title: l.practicePickerTitle,
       description: l.practicePickerDescription,
-      // パックとレベルの形の検索は、パック名・リスト名・カテゴリ・タグ・単語に当たる（matchingPacks）。Swift 版の平らな
-      // 一覧の「リスト名で絞り込む」ではなく、単語パックの画面と同じ案内にする。
-      filterHint: l.wordListsManagerSearch,
+      // 案内は Web 版の practice.picker.filter と同じ。当たるのはパック名・リスト名・グループ・カテゴリ・タグ・単語
+      // （matchingPacks）で、Web 版も案内より広く当たる。
+      filterHint: l.wordListsWordsFilter,
       modeOf: (list) => choiceMode(list, writing: writing, recall: recall),
       onSelect: (id) {
         Navigator.of(context).pop();

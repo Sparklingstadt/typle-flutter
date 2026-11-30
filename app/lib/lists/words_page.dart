@@ -291,7 +291,6 @@ class _WordsPageState extends ConsumerState<WordsPage> {
     required bool wide,
   }) {
     final c = TypleColors.of(context);
-    final followed = _packById(document.packs, list.packId)?.isFollowed;
     return PracticeCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -305,13 +304,7 @@ class _WordsPageState extends ConsumerState<WordsPage> {
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final about = _about(context, list);
-                final actions = _actions(
-                  context,
-                  document,
-                  list,
-                  wide: wide,
-                  followed: followed ?? false,
-                );
+                final actions = _actions(context, document, list, wide: wide);
                 if (constraints.maxWidth >= _actionsBeside) {
                   return Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -371,7 +364,6 @@ class _WordsPageState extends ConsumerState<WordsPage> {
     WorkspaceDocument document,
     WordList list, {
     required bool wide,
-    required bool followed,
   }) {
     final l = AppLocalizations.of(context);
     final name = practiceNameString(l, list);
@@ -396,17 +388,16 @@ class _WordsPageState extends ConsumerState<WordsPage> {
           variant: TypleButtonVariant.primary,
           onPressed: () => _practice(list.id),
         ),
-        // フォロー中のリストは編集できないので、「編集」を出さない。
-        if (!followed)
-          _action(
-            key: const Key('words-edit'),
-            label: l.wordListsWordsEditList(name),
-            icon: Icons.edit_outlined,
-            text: l.wordListsWordsEdit,
-            variant: TypleButtonVariant.outline,
-            onPressed: () =>
-                context.go('/edit/list/${Uri.encodeComponent(list.id)}'),
-          ),
+        // フォロー中のリストにも出す（Web 版の WordsView と同じ）。エディタが公式パックの注意を出す。
+        _action(
+          key: const Key('words-edit'),
+          label: l.wordListsWordsEditList(name),
+          icon: Icons.edit_outlined,
+          text: l.wordListsWordsEdit,
+          variant: TypleButtonVariant.outline,
+          onPressed: () =>
+              context.go('/edit/list/${Uri.encodeComponent(list.id)}'),
+        ),
       ],
     );
   }
@@ -439,13 +430,6 @@ class _WordsPageState extends ConsumerState<WordsPage> {
 WordList? _listById(List<WordList> lists, String? id) {
   for (final list in lists) {
     if (list.id == id) return list;
-  }
-  return null;
-}
-
-WordPack? _packById(List<WordPack> packs, String? id) {
-  for (final pack in packs) {
-    if (pack.id == id) return pack;
   }
   return null;
 }

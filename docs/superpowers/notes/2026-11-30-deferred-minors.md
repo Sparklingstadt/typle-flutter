@@ -4,7 +4,7 @@
 
 ## ふるまいに関わるもの（先に直す）
 
-- **取り込みで名前が先に変わる**（lists/list_editor_page.dart の `_import`）：CSV を取り込むとき、置き換え・後ろに足すの確認と 1000 語の確認の前に、空の名前へファイル名を入れている。キャンセルや `importTooManyRows` のあとも名前だけ変わったまま残る。行を変えないときは名前も変えない。`await _askImport` のあとに `mounted` の確かめもない。
+- **取り込みで名前が先に変わる**（2026-11-30 に直した：Web 版と同じく取り込めたときだけ名前を入れる）（lists/list_editor_page.dart の `_import`）：CSV を取り込むとき、置き換え・後ろに足すの確認と 1000 語の確認の前に、空の名前へファイル名を入れている。キャンセルや `importTooManyRows` のあとも名前だけ変わったまま残る。行を変えないときは名前も変えない。`await _askImport` のあとに `mounted` の確かめもない。
 - **ツアーの「あとで」が二度押せる**（welcome/welcome_page.dart の `_later`）：押し続けると `dismissWelcome` が重なる。`dismissWelcome` が失敗したときの扱いもない。数字のキーを `event.character` から読んでいる（`LogicalKeyboardKey.digit1` などで読む）。関心に戻ったあともエラーの帯が残る。
 - **書き出しの二度押し**（lists/lists_page.dart の `_export`）：共有シートが出る前にもう一度押すと二重に共有する。`on Exception` で `Error` を逃す。file_share.dart のコメント（毎回新しいフォルダ）が実装（決まった typle-share）と違う。
 - **一般の「公式パック」が読み込み前に押せる**（settings/general_page.dart）：Swift 版は document が nil のあいだ無効。

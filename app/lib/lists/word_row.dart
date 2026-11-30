@@ -225,12 +225,19 @@ class _WordRowState extends State<WordRow> {
             ),
           ),
           const SizedBox(width: 12),
-          Text(
-            '${i + 1}',
-            style: TextStyle(
-              fontSize: 14,
-              color: c.mutedForeground,
-              fontFeatures: const [FontFeature.tabularFigures()],
+          // 2 桁より長い番号（100 語目から）は 60 の幅に入らないので、はみ出さずに縮める。
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                '${i + 1}',
+                style: TextStyle(
+                  fontSize: 14,
+                  color: c.mutedForeground,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
             ),
           ),
         ],

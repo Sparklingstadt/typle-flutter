@@ -614,7 +614,7 @@ class _PacksPageState extends ConsumerState<PacksPage> {
           variant: TypleButtonVariant.outline,
           onPressed: _saving ? null : _importPack,
           child: _Label(
-            Icons.file_download_outlined,
+            Icons.file_upload_outlined,
             l.wordListsManagerImportFile,
           ),
         ),
@@ -795,7 +795,7 @@ class _EmptyPacks extends StatelessWidget {
                 variant: TypleButtonVariant.outline,
                 onPressed: onImport,
                 child: _Label(
-                  Icons.file_download_outlined,
+                  Icons.file_upload_outlined,
                   l.wordListsManagerImportFile,
                 ),
               ),

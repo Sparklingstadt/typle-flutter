@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'name_order.dart';
+
 /// JavaScript の `Array.from(string)`。文字列をコードポイントごとに分ける。
 List<String> codePoints(String s) => [
   for (final r in s.runes) String.fromCharCode(r),
@@ -45,11 +47,12 @@ List<T> stableSorted<T>(Iterable<T> items, int Function(T a, T b) compare) {
 
 final _chunks = RegExp(r'\d+|\D+');
 
-/// 名前の比較。小文字にして比べ、同じなら元の文字列で比べる。
-/// [numeric] なら連続する数字を数として比べる（`list 2` < `list 10`）。
+/// 名前の比較。Web 版の `Intl.Collator(locale)`（[numeric] なら `{numeric: true}`）に近づけたもの。
+/// 全角半角・カタカナとひらがな・記号付きの文字・大文字小文字を畳んで（[nameSortKey]）比べ、
+/// 同じなら元の文字列で比べる（同点にしない）。[numeric] なら連続する数字を数として比べる（`list 2` < `list 10`）。
 int compareNames(String a, String b, {bool numeric = false}) {
-  final la = a.toLowerCase();
-  final lb = b.toLowerCase();
+  final la = nameSortKey(a);
+  final lb = nameSortKey(b);
   final c = numeric ? _compareNumeric(la, lb) : la.compareTo(lb);
   return c != 0 ? c : a.compareTo(b);
 }
