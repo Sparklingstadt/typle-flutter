@@ -919,13 +919,16 @@ Future<void> showListPicker(
     final l = AppLocalizations.of(context);
     return ListPickerSheet(
       packs: packsByRecentPractice(packOverviews(library)),
-      labels: packLabels(library.packs),
+      labels: packLabels(
+        library.packs,
+        locale: Localizations.localeOf(context).languageCode,
+      ),
       selectedId: selectedId,
       title: l.practicePickerTitle,
       description: l.practicePickerDescription,
-      // 案内は Web 版の practice.picker.filter と同じ。当たるのはパック名・リスト名・グループ・カテゴリ・タグ・単語
+      // 案内は Web 版の practice.picker.filter（英語は単語一覧の欄と句読点が違う）。当たるのはパック名・リスト名・グループ・カテゴリ・タグ・単語
       // （matchingPacks）で、Web 版も案内より広く当たる。
-      filterHint: l.wordListsWordsFilter,
+      filterHint: l.practicePickerFilter,
       modeOf: (list) => choiceMode(list, writing: writing, recall: recall),
       onSelect: (id) {
         Navigator.of(context).pop();

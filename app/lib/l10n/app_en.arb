@@ -175,7 +175,7 @@
   "practiceAsideAllBest": "All best records",
   "practicePickerTitle": "Choose a word list",
   "practicePickerDescription": "If you choose another list in the middle of a run, you’ll be asked to confirm before it stops.",
-  "practicePickerFilter": "Filter by list name",
+  "practicePickerFilter": "Filter by list name, category or tag",
   "practicePickerNoMatch": "No lists match.",
   "practiceSwitchTitle": "Stop practicing?",
   "practiceSwitchDescription": "Your progress on “{p0}” ({p1} / {p2, plural, =1{1 word} other{{p2} words}}) won’t be recorded. You’ll switch to “{p3}”.",
@@ -756,5 +756,6 @@
   "practiceWritingModelFailed": "The handwriting model can’t be installed, so your system’s handwriting input is used instead.",
   "practiceWritingModelRetry": "Try downloading again",
   "errorsWritingModelUnavailable": "Couldn’t download the handwriting model. Check your network connection and free storage.",
-  "errorsSaveFailed": "Failed to save. Please try again."
+  "errorsSaveFailed": "Failed to save. Please try again.",
+  "wordListsEditorFirstError": "Go to first error"
 }

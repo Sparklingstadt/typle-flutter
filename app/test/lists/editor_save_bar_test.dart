@@ -113,6 +113,40 @@ void main() {
       await _finish(tester);
     });
 
+    testWidgets('下の安全域（ホームインジケーター）の上に出す', (tester) async {
+      tester.view.padding = const FakeViewPadding(bottom: 34);
+      tester.view.viewPadding = const FakeViewPadding(bottom: 34);
+      addTearDown(tester.view.resetPadding);
+      addTearDown(tester.view.resetViewPadding);
+      await pumpLists(
+        tester,
+        lists: _longList,
+        path: '/edit/list/a',
+        width: 375,
+        height: 812,
+      );
+      _expectVisible(tester, bottom: 812 - 34);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('横向きのスマートフォン（812×375）でもはみ出さず、キーボードが出ても帯が見える', (
+      tester,
+    ) async {
+      await pumpLists(
+        tester,
+        lists: _longList,
+        path: '/edit/list/a',
+        width: 812,
+        height: 375,
+      );
+      _expectVisible(tester, bottom: 375);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 160);
+      addTearDown(tester.view.resetViewInsets);
+      await tester.pumpAndSettle();
+      _expectVisible(tester, bottom: 375 - 160);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('件数の変わる注意（recount）も帯の中に出す', (tester) async {
       final list = makeList(
         'a',

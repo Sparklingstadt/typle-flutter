@@ -159,7 +159,10 @@ class _WordsPageState extends ConsumerState<WordsPage> {
   ) {
     final l = AppLocalizations.of(context);
     final c = TypleColors.of(context);
-    final labels = packLabels(document.packs);
+    final labels = packLabels(
+      document.packs,
+      locale: Localizations.localeOf(context).languageCode,
+    );
     final shown = matchingPacks(
       _overviews(document),
       category: _category,
@@ -267,7 +270,10 @@ class _WordsPageState extends ConsumerState<WordsPage> {
         key: const Key('words-picker'),
         bottomSheet: true,
         packs: _overviews(document),
-        labels: packLabels(document.packs),
+        labels: packLabels(
+          document.packs,
+          locale: Localizations.localeOf(context).languageCode,
+        ),
         selectedId: list.id,
         title: l.wordListsWordsPickerTitle,
         description: l.wordListsWordsPickerDescription,

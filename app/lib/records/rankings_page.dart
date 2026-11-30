@@ -187,10 +187,14 @@ class _RankingsPageState extends ConsumerState<RankingsPage> {
   ) {
     final l = AppLocalizations.of(context);
     final c = TypleColors.of(context);
-    final rankings = sortRankings([
-      for (final x in lists)
-        listRanking(x, device: device, order: _order, mode: _mode),
-    ], sort: _sort).where((r) => matchesName(r.list, _query)).toList();
+    final rankings = sortRankings(
+      [
+        for (final x in lists)
+          listRanking(x, device: device, order: _order, mode: _mode),
+      ],
+      sort: _sort,
+      locale: Localizations.localeOf(context).languageCode,
+    ).where((r) => matchesName(r.list, _query)).toList();
     final practised = [
       for (final r in rankings)
         if (r.records.isNotEmpty) r,

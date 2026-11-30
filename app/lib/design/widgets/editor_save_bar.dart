@@ -79,6 +79,7 @@ class EditorSaveBar extends StatelessWidget {
     required this.saveLabel,
     required this.onCancel,
     required this.onSave,
+    this.saveShortcut,
     this.maxWidth = 960,
   });
 
@@ -90,6 +91,9 @@ class EditorSaveBar extends StatelessWidget {
 
   /// 保存中など、押せないときは null。
   final VoidCallback? onSave;
+
+  /// 広い幅で保存のボタンに薄く添えるショートカット（Web 版の WordListSaveBar の「Ctrl+Enter」）。
+  final String? saveShortcut;
   final double maxWidth;
 
   @override
@@ -105,15 +109,37 @@ class EditorSaveBar extends StatelessWidget {
       onPressed: onCancel,
       child: Text(cancelLabel),
     );
-    final save = TypleButton(
-      key: const Key('save'),
-      size: TypleButtonSize.lg,
-      onPressed: onSave,
-      child: Text(saveLabel),
-    );
     return LayoutBuilder(
       builder: (context, constraints) {
         final floating = constraints.maxWidth >= _floatingWidth;
+        final shortcut = floating ? saveShortcut : null;
+        final save = TypleButton(
+          key: const Key('save'),
+          size: TypleButtonSize.lg,
+          onPressed: onSave,
+          child: shortcut == null
+              ? Text(saveLabel)
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(saveLabel),
+                    const SizedBox(width: 6),
+                    ExcludeSemantics(
+                      child: Opacity(
+                        opacity: 0.6,
+                        child: Text(
+                          shortcut,
+                          key: const Key('save-shortcut'),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+        );
         final body = Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,

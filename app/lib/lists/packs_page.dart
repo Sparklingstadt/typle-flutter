@@ -480,19 +480,24 @@ class _PacksPageState extends ConsumerState<PacksPage> {
     final c = TypleColors.of(context);
     final library = document.library;
     final all = packOverviews(library);
-    final labels = packLabels(document.packs);
+    final locale = Localizations.localeOf(context).languageCode;
+    final labels = packLabels(document.packs, locale: locale);
     final query = _query.text;
     final narrowed = jsTrim(query).isNotEmpty || _filter.isFiltered;
-    final shown = sortPacks([
-      for (final o in all)
-        if (matchesPackQuery(o, query) &&
-            matchesLabels(
-              _filter,
-              category: o.pack.category,
-              tags: o.pack.tags,
-            ))
-          o,
-    ], order: _order);
+    final shown = sortPacks(
+      [
+        for (final o in all)
+          if (matchesPackQuery(o, query) &&
+              matchesLabels(
+                _filter,
+                category: o.pack.category,
+                tags: o.pack.tags,
+              ))
+            o,
+      ],
+      order: _order,
+      locale: locale,
+    );
     final ownCount = ownListCount(library);
     final followedCount = followedPackCount(library.packs);
     final full = ownCount >= maxLists;

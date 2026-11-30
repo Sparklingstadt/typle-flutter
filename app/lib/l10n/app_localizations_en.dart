@@ -737,7 +737,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'If you choose another list in the middle of a run, you’ll be asked to confirm before it stops.';
 
   @override
-  String get practicePickerFilter => 'Filter by list name';
+  String get practicePickerFilter => 'Filter by list name, category or tag';
 
   @override
   String get practicePickerNoMatch => 'No lists match.';
@@ -3246,4 +3246,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorsSaveFailed => 'Failed to save. Please try again.';
+
+  @override
+  String get wordListsEditorFirstError => 'Go to first error';
 }

@@ -547,7 +547,10 @@ class _PackFormState extends ConsumerState<_PackForm> {
     WorkspaceDocument? document,
   ) {
     final nameError = _nameError(l);
-    final suggestions = packLabels(document?.packs ?? const []);
+    final suggestions = packLabels(
+      document?.packs ?? const [],
+      locale: Localizations.localeOf(context).languageCode,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

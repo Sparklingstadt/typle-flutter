@@ -1151,7 +1151,7 @@ abstract class AppLocalizations {
   /// No description provided for @practicePickerFilter.
   ///
   /// In ja, this message translates to:
-  /// **'リスト名で絞り込む'**
+  /// **'リスト名・カテゴリ・タグで絞り込む'**
   String get practicePickerFilter;
 
   /// No description provided for @practicePickerNoMatch.
@@ -4639,6 +4639,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'保存に失敗しました。もう一度お試しください。'**
   String get errorsSaveFailed;
+
+  /// No description provided for @wordListsEditorFirstError.
+  ///
+  /// In ja, this message translates to:
+  /// **'最初のエラーへ移動'**
+  String get wordListsEditorFirstError;
 }
 
 class _AppLocalizationsDelegate

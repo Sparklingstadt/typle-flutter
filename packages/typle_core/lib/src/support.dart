@@ -45,41 +45,18 @@ List<T> stableSorted<T>(Iterable<T> items, int Function(T a, T b) compare) {
   return [for (final e in indexed) e.item];
 }
 
-final _chunks = RegExp(r'\d+|\D+');
-
-/// 名前の比較。Web 版の `Intl.Collator(locale)`（[numeric] なら `{numeric: true}`）に近づけたもの。
-/// 全角半角・カタカナとひらがな・記号付きの文字・大文字小文字を畳んで（[nameSortKey]）比べ、
-/// 同じなら元の文字列で比べる（同点にしない）。[numeric] なら連続する数字を数として比べる（`list 2` < `list 10`）。
-int compareNames(String a, String b, {bool numeric = false}) {
-  final la = nameSortKey(a);
-  final lb = nameSortKey(b);
-  final c = numeric ? _compareNumeric(la, lb) : la.compareTo(lb);
+/// 名前の比較。Web 版の `new Intl.Collator(locale, {numeric})` の比較（[collateNames]）で、0 なら元の文字列
+/// （UTF-16 の順）で決める（同点にしない）。[numeric] なら続いた数字を数として比べる（`list 2` < `list 10`）。
+/// [locale] は表示言語（Web と同じく既定は ja）。
+int compareNames(
+  String a,
+  String b, {
+  bool numeric = false,
+  String locale = 'ja',
+}) {
+  final c = collateNames(a, b, locale: locale, numeric: numeric);
   return c != 0 ? c : a.compareTo(b);
 }
-
-int _compareNumeric(String a, String b) {
-  final ta = _chunks.allMatches(a).map((m) => m[0]!).toList();
-  final tb = _chunks.allMatches(b).map((m) => m[0]!).toList();
-  for (var i = 0; i < ta.length && i < tb.length; i++) {
-    final x = ta[i];
-    final y = tb[i];
-    final bothDigits = _isDigit(x.codeUnitAt(0)) && _isDigit(y.codeUnitAt(0));
-    int c;
-    if (bothDigits) {
-      final nx = x.replaceFirst(RegExp(r'^0+'), '');
-      final ny = y.replaceFirst(RegExp(r'^0+'), '');
-      c = nx.length != ny.length
-          ? nx.length.compareTo(ny.length)
-          : nx.compareTo(ny);
-    } else {
-      c = x.compareTo(y);
-    }
-    if (c != 0) return c;
-  }
-  return ta.length.compareTo(tb.length);
-}
-
-bool _isDigit(int c) => c >= 0x30 && c <= 0x39;
 
 /// `crypto.randomUUID` と同じ形（小文字の UUID v4）の新しい id。
 String randomId() {

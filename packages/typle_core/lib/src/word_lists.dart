@@ -3,6 +3,7 @@ import 'package:collection/collection.dart';
 import 'dates.dart';
 import 'devices.dart';
 import 'models.dart';
+import 'name_order.dart';
 import 'packs.dart' show Library, WordPack, nameKey;
 import 'records.dart';
 import 'support.dart';
@@ -250,17 +251,23 @@ double? _latest(List<double> values) =>
     values.isEmpty ? null : values.reduce((a, b) => a > b ? a : b);
 
 /// `added` は新しい順。`practiced` は、記録のないリストを練習したリストのあとに置く。
-/// 名前は数を数として比べる（Swift の `.numeric`）。
+/// 名前は表示言語 [locale] の照合で、数を数として比べ、同じなら新しい順（Web 版の sortOverviews）。
 List<ListOverview> sortOverviews(
   List<ListOverview> items, {
   required ListOrder order,
+  String locale = 'ja',
 }) {
   int newerFirst(ListOverview a, ListOverview b) =>
       b.position.compareTo(a.position);
   return stableSorted(items, (a, b) {
     switch (order) {
       case ListOrder.name:
-        final c = compareNames(a.list.name, b.list.name, numeric: true);
+        final c = collateNames(
+          a.list.name,
+          b.list.name,
+          locale: locale,
+          numeric: true,
+        );
         return c != 0 ? c : newerFirst(a, b);
       case ListOrder.words:
         final x = a.list.words.length, y = b.list.words.length;

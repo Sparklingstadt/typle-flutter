@@ -167,6 +167,20 @@ void main() {
       expect(field.decoration?.hintText, 'リスト名・カテゴリ・タグで絞り込む');
     });
 
+    testWidgets('英語の案内も Web 版の practice.picker.filter と同じ', (tester) async {
+      await pumpLists(
+        tester,
+        library: _own,
+        path: '/practice',
+        prefs: const {'typle-r:language': 'en'},
+      );
+      await _openPicker(tester);
+      final field = tester.widget<TextField>(
+        find.byKey(const Key('picker-filter')),
+      );
+      expect(field.decoration?.hintText, 'Filter by list name, category or tag');
+    });
+
     testWidgets('検索はリスト名・カテゴリ・タグ・グループに当たる（Web 版の matchesQuery）', (
       tester,
     ) async {

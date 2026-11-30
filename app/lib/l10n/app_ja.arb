@@ -522,7 +522,7 @@
   "practiceAsideAllBest": "すべてのベスト記録",
   "practicePickerTitle": "単語リストを選ぶ",
   "practicePickerDescription": "練習の途中で別のリストを選ぶと、中断してよいか確認します。",
-  "practicePickerFilter": "リスト名で絞り込む",
+  "practicePickerFilter": "リスト名・カテゴリ・タグで絞り込む",
   "practicePickerNoMatch": "一致するリストがありません。",
   "practiceSwitchTitle": "練習を中断しますか？",
   "practiceSwitchDescription": "「{p0}」の進捗（{p1} / {p2} 語）は記録されません。「{p3}」に切り替えます。",
@@ -2342,5 +2342,6 @@
   "practiceWritingModelFailed": "手書きのモデルを入れられないため、OS の手書き入力を使います。",
   "practiceWritingModelRetry": "もう一度ダウンロード",
   "errorsWritingModelUnavailable": "手書きのモデルをダウンロードできませんでした。ネットワークの接続と空き容量を確認してください。",
-  "errorsSaveFailed": "保存に失敗しました。もう一度お試しください。"
+  "errorsSaveFailed": "保存に失敗しました。もう一度お試しください。",
+  "wordListsEditorFirstError": "最初のエラーへ移動"
 }

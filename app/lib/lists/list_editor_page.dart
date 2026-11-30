@@ -73,6 +73,12 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
   ({String key, String name, String? pack, String level})? _failure;
   final _rowErrors = <Object, String>{};
   String? _error;
+
+  /// 保存しようとして見つかった問題（Web 版の `shown`）。帯の件数と「最初のエラーへ移動」に使う。
+  List<DraftProblem<Object>> _problems = const [];
+
+  /// 行ごとの WordRow の状態（行の key から）。最初のエラーの欄へ移るのに使う。
+  final _rowKeys = <Object, GlobalKey<WordRowState>>{};
   bool _saving = false;
 
   bool get _dirty => !_draft.sameContent(_initial);
@@ -233,6 +239,36 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
     );
   }
 
+  /// 最初のエラーの欄（名前か行の欄）にフォーカスして、画面の真ん中へ出す（Web 版の focusField）。
+  /// 行が消えていれば、残っている次の問題へ。
+  void _focusFirstError() {
+    if (!mounted) {
+      return;
+    }
+    for (final p in _problems) {
+      final node = switch (p.kind) {
+        DraftProblemKind.name => _nameFocus,
+        DraftProblemKind.display => _rowKeys[p.key]?.currentState?.fieldFocus(
+          input: false,
+        ),
+        DraftProblemKind.input => _rowKeys[p.key]?.currentState?.fieldFocus(
+          input: true,
+        ),
+      };
+      final target = node?.context;
+      if (node == null || target == null) {
+        continue;
+      }
+      node.requestFocus();
+      Scrollable.ensureVisible(
+        target,
+        alignment: 0.5,
+        duration: const Duration(milliseconds: 200),
+      );
+      return;
+    }
+  }
+
   Future<void> _save() async {
     final l = AppLocalizations.of(context);
     if (_saving || _followed || _notFound) {
@@ -243,6 +279,7 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
       _failure = null;
       _nameError = null;
       _rowErrors.clear();
+      _problems = const [];
     });
     // 空の行も含めて全部を調べる（Web 版と同じ）。表示する単語のない行は、埋めるか消す。
     final problems = draftProblems<Object>(
@@ -261,10 +298,10 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
               _rowErrors[p.key!] = l.wordListsEditorInputBlank;
           }
         }
-        _error = l.wordListsEditorErrorCount(
-          _rowErrors.length + (_nameError == null ? 0 : 1),
-        );
+        _problems = problems;
       });
+      // Web 版と同じく、最初のエラーの欄へ移る。
+      WidgetsBinding.instance.addPostFrameCallback((_) => _focusFirstError());
       return;
     }
     final notifier = ref.read(workspaceProvider.notifier);
@@ -806,6 +843,8 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
 
   Widget _wordsCard(AppLocalizations l, TypleColors c) {
     final rows = _draft.rows;
+    final live = {for (final r in rows) r.key};
+    _rowKeys.removeWhere((key, _) => !live.contains(key));
     final limit = NumberFormat.decimalPattern(l.localeName).format(maxWords);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -858,7 +897,7 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
           children: [
             for (final (i, row) in rows.indexed)
               WordRow(
-                key: ValueKey(row.key),
+                key: _rowKeys.putIfAbsent(row.key, GlobalKey.new),
                 index: i,
                 count: rows.length,
                 word: row.word,
@@ -956,7 +995,42 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
               ),
             )
           : null,
-      status: error != null
+      status: _problems.isNotEmpty
+          ? Wrap(
+              key: const Key('editor-error'),
+              spacing: 8,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Icon(Icons.error_outline, size: 16, color: c.destructive),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    l.wordListsEditorErrorCount(_problems.length),
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: c.destructive,
+                    ),
+                  ),
+                ),
+                TextButton(
+                  key: const Key('first-error'),
+                  onPressed: _focusFirstError,
+                  style: TextButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    minimumSize: const Size(0, 32),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    textStyle: const TextStyle(
+                      fontSize: 14,
+                      decoration: TextDecoration.underline,
+                    ),
+                  ),
+                  child: Text(l.wordListsEditorFirstError),
+                ),
+              ],
+            )
+          : error != null
           ? StatusMessage.error(error, key: const Key('editor-error'))
           : EditorSaveStatus(
               dirty: dirty,
@@ -965,7 +1039,9 @@ class _ListEditorPageState extends ConsumerState<ListEditorPage> {
               trailing: total,
             ),
       cancelLabel: l.commonFormCancel,
-      saveLabel: l.wordListsEditorSave,
+      saveLabel: _saving ? l.commonFormSaving : l.wordListsEditorSave,
+      // Web 版と同じく、リストの保存にだけ広い幅でショートカットの案内を付ける。
+      saveShortcut: '⌘/Ctrl+Enter',
       onCancel: _leave,
       onSave: _saving ? null : _save,
     );

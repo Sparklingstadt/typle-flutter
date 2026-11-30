@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 
 import 'models.dart';
+import 'name_order.dart';
 import 'packs.dart';
 import 'support.dart';
 import 'word_lists.dart';
@@ -88,17 +89,23 @@ List<String> matchingListIds(PackOverview item, String query) {
 }
 
 /// `added` は新しい順。`practiced` は、記録のないパックを練習したパックのあとに置く。
-/// 名前は数を数として比べる（Swift の `.numeric`）。
+/// 名前は表示言語 [locale] の照合で、数を数として比べ、同じなら新しい順（Web 版の sortPacks）。
 List<PackOverview> sortPacks(
   List<PackOverview> items, {
   required ListOrder order,
+  String locale = 'ja',
 }) {
   int newerFirst(PackOverview a, PackOverview b) =>
       b.position.compareTo(a.position);
   return stableSorted(items, (a, b) {
     switch (order) {
       case ListOrder.name:
-        final c = compareNames(a.pack.name, b.pack.name, numeric: true);
+        final c = collateNames(
+          a.pack.name,
+          b.pack.name,
+          locale: locale,
+          numeric: true,
+        );
         return c != 0 ? c : newerFirst(a, b);
       case ListOrder.words:
         return a.wordCount != b.wordCount
@@ -215,7 +222,11 @@ class Labels {
   );
 }
 
-Labels listLabels(List<({String? category, List<String>? tags})> items) {
+/// カテゴリとタグの数。名前は表示言語 [locale] の照合で、同じなら最初に出た順（Web 版の listLabels）。
+Labels listLabels(
+  List<({String? category, List<String>? tags})> items, {
+  String locale = 'ja',
+}) {
   List<LabelCount> count(Iterable<String> values) {
     final found = <LabelCount>[];
     final index = <String, int>{};
@@ -236,7 +247,7 @@ Labels listLabels(List<({String? category, List<String>? tags})> items) {
     }
     return stableSorted(
       found,
-      (a, b) => compareNames(a.name, b.name, numeric: true),
+      (a, b) => collateNames(a.name, b.name, locale: locale, numeric: true),
     );
   }
 
@@ -248,5 +259,6 @@ Labels listLabels(List<({String? category, List<String>? tags})> items) {
 }
 
 /// パックのラベル。パックの一覧がこれで絞り、パックの編集が出す。
-Labels packLabels(List<WordPack> packs) =>
-    listLabels([for (final p in packs) (category: p.category, tags: p.tags)]);
+Labels packLabels(List<WordPack> packs, {String locale = 'ja'}) => listLabels([
+  for (final p in packs) (category: p.category, tags: p.tags),
+], locale: locale);

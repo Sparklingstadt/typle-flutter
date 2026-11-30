@@ -1,5 +1,6 @@
 import 'dates.dart';
 import 'models.dart';
+import 'name_order.dart';
 import 'records.dart';
 import 'support.dart';
 
@@ -120,9 +121,11 @@ enum ListSort {
   const ListSort(this.value);
 }
 
+/// 名前の順は表示言語 [locale] の照合（Web 版の `localeCompare(locale)` と同じく数は文字のまま）で、同じなら元の順。
 List<ListRanking> sortRankings(
   List<ListRanking> rankings, {
   required ListSort sort,
+  String locale = 'ja',
 }) {
   bool recent(ListRanking a, ListRanking b) =>
       (a.lastPracticed?.millisecondsSinceEpoch ?? 0) >
@@ -132,7 +135,7 @@ List<ListRanking> sortRankings(
     byLess<ListRanking>((a, b) {
       switch (sort) {
         case ListSort.name:
-          return compareNames(a.list.name, b.list.name) < 0;
+          return collateNames(a.list.name, b.list.name, locale: locale) < 0;
         case ListSort.count:
           return a.records.length != b.records.length
               ? a.records.length > b.records.length

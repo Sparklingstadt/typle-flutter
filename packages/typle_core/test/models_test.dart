@@ -179,15 +179,15 @@ void main() {
 
   test('compareNames', () {
     expect(compareNames('b', 'A'), greaterThan(0));
-    expect(compareNames('a', 'A'), greaterThan(0)); // 同じなら元の文字列で比べる
+    expect(compareNames('a', 'A'), lessThan(0)); // ICU と同じく小文字が先
     expect(compareNames('list 10', 'list 2'), lessThan(0));
     expect(compareNames('list 10', 'list 2', numeric: true), greaterThan(0));
     expect(compareNames('list 02', 'list 2', numeric: true), isNot(0));
     expect(compareNames('x', 'x', numeric: true), 0);
   });
 
-  // Web 版の Intl.Collator(locale, {numeric: true}) に近づけた比較（全角半角・カタカナひらがな・記号付きの文字を畳む）。
-  group('compareNames（Intl.Collator に近い順）', () {
+  // Web 版の Intl.Collator(locale, {numeric: true}) と同じ並び（ICU との突き合わせは collation_test.dart）。
+  group('compareNames（Intl.Collator と同じ順）', () {
     List<String> sorted(List<String> names, {bool numeric = true}) =>
         stableSorted(names, (a, b) => compareNames(a, b, numeric: numeric));
 

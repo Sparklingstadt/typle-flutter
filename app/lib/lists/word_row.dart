@@ -35,10 +35,13 @@ class WordRow extends StatefulWidget {
   final ValueChanged<int> onRemove;
 
   @override
-  State<WordRow> createState() => _WordRowState();
+  State<WordRow> createState() => WordRowState();
 }
 
-class _WordRowState extends State<WordRow> {
+class WordRowState extends State<WordRow> {
+  /// 表示する単語（[input] なら入力する文字）の欄のフォーカス。エディタが「最初のエラーへ移動」で使う。
+  FocusNode fieldFocus({required bool input}) => _focusNodes[input ? 1 : 0];
+
   late final _display = TextEditingController(text: widget.word.display);
   late final _input = TextEditingController(text: widget.word.input);
   late final _annotation = TextEditingController(text: widget.word.annotation);
@@ -66,8 +69,8 @@ class _WordRowState extends State<WordRow> {
   }
 
   @override
-  void didUpdateWidget(WordRow old) {
-    super.didUpdateWidget(old);
+  void didUpdateWidget(WordRow oldWidget) {
+    super.didUpdateWidget(oldWidget);
     final word = widget.word;
     final pending = _pending;
     // 親が渡した内容に追いついたら、待ちを終える（元の内容に戻った場合も、ここで終わる）。
@@ -75,7 +78,7 @@ class _WordRowState extends State<WordRow> {
       _pending = null;
       return;
     }
-    if (word == old.word) {
+    if (word == oldWidget.word) {
       return;
     }
     if (pending != null) {

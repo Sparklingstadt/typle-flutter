@@ -289,6 +289,40 @@ void main() {
     expect(_top(tester, 'Misc'), lessThan(_top(tester, 'English Basics')));
   });
 
+  group('名前順は表示言語の照合（Web 版の Intl.Collator(locale)）', () {
+    final library = Library(
+      packs: [_pack('p1', '日本語'), _pack('p2', '英語'), _pack('p3', '数学')],
+      lists: [
+        _list('l1', 'p1', 'A', ['a']),
+        _list('l2', 'p2', 'B', ['b']),
+        _list('l3', 'p3', 'C', ['c']),
+      ],
+    );
+
+    Future<void> byName(WidgetTester tester) async {
+      await _tap(tester, find.byKey(const Key('packs-order')));
+      await _tap(tester, find.byKey(const Key('order-name')).last);
+    }
+
+    testWidgets('日本語は漢字を JIS の順（英語→数学→日本語）', (tester) async {
+      await pumpLists(tester, library: library);
+      await byName(tester);
+      expect(_top(tester, '英語'), lessThan(_top(tester, '数学')));
+      expect(_top(tester, '数学'), lessThan(_top(tester, '日本語')));
+    });
+
+    testWidgets('英語は漢字を Unicode の順（数学→日本語→英語）', (tester) async {
+      await pumpLists(
+        tester,
+        library: library,
+        prefs: const {'typle-r:language': 'en'},
+      );
+      await byName(tester);
+      expect(_top(tester, '数学'), lessThan(_top(tester, '日本語')));
+      expect(_top(tester, '日本語'), lessThan(_top(tester, '英語')));
+    });
+  });
+
   testWidgets('並び順のメニューは読み上げで今の並びを言い、ダブルタップで開く', (tester) async {
     final semantics = tester.ensureSemantics();
     await pumpLists(tester, library: _own);

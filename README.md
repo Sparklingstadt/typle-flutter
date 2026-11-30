@@ -77,6 +77,21 @@ node scripts/sync-from-typle-r.mjs ../typle-r   # packages/typle_core に書く
 
 移行の fixture（`before-packs.json`）は typle-r の隣の typle-ipad から写します（別の場所なら第 3 引数で渡します）。typle-ipad がなければ、写さずに警告だけ出します。
 
+## Node から作る Unicode の表
+
+`packages/typle_core` の次の表は Node（ICU）から作ります。手で直しません。Node を上げたときなどに作り直します。
+
+```sh
+node scripts/gen-nfc-pairs.mjs > packages/typle_core/lib/src/nfc_pairs.dart        # NFC の合成
+node scripts/gen-latin-bases.mjs > packages/typle_core/lib/src/latin_bases.dart    # 記号付きのラテン文字の基底
+node scripts/gen-collation.mjs   # 名前の並び（Web の Intl.Collator）の表と、その期待値の fixture
+```
+
+`gen-collation.mjs` は `lib/src/resources/collation_tables.g.dart`（ja と en の照合の表）と、
+`test/fixtures/collation_names.json` を `Intl.Collator(locale, {numeric: true})` で並べた
+`test/fixtures/collation_order.json` を書きます。表の先頭に Node・ICU の版を書きます。並べたい名前を足すときは
+`collation_names.json` に足してから作り直します。
+
 ## 確認のコマンド
 
 ```sh

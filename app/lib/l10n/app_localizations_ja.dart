@@ -630,7 +630,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get practicePickerDescription => '練習の途中で別のリストを選ぶと、中断してよいか確認します。';
 
   @override
-  String get practicePickerFilter => 'リスト名で絞り込む';
+  String get practicePickerFilter => 'リスト名・カテゴリ・タグで絞り込む';
 
   @override
   String get practicePickerNoMatch => '一致するリストがありません。';
@@ -2736,4 +2736,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get errorsSaveFailed => '保存に失敗しました。もう一度お試しください。';
+
+  @override
+  String get wordListsEditorFirstError => '最初のエラーへ移動';
 }
